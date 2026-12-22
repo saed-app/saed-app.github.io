@@ -1,71 +1,36 @@
-import { toDay } from '../../core/dates.js'
 import { newId } from '../../core/toolData.js'
 
 export const DATA = {
   key: 'tool:focus',
-  // timer: endsAt للعداد الجاري، و left للمتوقف مؤقتاً، وكلاهما null قبل البدء. الوقت محفوظ فيستمر لو أُعيد التحميل
-  defaults: {
-    work: 25,
-    short: 5,
-    long: 15,
-    rounds: 4,
-    sessions: [],
-    timer: { mode: 'work', endsAt: null, left: null, length: null, round: 1 },
-    finished: null,
-  },
+  // length بالدقائق، و null وقت مفتوح.
+  // run: الجلسة الحالية { startedAt, before, length }، و startedAt فارغ وهي متوقفة مؤقتاً. الوقت محفوظ فيستمر لو أُعيد التحميل
+  defaults: { length: 45, run: null, sessions: [], sound: null, volume: 60, ended: null },
 }
 
-export const MODES = { work: 'تركيز', short: 'راحة', long: 'راحة طويلة' }
+export const elapsed = (run, now) => (run ? run.before + (run.startedAt ? Math.max(0, now - run.startedAt) : 0) : 0)
 
-export const lengthOf = (data, mode = data.timer.mode) => data[mode] * 60000
-
-export function remaining(data, now) {
-  const { endsAt, left } = data.timer
-  if (endsAt) return Math.max(0, endsAt - now)
-  return left ?? lengthOf(data)
+export function play({ run, length }, now) {
+  if (run?.startedAt) return null
+  return { run: run ? { ...run, startedAt: now } : { startedAt: now, before: 0, length: length && length * 60000 }, ended: null }
 }
 
-export function start(data, now) {
-  const { timer } = data
-  const length = timer.left === null ? lengthOf(data) : timer.length
-  return { timer: { ...timer, length, endsAt: now + (timer.left ?? length), left: null }, finished: null }
+export const pause = ({ run }, now) => ({ run: { ...run, before: elapsed(run, now), startedAt: null } })
+
+// يوقف الجلسة ويحفظ ما مضى منها، وأقل من دقيقة لا يُحسب
+export function stop({ run, sessions }, now) {
+  const minutes = Math.round(elapsed(run, now) / 60000)
+  return { run: null, sessions: minutes >= 1 ? [...sessions, { id: newId(), at: now, minutes }] : sessions }
 }
 
-export const pause = (data, now) => ({ timer: { ...data.timer, left: remaining(data, now), endsAt: null } })
-
-export const setMode = (data, mode) => ({ timer: { ...data.timer, mode, endsAt: null, left: null, length: null } })
-
-export function nextMode({ timer, rounds }) {
-  if (timer.mode !== 'work') return { mode: 'work', round: timer.mode === 'long' ? 1 : timer.round + 1 }
-  return { mode: timer.round >= rounds ? 'long' : 'short', round: timer.round }
-}
-
-// إذا انتهى الوقت: تُحفظ الجلسة ويجهز ما بعدها دون أن يبدأ وحده
 export function finishIfDue(data, now) {
-  const { timer } = data
-  if (!timer.endsAt || timer.endsAt > now) return null
-  const session = { id: newId(), at: timer.endsAt, minutes: Math.round(timer.length / 60000) }
-  return {
-    sessions: timer.mode === 'work' ? [...data.sessions, session] : data.sessions,
-    timer: { ...timer, ...nextMode(data), endsAt: null, left: null, length: null },
-    finished: { mode: timer.mode, at: timer.endsAt },
-  }
+  const { run } = data
+  if (!run?.startedAt || !run.length || elapsed(run, now) < run.length) return null
+  const at = run.startedAt + run.length - run.before
+  return { ...stop(data, at), ended: at }
 }
 
 export const tick = (store, now) => {
-  if (store.value.timer.endsAt && store.value.timer.endsAt <= now) store.update((data) => finishIfDue(data, now))
+  if (finishIfDue(store.value, now)) store.update((data) => finishIfDue(data, now))
 }
 
-export function alerts({ finished }) {
-  if (!finished) return []
-  const work = finished.mode === 'work'
-  return [{ id: `focus:${finished.at}`, at: finished.at, title: work ? 'انتهت الجلسة' : 'انتهت الراحة', text: work ? 'أحسنت، خذ راحة قصيرة.' : 'جاهز لجلسة جديدة؟' }]
-}
-
-export const minutesOn = (sessions, day) =>
-  sessions.filter((session) => toDay(new Date(session.at)) === day).reduce((sum, session) => sum + session.minutes, 0)
-
-export function clock(ms) {
-  const seconds = Math.ceil(ms / 1000)
-  return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
-}
+export const alerts = ({ ended }) => (ended ? [{ id: `focus:${ended}`, at: ended, title: 'انتهى وقت التركيز', text: 'أحسنت. أكمل إن أردت، أو توقف هنا.' }] : [])

@@ -7,6 +7,7 @@ import Reminders from './components/Reminders.jsx'
 import ToastHost from './components/Toast.jsx'
 import Tour from './components/Tour.jsx'
 import { SidebarIcon } from './components/Icons.jsx'
+import { useEnabledTools } from './core/enabledTools.jsx'
 import { useSettings } from './core/settings.jsx'
 import { useIsLaptop } from './core/viewport.js'
 import HomePage from './pages/HomePage.jsx'
@@ -18,6 +19,7 @@ export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
   const { tourSeen, sidebarOpen, updateSettings } = useSettings()
+  const { enabledTools } = useEnabledTools()
   // الشريط السفلي يظهر في الرئيسية وصفحات الأدوات فقط، ويختفي في المتجر
   const isLaptop = useIsLaptop()
   const hasBar =
@@ -128,6 +130,7 @@ export default function App() {
         </button>
       )}
       {!tourOpen && <Reminders />}
+      {enabledTools.map((tool) => tool.Background && <tool.Background key={tool.id} />)}
       <ToastHost />
       {tourOpen && <Tour onClose={closeTour} />}
     </div>

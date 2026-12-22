@@ -1,0 +1,124 @@
+import { CheckIcon } from '../../components/Icons.jsx'
+import { QuickAdd, TaskLine, TaskTray, focusQuickAdd } from '../../components/TaskParts.jsx'
+import Toggle from '../../components/Toggle.jsx'
+import { ToolSetting } from '../../components/ToolSettings.jsx'
+import { Bars, Button, Section, Stats as StatTiles } from '../../components/ui.jsx'
+import { addDays, lastDays, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
+import { usePlacedTasks } from '../../core/placedTasks.js'
+import { useToolAdd } from '../../core/toolAdd.js'
+import { useToolData } from '../../core/toolData.js'
+import { countAfter, WORDS } from '../../core/words.js'
+
+// days: { [اليوم]: { id, text, doneAt } } أصعب مهمة في كل يوم
+export const DATA = { key: 'tool:frog', defaults: { days: {}, showRest: true } }
+
+export function frogStreak(days, today) {
+  let day = days[today]?.doneAt ? today : addDays(today, -1)
+  let count = 0
+  while (days[day]?.doneAt) {
+    count += 1
+    day = addDays(day, -1)
+  }
+  return count
+}
+
+function useFrog() {
+  const tasks = usePlacedTasks(DATA)
+  const { today } = tasks.dates
+  const saved = tasks.data.days[today]
+  const task = saved && tasks.items.find((item) => item.id === saved.id)
+  // قد تُنجز المهمة من أداة أخرى
+  const frog = saved && { ...saved, text: task?.text ?? saved.text, doneAt: saved.doneAt ?? task?.doneAt ?? null }
+  const setDay = (value) => tasks.update((state) => ({ days: { ...state.days, [today]: value } }))
+  return {
+    ...tasks,
+    frog,
+    choose: (id, text) => setDay({ id, text, doneAt: null }),
+    clear: () => tasks.update((state) => ({ days: Object.fromEntries(Object.entries(state.days).filter(([day]) => day !== today)) })),
+    finish() {
+      setDay({ ...saved, text: frog.text, doneAt: Date.now() })
+      if (task && !task.doneAt) tasks.toggle(task, () => setDay({ ...saved, doneAt: null }))
+    },
+  }
+}
+
+export function Page() {
+  const state = useFrog()
+  const { frog, dates } = state
+  useToolAdd(() => focusQuickAdd('frog'))
+  if (!state.ready) return null
+
+  if (!frog) {
+    return (
+      <div className="tool-body stack">
+        <div className="hero-card">
+          <h2>ما المهمة التي تؤجلها؟</h2>
+          <p>اختر أثقل مهمة عليك، وابدأ بها يومك قبل أي شيء آخر.</p>
+          <QuickAdd id="frog" label="أصعب مهمة اليوم" button="اخترها" onAdd={(text) => state.choose(state.add(text, null, dates.today), text)} />
+        </div>
+        <TaskTray title="أو اختر من مهامك" startOpen tasks={state.open} onPick={(task) => state.choose(task.id, task.text)} />
+      </div>
+    )
+  }
+
+  const rest = [...state.groups.late, ...state.groups.today].filter((task) => task.id !== frog.id)
+  return (
+    <div className="tool-body stack">
+      <div className={`hero-card${frog.doneAt ? '' : ' is-accent'}`}>
+        <span className="chip">{frog.doneAt ? 'أنجزتها' : 'ابدأ بها'}</span>
+        <h2 className="hero-title">{frog.text}</h2>
+        {frog.doneAt ? (
+          <p>أصعب ما في يومك انتهى. الباقي أسهل.</p>
+        ) : (
+          <div className="wrap">
+            <Button onClick={state.finish}><CheckIcon size={20} />أنجزتها</Button>
+            <Button kind="ghost" onClick={state.clear}>اختر غيرها</Button>
+          </div>
+        )}
+      </div>
+      {state.data.showRest && rest.length > 0 && (
+        <Section title={frog.doneAt ? 'بقية يومك' : 'بعدها'} count={rest.length}>
+          <ul className={`list${frog.doneAt ? '' : ' is-quiet'}`}>
+            {rest.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} />)}
+          </ul>
+        </Section>
+      )}
+    </div>
+  )
+}
+
+export function Settings() {
+  const [data, update] = useToolData(DATA.key, DATA.defaults)
+  return (
+    <ToolSetting label="إظهار بقية اليوم" hint="أخفها إن كانت تشغلك عن الأصعب">
+      <Toggle label="إظهار بقية اليوم" checked={data.showRest} onChange={(showRest) => update({ showRest })} />
+    </ToolSetting>
+  )
+}
+
+export function Stats() {
+  const [{ days }] = useToolData(DATA.key, DATA.defaults)
+  const { today } = useDates()
+  const chosen = Object.values(days)
+  const week = lastDays(today, 7)
+  return (
+    <div className="stack">
+      <StatTiles
+        items={[
+          { label: 'أيام متتالية', value: frogStreak(days, today) },
+          { label: 'أنجزت', value: chosen.filter((item) => item.doneAt).length, hint: `من ${countAfter(chosen.length, WORDS.day)}` },
+        ]}
+      />
+      <Section title="آخر 7 أيام">
+        <div className="card"><Bars label="الأيام التي أنجزت أصعبها" format={() => '✓'} data={week.map((day) => ({ key: day, value: days[day]?.doneAt ? 1 : 0, label: shortWeekday(weekdayOf(day)), highlight: day === today }))} /></div>
+      </Section>
+    </div>
+  )
+}
+
+export function Home() {
+  const { frog, ready } = useFrog()
+  if (!ready) return null
+  if (!frog) return <p className="muted">لم تختر أصعب مهمة اليوم بعد.</p>
+  return <div className="home-line"><span>{frog.text}</span>{frog.doneAt && <span className="chip is-accent">أنجزتها</span>}</div>
+}

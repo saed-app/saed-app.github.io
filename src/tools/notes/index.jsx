@@ -16,6 +16,7 @@ export default {
   name: 'الملاحظات',
   description: 'دوّن ما يخطر ببالك قبل أن يفوتك.',
   details: 'اكتب فكرتك في لحظتها، وصنّف ملاحظاتك لتجدها حين تحتاجها.',
+  group: 'basics',
   color: '#B5822A',
   family: 'paper',
   Icon: NotesLine,
@@ -26,5 +27,5 @@ export default {
   Home,
   supportsAdd: true,
   wide: true,
-  order: 1,
+  order: 2,
 }

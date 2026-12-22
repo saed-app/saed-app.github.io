@@ -1,21 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, atTime, monthGrid, nextRepeat, relativeDay, startOfWeek, toDay } from '../src/core/dates.js'
-import { countOf, formatNumber, parseNumber, WORDS } from '../src/core/words.js'
-import * as adhkar from '../src/tools/adhkar/logic.js'
-import { SECTIONS } from '../src/tools/adhkar/texts.js'
+import { addDays, addMonths, atTime, clock, monthGrid, nextRepeat, relativeDay, startOfWeek, toDay } from '../src/core/dates.js'
+import { countAfter, countOf, formatNumber, parseNumber, WORDS } from '../src/core/words.js'
 import * as appointments from '../src/tools/appointments/logic.js'
 import * as expenses from '../src/tools/expenses/logic.js'
 import * as focus from '../src/tools/focus/logic.js'
+import * as pomodoro from '../src/tools/pomodoro/logic.js'
 import * as goals from '../src/tools/goals/logic.js'
 import * as habits from '../src/tools/habits/logic.js'
 import * as notes from '../src/tools/notes/logic.js'
-import * as reading from '../src/tools/reading/logic.js'
-import * as recipes from '../src/tools/recipes/logic.js'
-import * as shopping from '../src/tools/shopping/logic.js'
 import * as tasks from '../src/tools/tasks/logic.js'
-import * as water from '../src/tools/water/logic.js'
 
 const TODAY = '2026-12-22'
+const T = atTime(TODAY, '09:00')
 
 describe('التواريخ والأعداد', () => {
   it('الأشهر القصيرة لا تزيح موعد يوم 31', () => {
@@ -43,6 +39,7 @@ describe('التواريخ والأعداد', () => {
 
   it('العدد مع المعدود', () => {
     const say = (number) => countOf(number, WORDS.day)
+    expect(countAfter(2, WORDS.day)).toBe('يومين')
     expect([1, 2, 3, 11, 100, 103].map(say)).toEqual(['يوم واحد', 'يومان', '3 أيام', '11 يوماً', '100 يوم', '103 أيام'])
   })
 
@@ -141,16 +138,6 @@ describe('بقية الأدوات', () => {
     expect([expenses.validAmount('0'), expenses.validAmount('x'), expenses.validAmount('5')]).toEqual([false, false, true])
   })
 
-  it('الماء: لا تذكير بعد الهدف ولا بعد الشرب مباشرة', () => {
-    const now = atTime(TODAY, '11:05')
-    const data = { ...water.DATA.defaults, remind: true }
-    expect(water.alerts(data, now)).toHaveLength(1)
-    expect(water.alerts({ ...data, days: { [TODAY]: 8 } }, now)).toHaveLength(0)
-    expect(water.alerts({ ...data, lastAt: now - 600000 }, now)).toHaveLength(0)
-    expect(water.alerts(data, atTime(TODAY, '23:00'))).toHaveLength(0)
-    expect(water.goalStreak({ a: 8, b: 9, c: 1 }, 8, ['x', 'a', 'b', 'c'])).toBe(2)
-  })
-
   it('الأهداف: التقدم من الخطوات', () => {
     let items = goals.saveGoal([], { ...goals.emptyGoal(), title: 'هدف' }, TODAY)
     const { id } = items[0]
@@ -159,24 +146,50 @@ describe('بقية الأدوات', () => {
     expect(goals.progress(items[0]).percent).toBe(50)
   })
 
-  it('التركيز: الجلسة تُحفظ عند انتهائها، والراحة الطويلة بعد آخر جولة', () => {
-    let data = { ...focus.DATA.defaults }
-    data = { ...data, ...focus.start(data, 0) }
-    expect(focus.finishIfDue(data, 1000)).toBeNull()
-    data = { ...data, ...focus.finishIfDue(data, 25 * 60000) }
+  it('بومودورو: الجلسة تُحفظ عند انتهائها، والراحة الطويلة بعد آخر جولة', () => {
+    let data = { ...pomodoro.DATA.defaults }
+    data = { ...data, ...pomodoro.start(data, 0) }
+    expect(pomodoro.finishIfDue(data, 1000)).toBeNull()
+    data = { ...data, ...pomodoro.finishIfDue(data, 25 * 60000) }
     expect(data.sessions[0].minutes).toBe(25)
     expect(data.timer).toMatchObject({ mode: 'short', endsAt: null })
-    expect(focus.nextMode({ timer: { mode: 'work', round: 4 }, rounds: 4 }).mode).toBe('long')
+    expect(pomodoro.nextMode({ timer: { mode: 'work', round: 4 }, rounds: 4 }).mode).toBe('long')
   })
 
-  it('التركيز: الإيقاف المؤقت يحفظ الباقي', () => {
-    let data = { ...focus.DATA.defaults }
-    data = { ...data, ...focus.start(data, 0) }
-    data = { ...data, ...focus.pause(data, 60000) }
-    expect(focus.clock(focus.remaining(data, 999999))).toBe('24:00')
-    data = { ...data, ...focus.start(data, 1000000) }
-    expect(focus.remaining(data, 1000000)).toBe(24 * 60000)
+  it('بومودورو: الإيقاف المؤقت يحفظ الباقي', () => {
+    let data = { ...pomodoro.DATA.defaults }
+    data = { ...data, ...pomodoro.start(data, 0) }
+    data = { ...data, ...pomodoro.pause(data, 60000) }
+    expect(clock(pomodoro.remaining(data, 999999))).toBe('24:00')
+    data = { ...data, ...pomodoro.start(data, 1000000) }
+    expect(pomodoro.remaining(data, 1000000)).toBe(24 * 60000)
     expect(data.timer.length).toBe(25 * 60000)
+  })
+
+  it('بومودورو: البدء التلقائي ينتقل إلى الراحة، ولا يبدأ وحده بعد غياب طويل', () => {
+    let data = { ...pomodoro.DATA.defaults, auto: true }
+    data = { ...data, ...pomodoro.start(data, 0) }
+    const at = 25 * 60000
+    expect(pomodoro.finishIfDue(data, at + 500).timer).toMatchObject({ mode: 'short', endsAt: at + 500 + 5 * 60000 })
+    expect(pomodoro.finishIfDue(data, at + 3600000).timer.endsAt).toBeNull()
+  })
+
+  it('التركيز: يتوقف متى أراد المستخدم ويحفظ ما مضى، دون وقت الإيقاف المؤقت', () => {
+    let data = { ...focus.DATA.defaults, length: null }
+    data = { ...data, ...focus.play(data, T) }
+    data = { ...data, ...focus.pause(data, T + 10 * 60000) }
+    data = { ...data, ...focus.play(data, T + 60 * 60000) }
+    expect(focus.finishIfDue(data, T + 99 * 3600000)).toBeNull()
+    data = { ...data, ...focus.stop(data, T + 65 * 60000) }
+    expect(data.sessions.map((session) => session.minutes)).toEqual([15])
+    expect(focus.stop({ run: { startedAt: T, before: 0, length: null }, sessions: [] }, T + 20000).sessions).toEqual([])
+  })
+
+  it('التركيز: المدة المحددة تنتهي في وقتها ولو فُتح التطبيق بعدها', () => {
+    let data = { ...focus.DATA.defaults, length: 30 }
+    data = { ...data, ...focus.play(data, T) }
+    expect(focus.finishIfDue(data, T + 29 * 60000)).toBeNull()
+    expect(focus.finishIfDue(data, T + 500 * 60000)).toMatchObject({ run: null, ended: T + 30 * 60000, sessions: [{ minutes: 30 }] })
   })
 
   it('المواعيد: التذكير قبلها بساعة، وينتهي بعد يوم', () => {
@@ -186,45 +199,6 @@ describe('بقية الأدوات', () => {
     expect(appointments.alerts({ items }, at)).toHaveLength(1)
     expect(appointments.alerts({ items }, at + 2 * 86400000)).toHaveLength(0)
     expect(appointments.alerts({ items: [{ ...items[0], before: null }] }, at)).toHaveLength(0)
-  })
-
-  it('القراءة: الفرق يضاف إلى اليوم، وتصحيح الرقم ينقصه', () => {
-    let data = { books: reading.saveBook([], { ...reading.emptyBook(), title: 'كتاب', total: '100' }), log: {} }
-    const { id } = data.books[0]
-    data = { ...data, ...reading.readTo(data, id, 60, TODAY) }
-    data = { ...data, ...reading.readTo(data, id, 40, TODAY) }
-    expect(data.log[TODAY]).toBe(40)
-    data = { ...data, ...reading.readTo(data, id, 500, TODAY) }
-    expect(data.books[0]).toMatchObject({ page: 100, doneDay: TODAY })
-  })
-
-  it('الأذكار: لكل ذكر مصدر وعدد، والعد يبدأ من جديد كل يوم', () => {
-    for (const item of SECTIONS.flatMap((section) => section.items)) {
-      expect(item.source).toBeTruthy()
-      expect(item.count).toBeGreaterThan(0)
-    }
-    const section = { id: 'custom', items: [{ id: 'a', count: 2 }] }
-    let data = { ...adhkar.DATA.defaults }
-    data = { ...data, ...adhkar.countOne(data, section, section.items[0], TODAY) }
-    data = { ...data, ...adhkar.countOne(data, section, section.items[0], TODAY) }
-    expect(data.done[TODAY].custom).toBe(1)
-    expect(adhkar.countOne(data, section, section.items[0], TODAY)).toBeNull()
-    expect(adhkar.countsOn(data, '2026-12-23', 'custom')).toEqual({})
-  })
-
-  it('الوصفات: الكميات تتغير حسب عدد الأشخاص', () => {
-    expect(recipes.scale('2 كوب أرز', 2)).toBe('4 كوب أرز')
-    expect(recipes.scale('1/2 ملعقة', 2)).toBe('1 ملعقة')
-    expect(recipes.scale('٣ بيضات', 2)).toBe('6 بيضات')
-    expect(recipes.scale('ملح حسب الرغبة', 2)).toBe('ملح حسب الرغبة')
-  })
-
-  it('التسوق: لا يكرر الغرض، ويقترح ما تشتريه كثيراً', () => {
-    const items = shopping.addItems(shopping.addItems([], ['حليب', ' خبز ']), ['حليب', ''])
-    expect(items.map((item) => item.text)).toEqual(['حليب', 'خبز'])
-    const state = shopping.toggleItem({ items, bought: {} }, items[0].id)
-    expect(state.bought).toEqual({ حليب: 1 })
-    expect(shopping.suggestions({ items: [], bought: state.bought })).toEqual(['حليب'])
   })
 })
 

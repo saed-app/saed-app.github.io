@@ -16,6 +16,7 @@ export default {
   name: 'العادات',
   description: 'عادة صغيرة كل يوم تصنع فرقاً.',
   details: 'أضف عادة تريد الالتزام بها، وسجّل إنجازها كل يوم، وتابع استمرارك مع الوقت.',
+  group: 'basics',
   color: '#2F7D4F',
   family: 'green',
   Icon: HabitsLine,
@@ -27,5 +28,5 @@ export default {
   supportsAdd: true,
   alerts,
   wide: true,
-  order: 2,
+  order: 4,
 }

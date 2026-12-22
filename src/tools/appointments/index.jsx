@@ -15,6 +15,7 @@ export default {
   name: 'المواعيد',
   description: 'مواعيدك أمامك فلا تفوتك.',
   details: 'احفظ مواعيدك بتواريخها وأوقاتها، فتراها كلها في مكان واحد.',
+  group: 'basics',
   color: '#C0623A',
   family: 'indigo',
   Icon: AppointmentsLine,
@@ -26,5 +27,5 @@ export default {
   supportsAdd: true,
   alerts,
   wide: true,
-  order: 8,
+  order: 3,
 }

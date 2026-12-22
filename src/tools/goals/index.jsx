@@ -15,6 +15,7 @@ export default {
   name: 'الأهداف',
   description: 'ضع هدفك وتقدّم إليه خطوة خطوة.',
   details: 'حدد ما تريد الوصول إليه، وقسّمه إلى خطوات، وتابع تقدمك فيها.',
+  group: 'basics',
   color: '#9B3D5C',
   family: 'berry',
   Icon: GoalsLine,
@@ -24,5 +25,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 6,
+  order: 5,
 }

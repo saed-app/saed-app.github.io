@@ -79,6 +79,8 @@ h3 {
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  /* الشريط المغلق يختبئ تحت الشاشة، فلا يجعل الصفحة كلها قابلة للتمرير */
+  overflow-y: clip;
 }
 
 .app-main {
@@ -99,12 +101,6 @@ h3 {
   max-width: 720px;
   margin-inline: auto;
   padding: var(--space-s) var(--page-gutter) calc(24px + env(safe-area-inset-bottom));
-  transition: padding-inline-start var(--dur-slide) var(--ease-out);
-  }
-  
-  /* عند فتح الشريط العمودي يبتعد المحتوى عنه حتى لا يلامسه */
-  .app-shell:has(.tools-sheet.is-open) .page {
-  padding-inline-start: 104px;
 }
 
 /* نترك مساحة حتى لا يغطي الشريط العائم آخر المحتوى */
@@ -1954,10 +1950,6 @@ h3 {
 
   .sheet-item {
     touch-action: pan-x;
-  }
-
-  .app-shell:has(.tools-sheet.is-open) .page {
-    padding-inline-start: var(--page-gutter);
   }
 
   .sheet-item.is-active::after {

@@ -16,6 +16,7 @@
   --danger: #a8362c;
   --good: #1f7a4a;
   --water: #7cc4d6;
+  --hour: 64px;
   --divider: color-mix(in srgb, var(--text) 18%, transparent);
   --track: color-mix(in srgb, var(--text) 12%, var(--surface));
   --overlay: color-mix(in srgb, var(--text) 50%, transparent);
@@ -31,10 +32,9 @@
   --shadow-pressed: 1px 1px 0 var(--text);
   --shadow-accent-pressed: 2px 2px 0 var(--accent);
 
-  /* الخطوط: العناوين والأزرار، والنصوص، ونصوص الأذكار */
+  /* الخطوط: العناوين والأزرار، والنصوص */
   --font-heading: 'Lalezar', sans-serif;
   --font-body: 'Rubik', sans-serif;
-  --font-dhikr: 'Amiri', serif;
   --fw-label: 400;
   --fw-title: 400;
   --fw-strong: 700;

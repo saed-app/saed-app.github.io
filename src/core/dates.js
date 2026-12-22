@@ -149,3 +149,16 @@ export function useDates() {
     relativeDay: (day) => relativeDay(day, today, homeDate),
   }
 }
+
+// وقت المؤقتات: 25:00، وبعد الساعة 1:05:00
+export function clock(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000))
+  const two = (number) => String(number).padStart(2, '0')
+  const hours = Math.floor(seconds / 3600)
+  const rest = `${two(Math.floor((seconds % 3600) / 60))}:${two(seconds % 60)}`
+  return hours ? `${hours}:${rest}` : rest
+}
+
+// دقائق جلسات يوم واحد: [{ at, minutes }]
+export const minutesOn = (sessions, day) =>
+  sessions.filter((session) => toDay(new Date(session.at)) === day).reduce((sum, session) => sum + session.minutes, 0)

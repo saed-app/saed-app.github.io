@@ -100,7 +100,8 @@ describe('التذكيرات', () => {
     save('tool:habits', { habits: [{ id: 'h', name: 'المشي', days: [0, 1, 2, 3, 4, 5, 6], time, since: toDay(), setAt: 1 }], sound: 'bell' })
     await renderApp({ tools: ['habits'] })
     const alarm = await screen.findByRole('alertdialog')
-    expect(start).toHaveBeenCalledWith('bell')
+    // الصوت يبدأ بعد ظهور الشاشة بلحظة
+    await waitFor(() => expect(start).toHaveBeenCalledWith('bell'))
     fireEvent.click(within(alarm).getByRole('button', { name: 'أنجزتها' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
     expect(readSaved('tool:habits').log.h[toDay()]).toBe(true)

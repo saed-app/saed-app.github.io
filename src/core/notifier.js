@@ -14,7 +14,7 @@ export const SOUND_OPTIONS = Object.entries(TUNES).map(([value, tune]) => ({ val
 let context = null
 let alarm = null
 
-function getContext() {
+export function getContext() {
   const AudioContext = window.AudioContext ?? window.webkitAudioContext
   if (!AudioContext) return null
   context ??= new AudioContext()

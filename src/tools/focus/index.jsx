@@ -1,6 +1,6 @@
 import { Svg } from '../../components/Icons.jsx'
 import { alerts, DATA, tick } from './logic.js'
-import { Home, Page, Settings, Stats } from './views.jsx'
+import { Background, Home, Page, Settings, Stats } from './views.jsx'
 
 function FocusLine(props) {
   return (
@@ -14,7 +14,8 @@ export default {
   id: 'focus',
   name: 'التركيز',
   description: 'وقت بلا مقاطعات لما يهمك.',
-  details: 'اختر مدة للعمل بلا مقاطعات، وخذ راحة قصيرة بعدها.',
+  details: 'شغّل المؤقت متى تريد وأوقفه متى تنتهي، ومعه صوت مطر أو بحر في الخلفية إن أحببت.',
+  group: 'basics',
   color: '#6B4FA0',
   family: 'indigo',
   Icon: FocusLine,
@@ -23,8 +24,9 @@ export default {
   Settings,
   Stats,
   Home,
+  Background,
   supportsAdd: true,
   alerts,
   tick,
-  order: 7,
+  order: 6,
 }

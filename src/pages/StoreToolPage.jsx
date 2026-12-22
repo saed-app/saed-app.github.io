@@ -32,6 +32,13 @@ export default function StoreToolPage() {
         </section>
       )}
 
+      {tool.how && (
+        <section className="store-about">
+          <h3>كيف تستخدمها؟</h3>
+          <ol className="store-how">{tool.how.map((step) => <li key={step}>{step}</li>)}</ol>
+        </section>
+      )}
+
       <div className="store-action-bar">
         <button
           type="button"

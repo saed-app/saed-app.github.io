@@ -15,6 +15,7 @@ export default {
   name: 'المهام',
   description: 'ما عليك اليوم، في مكان واحد.',
   details: 'اكتب ما عليك فعله، وعلّم ما أنجزته، فيبقى يومك واضحاً أمامك.',
+  group: 'basics',
   color: '#3F6FB5',
   family: 'blue',
   Icon: TasksLine,
@@ -26,5 +27,5 @@ export default {
   supportsAdd: true,
   alerts,
   wide: true,
-  order: 3,
+  order: 1,
 }
