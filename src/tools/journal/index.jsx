@@ -23,5 +23,6 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  group: 'review',
   order: 17,
 }

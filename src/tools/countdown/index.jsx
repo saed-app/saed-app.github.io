@@ -25,5 +25,6 @@ export default {
   supportsAdd: true,
   alerts,
   wide: true,
+  group: 'time',
   order: 13,
 }

@@ -24,5 +24,6 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  group: 'basics',
   order: 5,
 }

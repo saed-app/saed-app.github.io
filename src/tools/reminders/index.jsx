@@ -24,5 +24,6 @@ export default {
   Home,
   supportsAdd: true,
   alerts,
+  group: 'basics',
   order: 9,
 }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { atTime } from '../src/core/dates.js'
+import { GROUPS } from '../src/tools/groups.js'
 import { tools } from '../src/tools/registry.js'
 import { moveStep, tickStep } from '../src/tools/checklists/views.jsx'
 import { closedStreak } from '../src/tools/dayplan/views.jsx'
@@ -23,8 +24,9 @@ import { report } from '../src/tools/wins/views.jsx'
 const TODAY = '2026-12-22'
 
 describe('سجل الأدوات', () => {
-  it('لا أقسام للأدوات، ولكل تقنية خطوات استخدام', () => {
-    expect(tools.some((tool) => 'group' in tool)).toBe(false)
+  it('لكل أداة قسم معروف في المتجر، ولكل تقنية خطوات استخدام', () => {
+    const groups = GROUPS.map((group) => group.value)
+    for (const tool of tools) expect(groups, tool.id).toContain(tool.group)
     // الكلاسيكية قبل 20 في الترتيب، والتقنيات بعدها
     for (const tool of tools.filter((item) => item.order >= 20)) expect(tool.how?.length, tool.id).toBeGreaterThan(1)
     expect(new Set(tools.map((tool) => tool.order)).size).toBe(tools.length)

@@ -1834,6 +1834,10 @@ button.item {
   margin-bottom: var(--space-l);
 }
 
+.store-filter p {
+  margin: 0;
+}
+
 .store-about + .store-about {
   margin-top: var(--space-xl);
 }

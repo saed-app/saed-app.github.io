@@ -24,5 +24,6 @@ export default {
   Home,
   supportsAdd: true,
   wide: true,
+  group: 'basics',
   order: 8,
 }

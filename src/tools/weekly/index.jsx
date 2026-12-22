@@ -25,5 +25,6 @@ export default {
   Home,
   supportsAdd: true,
   alerts,
+  group: 'review',
   order: 51,
 }

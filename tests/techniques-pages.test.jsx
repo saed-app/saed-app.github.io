@@ -220,13 +220,16 @@ describe('أدوات أخرى', () => {
 })
 
 describe('المتجر', () => {
-  it('البحث يصفّي الأدوات، ولا أقسام في المتجر', async () => {
+  it('البحث والأقسام يصفّيان الأدوات', async () => {
     await renderApp({ route: '/store' })
     type('ابحث عن أداة', 'ايزنهاور')
     expect(screen.getByText('مصفوفة أيزنهاور')).toBeTruthy()
     expect(screen.queryByText('المصروفات')).toBeNull()
     type('ابحث عن أداة', '')
-    expect(screen.queryByRole('radiogroup')).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'إدارة الوقت' }))
+    expect(screen.getByText('بومودورو')).toBeTruthy()
+    expect(screen.queryByText('المصروفات')).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'الكل' }))
     expect(screen.getByText('المصروفات')).toBeTruthy()
     fireEvent.click(screen.getByText('بومودورو'))
     await waitFor(() => expect(screen.getByText('كيف تستخدمها؟')).toBeTruthy())

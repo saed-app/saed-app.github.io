@@ -25,5 +25,6 @@ export default {
   supportsAdd: true,
   alerts,
   tick,
+  group: 'time',
   order: 12,
 }

@@ -27,5 +27,6 @@ export default {
   supportsAdd: true,
   alerts,
   tick,
+  group: 'basics',
   order: 6,
 }

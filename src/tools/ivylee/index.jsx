@@ -25,5 +25,6 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  group: 'priority',
   order: 23,
 }

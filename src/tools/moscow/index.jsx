@@ -26,5 +26,6 @@ export default {
   Home,
   supportsAdd: true,
   wide: true,
+  group: 'priority',
   order: 25,
 }

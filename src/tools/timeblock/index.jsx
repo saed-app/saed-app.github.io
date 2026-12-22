@@ -26,5 +26,6 @@ export default {
   Home,
   supportsAdd: true,
   alerts,
+  group: 'time',
   order: 32,
 }
