@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { alerts, DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function AppointmentsLine(props) {
   return (
@@ -17,6 +18,13 @@ export default {
   color: '#C0623A',
   family: 'indigo',
   Icon: AppointmentsLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
+  alerts,
+  wide: true,
   order: 8,
 }

@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function NotesLine(props) {
   return (
@@ -18,6 +19,12 @@ export default {
   color: '#B5822A',
   family: 'paper',
   Icon: NotesLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
+  wide: true,
   order: 1,
 }

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PlusIcon } from '../components/Icons.jsx'
+import { ChevronStartIcon, PlusIcon } from '../components/Icons.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
+import { fromDay, useToday } from '../core/dates.js'
 import { useSettings } from '../core/settings.jsx'
+import ToolTile from '../components/ToolTile.jsx'
 
 const HIJRI = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
   day: 'numeric',
@@ -16,24 +17,11 @@ const GREGORIAN = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', {
 })
 const WEEKDAY = new Intl.DateTimeFormat('ar', { weekday: 'long' })
 
-// تاريخ اليوم، ويتحدث عند العودة إلى التطبيق في يوم جديد
-function useToday() {
-  const [today, setToday] = useState(() => new Date())
-  useEffect(() => {
-    function refresh() {
-      if (!document.hidden) setToday(new Date())
-    }
-    document.addEventListener('visibilitychange', refresh)
-    return () => document.removeEventListener('visibilitychange', refresh)
-  }, [])
-  return today
-}
-
 export default function HomePage() {
   const navigate = useNavigate()
   const { enabledTools } = useEnabledTools()
   const { name, homeDate } = useSettings()
-  const today = useToday()
+  const today = fromDay(useToday())
   const isEmpty = enabledTools.length === 0
   const trimmedName = name.trim()
   const greeting = trimmedName ? `أهلاً يا ${trimmedName}` : 'أهلاً بك'
@@ -60,6 +48,24 @@ export default function HomePage() {
         <span className="today-date">
           {(homeDate === 'gregorian' ? GREGORIAN : HIJRI).format(today)}
         </span>
+      </div>
+
+      {/* ملخص اليوم من كل أداة تعرّف Home، بترتيب المستخدم */}
+      <div className="home-cards">
+        {enabledTools
+          .filter((tool) => tool.Home)
+          .map((tool) => (
+            <section className="home-card" key={tool.id} aria-label={tool.name}>
+              <button type="button" className="home-card-head pressable" onClick={() => navigate(`/tool/${tool.id}`)}>
+                <ToolTile tool={tool} size="small" />
+                <h2>{tool.name}</h2>
+                <ChevronStartIcon size={20} />
+              </button>
+              <div className="home-card-body">
+                <tool.Home />
+              </div>
+            </section>
+          ))}
       </div>
     </div>
   )

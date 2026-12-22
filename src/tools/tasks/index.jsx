@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { alerts, DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function TasksLine(props) {
   return (
@@ -17,6 +18,13 @@ export default {
   color: '#3F6FB5',
   family: 'blue',
   Icon: TasksLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
+  alerts,
+  wide: true,
   order: 3,
 }

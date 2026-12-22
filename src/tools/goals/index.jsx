@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function GoalsLine(props) {
   return (
@@ -17,6 +18,11 @@ export default {
   color: '#9B3D5C',
   family: 'berry',
   Icon: GoalsLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
   order: 6,
 }

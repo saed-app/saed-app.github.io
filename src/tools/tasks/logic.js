@@ -1,0 +1,94 @@
+import { atTime, nextRepeat, weekOf } from '../../core/dates.js'
+import { newId } from '../../core/toolData.js'
+
+export const DATA = {
+  key: 'tool:tasks',
+  defaults: { items: [], remindTime: '09:00', showDone: true },
+}
+
+export const REPEATS = [
+  { value: null, label: 'مرة واحدة' },
+  { value: 'daily', label: 'كل يوم' },
+  { value: 'weekly', label: 'كل أسبوع' },
+  { value: 'monthly', label: 'كل شهر' },
+  { value: 'yearly', label: 'كل سنة' },
+]
+
+export const emptyTask = () => ({ id: null, text: '', note: '', day: null, time: null, repeat: null })
+
+export function saveTask(items, draft, today) {
+  const now = Date.now()
+  // التذكير والتكرار يحتاجان يوماً يبدآن منه
+  const day = draft.day ?? (draft.repeat || draft.time ? today : null)
+  const task = { ...draft, text: draft.text.trim(), note: draft.note.trim(), day }
+  if (!draft.id) return [...items, { ...task, id: newId(), repeatFrom: day, createdAt: now, setAt: now, doneAt: null }]
+  return items.map((item) => {
+    if (item.id !== draft.id) return item
+    const moved = item.day !== day || item.time !== task.time
+    return { ...item, ...task, repeatFrom: item.day === day ? item.repeatFrom : day, setAt: moved ? now : item.setAt }
+  })
+}
+
+// المهمة المتكررة لا تختفي: تُسجّل نسخة منجزة، وتنتقل هي إلى موعدها التالي
+export function completeTask(items, id, today) {
+  const now = Date.now()
+  const task = items.find((item) => item.id === id)
+  if (!task) return items
+  if (!task.repeat) return items.map((item) => (item.id === id ? { ...item, doneAt: now } : item))
+  const after = task.day > today ? task.day : today
+  const next = nextRepeat(task.repeatFrom ?? task.day, task.repeat, after)
+  return [
+    ...items.map((item) => (item.id === id ? { ...item, day: next, setAt: now, lastDone: { copy: `${id}-${now}`, day: task.day } } : item)),
+    { ...task, id: `${id}-${now}`, repeat: null, doneAt: now, lastDone: undefined },
+  ]
+}
+
+export function undoComplete(items, id) {
+  const task = items.find((item) => item.id === id)
+  if (!task?.repeat) return items.map((item) => (item.id === id ? { ...item, doneAt: null } : item))
+  const last = task.lastDone
+  if (!last) return items
+  return items
+    .filter((item) => item.id !== last.copy)
+    .map((item) => (item.id === id ? { ...item, day: last.day, lastDone: undefined } : item))
+}
+
+export function moveTask(items, id, day) {
+  return items.map((item) =>
+    item.id === id
+      ? { ...item, day, repeatFrom: day, time: day ? item.time : null, repeat: day ? item.repeat : null, setAt: Date.now() }
+      : item,
+  )
+}
+
+const byTime = (a, b) => (a.day ?? '').localeCompare(b.day ?? '') || (a.time ?? '99').localeCompare(b.time ?? '99') || a.createdAt - b.createdAt
+
+export function groupTasks(items, today) {
+  const open = items.filter((item) => !item.doneAt).sort(byTime)
+  return {
+    late: open.filter((item) => item.day && item.day < today),
+    today: open.filter((item) => item.day === today),
+    next: open.filter((item) => item.day > today),
+    someday: open.filter((item) => !item.day),
+    done: items.filter((item) => item.doneAt).sort((a, b) => b.doneAt - a.doneAt),
+  }
+}
+
+export function taskStats(items, today, weekStart) {
+  const start = atTime(today)
+  const week = weekOf(today, weekStart)
+  const doneOn = (day) => items.filter((item) => item.doneAt >= atTime(day) && item.doneAt < atTime(day) + 86400000).length
+  return {
+    today: items.filter((item) => item.doneAt >= start).length,
+    week: week.map((day) => ({ day, value: doneOn(day) })),
+    late: groupTasks(items, today).late.length,
+  }
+}
+
+export function alerts({ items }, now) {
+  return items
+    .filter((item) => !item.doneAt && item.day && item.time)
+    .map((item) => ({ item, at: atTime(item.day, item.time) }))
+    .filter(({ item, at }) => at <= now && at >= item.setAt - 60000)
+    .map(({ item, at }) => ({ id: `task:${item.id}:${at}`, at, title: item.text, text: item.note || 'حان وقتها.' }))
+}

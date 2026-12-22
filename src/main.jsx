@@ -4,7 +4,6 @@ import { HashRouter } from 'react-router-dom'
 import App from './App.jsx'
 import LockGate from './components/LockGate.jsx'
 import Splash from './components/Splash.jsx'
-import { ThemeProvider, applyTheme, loadTheme } from './core/theme.jsx'
 import { SettingsProvider, applyFontSize, loadSettings } from './core/settings.jsx'
 import { LockProvider, loadLock } from './core/lock.jsx'
 import { EnabledToolsProvider, loadEnabledTools } from './core/enabledTools.jsx'
@@ -12,23 +11,21 @@ import { registerOffline } from './core/offline.js'
 import './styles/fonts.css'
 import './styles/theme.css'
 import './styles/app.css'
+import './styles/tools.css'
 
 // يجعل حركة الضغط (:active) تعمل على متصفح iPhone
 document.addEventListener('touchstart', () => {}, { passive: true })
 
-// نقرأ المحفوظ قبل أول رسم حتى لا تومض الشاشة بالثيم أو حجم الخط الخطأ
+// نقرأ المحفوظ قبل أول رسم حتى لا تومض الشاشة بحجم خط خطأ
 async function start() {
-  const [theme, settings, lock, enabledToolIds] = await Promise.all([
-    loadTheme(),
+  const [settings, lock, enabledToolIds] = await Promise.all([
     loadSettings(),
     loadLock(),
     loadEnabledTools(),
   ])
-  applyTheme(theme)
   applyFontSize(settings.fontSize)
   createRoot(document.getElementById('root')).render(
     <StrictMode>
-      <ThemeProvider initialTheme={theme}>
         <SettingsProvider initialSettings={settings}>
           <LockProvider initialLock={lock}>
             <EnabledToolsProvider initialIds={enabledToolIds}>
@@ -41,7 +38,6 @@ async function start() {
             </EnabledToolsProvider>
           </LockProvider>
         </SettingsProvider>
-      </ThemeProvider>
     </StrictMode>,
   )
 }

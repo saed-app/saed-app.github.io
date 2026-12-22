@@ -1,0 +1,41 @@
+import { addMonths, monthKey } from '../../core/dates.js'
+import { newId } from '../../core/toolData.js'
+import { parseNumber } from '../../core/words.js'
+
+export const DATA = {
+  key: 'tool:expenses',
+  defaults: {
+    items: [],
+    budget: 0,
+    currency: 'ريال',
+    categories: ['طعام', 'مواصلات', 'فواتير', 'البيت', 'صحة', 'ترفيه', 'أخرى'],
+  },
+}
+
+export const emptyExpense = (day, category) => ({ id: null, amount: '', category, note: '', day })
+
+export const validAmount = (text) => (parseNumber(text) ?? 0) > 0
+
+export function saveExpense(items, draft) {
+  const item = { ...draft, amount: Math.round(parseNumber(draft.amount) * 100) / 100, note: draft.note.trim() }
+  if (!draft.id) return [...items, { ...item, id: newId(), createdAt: Date.now() }]
+  return items.map((other) => (other.id === draft.id ? { ...other, ...item } : other))
+}
+
+// الجمع بالهللات حتى لا تظهر كسور غريبة
+export const sum = (items) => items.reduce((total, item) => total + Math.round(item.amount * 100), 0) / 100
+
+export const inMonth = (items, month) => items.filter((item) => monthKey(item.day) === monthKey(month))
+
+export function byCategory(items) {
+  const names = [...new Set(items.map((item) => item.category))]
+  return names.map((label) => ({ label, value: sum(items.filter((item) => item.category === label)) })).sort((a, b) => b.value - a.value)
+}
+
+export function byDay(items) {
+  const days = [...new Set(items.map((item) => item.day))].sort().reverse()
+  return days.map((day) => ({ day, items: items.filter((item) => item.day === day).sort((a, b) => b.createdAt - a.createdAt) }))
+}
+
+export const lastMonths = (items, month, count = 6) =>
+  Array.from({ length: count }, (_, index) => addMonths(month, index - count + 1)).map((first) => ({ month: first, value: sum(inMonth(items, first)) }))

@@ -9,7 +9,6 @@ import InformationLine from '@mingcute/react/core-regular/information'
 import LeftLine from '@mingcute/react/core-regular/left'
 import MailLine from '@mingcute/react/core-regular/mail'
 import MapLine from '@mingcute/react/core-regular/map'
-import MoonLine from '@mingcute/react/core-regular/moon'
 import QuestionLine from '@mingcute/react/core-regular/question'
 import RightLine from '@mingcute/react/core-regular/right'
 import SettingsLine from '@mingcute/react/core-regular/settings-3'
@@ -19,6 +18,20 @@ import SidebarRightLine from '@mingcute/react/core-regular/sidebar-right'
 import UpLine from '@mingcute/react/core-regular/up'
 import UserLine from '@mingcute/react/core-regular/user-3'
 import VolumeLine from '@mingcute/react/core-regular/volume'
+import CloseLine from '@mingcute/react/core-regular/close'
+import DeleteLine from '@mingcute/react/core-regular/delete-2'
+import SearchLine from '@mingcute/react/core-regular/search'
+import PinLine from '@mingcute/react/core-regular/pin'
+import AlarmLine from '@mingcute/react/core-regular/alarm-1'
+import PlayLine from '@mingcute/react/core-regular/play'
+import PauseLine from '@mingcute/react/core-regular/pause'
+import RefreshLine from '@mingcute/react/core-regular/refresh-1'
+import StarLine from '@mingcute/react/core-regular/star'
+import EditLine from '@mingcute/react/core-regular/edit-2'
+import RepeatLine from '@mingcute/react/core-regular/repeat'
+import LocationLine from '@mingcute/react/core-regular/location'
+import PinFill from '@mingcute/react/core-filled/pin'
+import StarFill from '@mingcute/react/core-filled/star'
 import ShopFill from '@mingcute/react/core-filled/shop'
 import SettingsFill from '@mingcute/react/core-filled/settings-3'
 import ChartBarFill from '@mingcute/react/core-filled/chart-bar'
@@ -95,4 +108,15 @@ export const HelpIcon = dual(QuestionLine, QuestionFill)
 export const InfoIcon = dual(InformationLine, InformationFill)
 export const MailIcon = dual(MailLine, MailFill)
 export const BackspaceIcon = line(DeleteBackLine)
-export const MoonIcon = line(MoonLine)
+export const CloseIcon = line(CloseLine)
+export const DeleteIcon = line(DeleteLine)
+export const SearchIcon = line(SearchLine)
+export const PinIcon = dual(PinLine, PinFill)
+export const AlarmIcon = line(AlarmLine)
+export const PlayIcon = line(PlayLine)
+export const PauseIcon = line(PauseLine)
+export const RefreshIcon = line(RefreshLine)
+export const StarIcon = dual(StarLine, StarFill)
+export const EditIcon = line(EditLine)
+export const RepeatIcon = line(RepeatLine)
+export const LocationIcon = line(LocationLine)

@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { alerts, DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function AdhkarLine(props) {
   return (
@@ -17,6 +18,12 @@ export default {
   color: '#2F7F7A',
   family: 'green',
   Icon: AdhkarLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
+  alerts,
   order: 10,
 }

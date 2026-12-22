@@ -37,7 +37,7 @@
 
       .panels {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
         gap: 16px;
       }
 
@@ -103,10 +103,9 @@
     <h1>الأيقونات والألوان</h1>
     <a href="/preview.html">رجوع إلى معاينة الجوال واللابتوب</a>
 
-    <h2>بحجمها الحقيقي في الوضعين</h2>
+    <h2>بحجمها الحقيقي</h2>
     <div class="panels">
-      <section class="panel" data-theme="light"><h3>النهار</h3><div class="gallery"></div><div class="sizes"></div></section>
-      <section class="panel" data-theme="dark"><h3>الليل</h3><div class="gallery"></div><div class="sizes"></div></section>
+      <section class="panel"><div class="gallery"></div><div class="sizes"></div></section>
     </div>
 
     <h2>على الجوال</h2>
@@ -123,8 +122,7 @@
       import '/src/styles/fonts.css'
       import '/src/styles/theme.css'
       import '/src/styles/app.css'
-
-      document.documentElement.dataset.theme = 'light'
+      import '/src/styles/tools.css'
 
       for (const panel of document.querySelectorAll('.panel')) {
         createRoot(panel.querySelector('.gallery')).render(
@@ -159,7 +157,7 @@
 
       window.addEventListener('pagehide', restore)
 
-      function addFrame(parent, { width, height, scale, theme, route, openBar, caption }) {
+      function addFrame(parent, { width, height, scale, route, openBar, caption }) {
         const wrap = document.createElement('div')
         const box = document.createElement('div')
         box.className = 'frame-box'
@@ -181,7 +179,6 @@
             const style = doc.createElement('style')
             style.textContent = '.splash { display: none !important; }'
             doc.head.append(style)
-            doc.documentElement.dataset.theme = theme
             if (openBar) doc.querySelector('.bar-arrow')?.click()
             pending -= 1
             if (pending === 0) restore()
@@ -197,13 +194,10 @@
 
       const phones = document.getElementById('phones')
       const laptops = document.getElementById('laptops')
-      for (const [theme, name] of [['light', 'النهار'], ['dark', 'الليل']]) {
-        addFrame(phones, { width: 390, height: 844, scale: 0.62, theme, route: '/', openBar: true, caption: `شريط الأدوات: ${name}` })
-        addFrame(phones, { width: 390, height: 844, scale: 0.62, theme, route: '/store', caption: `المتجر: ${name}` })
-        addFrame(phones, { width: 390, height: 844, scale: 0.62, theme, route: `/tool/${tools[0].id}`, caption: `عنوان الأداة: ${name}` })
-        addFrame(laptops, { width: 1440, height: 900, scale: 0.42, theme, route: '/', openBar: true, caption: `شريط الأدوات: ${name}` })
-        addFrame(laptops, { width: 1440, height: 900, scale: 0.42, theme, route: '/store', caption: `المتجر: ${name}` })
-        addFrame(laptops, { width: 1440, height: 900, scale: 0.42, theme, route: `/tool/${tools[0].id}`, caption: `عنوان الأداة: ${name}` })
+      for (const [parent, size] of [[phones, { width: 390, height: 844, scale: 0.62 }], [laptops, { width: 1440, height: 900, scale: 0.42 }]]) {
+        addFrame(parent, { ...size, route: '/', openBar: true, caption: 'شريط الأدوات' })
+        addFrame(parent, { ...size, route: '/store', caption: 'المتجر' })
+        addFrame(parent, { ...size, route: `/tool/${tools[0].id}`, caption: 'عنوان الأداة' })
       }
     </script>
   </body>

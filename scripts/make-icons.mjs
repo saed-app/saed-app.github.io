@@ -10,10 +10,10 @@ const DOT = { cx: 44.73, cy: 19.27, r: 5 }
 function iconSvg(scale) {
   const offset = 32 - 32 * scale
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#FBF8F2"/>
+  <rect width="64" height="64" fill="#F3EBDD"/>
   <g transform="translate(${offset} ${offset}) scale(${scale})">
-    <path d="${RING}" fill="none" stroke="#BF9730" stroke-width="8" stroke-linecap="round"/>
-    <circle cx="${DOT.cx}" cy="${DOT.cy}" r="${DOT.r}" fill="#000000"/>
+    <path d="${RING}" fill="none" stroke="#14213D" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="${DOT.cx}" cy="${DOT.cy}" r="${DOT.r}" fill="#F08A5D"/>
   </g>
 </svg>`
 }

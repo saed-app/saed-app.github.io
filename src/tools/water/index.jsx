@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { alerts, DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function WaterLine(props) {
   return (
@@ -17,6 +18,12 @@ export default {
   color: '#2C8FA8',
   family: 'blue',
   Icon: WaterLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
+  alerts,
   order: 5,
 }

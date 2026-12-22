@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function ReadingLine(props) {
   return (
@@ -17,6 +18,11 @@ export default {
   color: '#4F7A3A',
   family: 'paper',
   Icon: ReadingLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
   order: 9,
 }

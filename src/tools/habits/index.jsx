@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { alerts, DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function HabitsLine(props) {
   return (
@@ -18,6 +19,13 @@ export default {
   color: '#2F7D4F',
   family: 'green',
   Icon: HabitsLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
+  alerts,
+  wide: true,
   order: 2,
 }

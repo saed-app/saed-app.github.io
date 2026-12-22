@@ -1,0 +1,235 @@
+import { useState } from 'react'
+import { ChevronStartIcon, RepeatIcon, AlarmIcon } from '../../components/Icons.jsx'
+import { showToast } from '../../components/Toast.jsx'
+import Toggle from '../../components/Toggle.jsx'
+import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
+import { Bars, Check, DayPicker, Empty, Field, FormSheet, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
+import { addDays, formatTime, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
+import { useToolAdd } from '../../core/toolAdd.js'
+import { useDraft, useToolData } from '../../core/toolData.js'
+import { countOf, WORDS } from '../../core/words.js'
+import { completeTask, DATA, emptyTask, groupTasks, moveTask, REPEATS, saveTask, taskStats, undoComplete } from './logic.js'
+
+function useTasks() {
+  const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
+  const dates = useDates()
+  const setItems = (change) => update((state) => ({ items: change(state.items) }))
+
+  function toggle(task) {
+    if (task.doneAt) {
+      setItems((items) => items.map((item) => (item.id === task.id ? { ...item, doneAt: null } : item)))
+      return
+    }
+    setItems((items) => completeTask(items, task.id, dates.today))
+    showToast('أحسنت، تم الإنجاز.', () => setItems((items) => undoComplete(items, task.id)))
+  }
+
+  function remove(id) {
+    const removed = data.items.find((item) => item.id === id)
+    setItems((items) => items.filter((item) => item.id !== id))
+    showToast('تم حذف المهمة.', () => setItems((items) => [...items, removed]))
+  }
+
+  return { data, update, ready, dates, setItems, toggle, remove }
+}
+
+function TaskRow({ task, dates, onToggle, onOpen, showDay, drag }) {
+  const repeat = REPEATS.find((option) => option.value && option.value === task.repeat)
+  return (
+    <li
+      className={`item${task.doneAt ? ' is-done' : ''}`}
+      draggable={Boolean(drag)}
+      onDragStart={drag && ((event) => { event.dataTransfer.setData('text/plain', task.id); event.dataTransfer.effectAllowed = 'move' })}
+    >
+      <Check checked={Boolean(task.doneAt)} label={`إنجاز ${task.text}`} onChange={() => onToggle(task)} />
+      <button type="button" className="item-main" onClick={() => onOpen?.(task)}>
+        <span className="item-title">{task.text}</span>
+        {(showDay || task.time || repeat || task.note) && (
+          <span className="item-meta">
+            {showDay && task.day && <span>{dates.relativeDay(task.day)}</span>}
+            {task.time && <span><AlarmIcon size={15} /> {formatTime(task.time)}</span>}
+            {repeat && <span><RepeatIcon size={15} /> {repeat.label}</span>}
+            {task.note && <span>{task.note}</span>}
+          </span>
+        )}
+      </button>
+    </li>
+  )
+}
+
+function Column({ day, onDropTask, children }) {
+  const [over, setOver] = useState(false)
+  return (
+    <div
+      className={`task-column${over ? ' is-over' : ''}`}
+      onDragOver={(event) => { event.preventDefault(); setOver(true) }}
+      onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOver(false) }}
+      onDrop={(event) => {
+        event.preventDefault()
+        setOver(false)
+        onDropTask(event.dataTransfer.getData('text/plain'), day)
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+export function Page() {
+  const { data, ready, dates, setItems, toggle, remove, update } = useTasks()
+  const { draft, open, patch, close } = useDraft('tasks')
+  const [doneOpen, setDoneOpen] = useState(false)
+  const { today } = dates
+  useToolAdd(() => open({ ...emptyTask(), day: today }))
+  if (!ready) return null
+
+  const groups = groupTasks(data.items, today)
+  const openCount = groups.late.length + groups.today.length + groups.next.length + groups.someday.length
+  const edit = (task) => open({ id: task.id, text: task.text, note: task.note, day: task.day, time: task.time, repeat: task.repeat })
+
+  function drop(id, day) {
+    const task = data.items.find((item) => item.id === id)
+    if (!task || task.day === day) return
+    // السحب إلى «القادمة» لا يغيّر مهمة موعدها قادم أصلاً
+    if (day > today && task.day > today) return
+    setItems((items) => moveTask(items, id, day))
+  }
+
+  const list = (tasks, showDay) => (
+    <ul className="list">
+      {tasks.map((task) => (
+        <TaskRow key={task.id} task={task} dates={dates} onToggle={toggle} onOpen={edit} showDay={showDay} drag />
+      ))}
+    </ul>
+  )
+
+  return (
+    <div className="tool-body stack">
+      {openCount === 0 ? (
+        <Empty
+          title={groups.done.length ? 'أنجزت كل شيء' : 'ماذا عليك اليوم؟'}
+          text="اكتب المهمة واحفظها، وكل ما عدا ذلك اختياري."
+          action="أضف مهمة"
+          onAction={() => open({ ...emptyTask(), day: today })}
+        />
+      ) : (
+        <div className="task-board">
+          <Column day={today} onDropTask={drop}>
+            {groups.late.length > 0 && (
+              <Section title="متأخرة" count={groups.late.length} className="is-late">{list(groups.late, true)}</Section>
+            )}
+            <Section title="اليوم" count={groups.today.length}>
+              {groups.today.length ? list(groups.today) : <p className="task-none">لا شيء لليوم.</p>}
+            </Section>
+          </Column>
+          <Column day={addDays(today, 1)} onDropTask={drop}>
+            <Section title="القادمة" count={groups.next.length}>
+              {groups.next.length ? list(groups.next, true) : <p className="task-none">لا شيء قادم.</p>}
+            </Section>
+          </Column>
+          <Column day={null} onDropTask={drop}>
+            <Section title="بلا موعد" count={groups.someday.length}>
+              {groups.someday.length ? list(groups.someday) : <p className="task-none">لا شيء هنا.</p>}
+            </Section>
+          </Column>
+        </div>
+      )}
+
+      {data.showDone && groups.done.length > 0 && (
+        <section>
+          <button type="button" className="fold" aria-expanded={doneOpen} onClick={() => setDoneOpen(!doneOpen)}>
+            المنجزة <span className="chip">{groups.done.length}</span>
+            <ChevronStartIcon size={20} />
+          </button>
+          {doneOpen && <ul className="list">{groups.done.slice(0, 50).map((task) => <TaskRow key={task.id} task={task} dates={dates} onToggle={toggle} onOpen={edit} />)}</ul>}
+        </section>
+      )}
+
+      {draft && (
+        <FormSheet
+          title={draft.id ? 'تعديل المهمة' : 'مهمة جديدة'}
+          draft={draft}
+          canSave={Boolean(draft.text.trim())}
+          onClose={close}
+          onDelete={draft.id ? () => { remove(draft.id); close() } : undefined}
+          onSave={() => {
+            update((state) => ({ items: saveTask(state.items, draft, today) }))
+            close()
+          }}
+        >
+          <Field label="المهمة">
+            <TextInput data-autofocus placeholder="ماذا عليك؟" maxLength={200} value={draft.text} onChange={(event) => patch({ text: event.target.value })} />
+          </Field>
+          <DayPicker allowNone value={draft.day} onChange={(day) => patch(day ? { day } : { day, time: null, repeat: null })} />
+          <div className="form-field">
+            <div className="form-inline">
+              <span className="form-label">ذكّرني</span>
+              {draft.time && <input type="time" className="field" aria-label="وقت التذكير" value={draft.time} onChange={(event) => event.target.value && patch({ time: event.target.value })} />}
+              <Toggle label="ذكّرني" checked={Boolean(draft.time)} onChange={(on) => patch({ time: on ? data.remindTime : null, day: draft.day ?? today })} />
+            </div>
+          </div>
+          <Field label="التكرار" group>
+            <ToolChoice label="التكرار" options={REPEATS} value={draft.repeat} onChange={(repeat) => patch({ repeat, day: draft.day ?? (repeat ? today : null) })} />
+          </Field>
+          <Field label="تفاصيل">
+            <TextArea placeholder="اختياري" value={draft.note} onChange={(event) => patch({ note: event.target.value })} />
+          </Field>
+        </FormSheet>
+      )}
+    </div>
+  )
+}
+
+export function Settings() {
+  const [data, update] = useToolData(DATA.key, DATA.defaults)
+  return (
+    <>
+      <ToolSetting label="وقت التذكير المعتاد" hint="يظهر جاهزاً عند تشغيل «ذكّرني»">
+        <input type="time" className="field" aria-label="وقت التذكير المعتاد" value={data.remindTime} onChange={(event) => event.target.value && update({ remindTime: event.target.value })} />
+      </ToolSetting>
+      <ToolSetting label="إظهار المنجزة">
+        <Toggle label="إظهار المنجزة" checked={data.showDone} onChange={(showDone) => update({ showDone })} />
+      </ToolSetting>
+    </>
+  )
+}
+
+export function Stats() {
+  const { data, dates } = useTasks()
+  const stats = taskStats(data.items, dates.today, dates.weekStart)
+  const week = stats.week.reduce((sum, item) => sum + item.value, 0)
+  return (
+    <div className="stack">
+      <StatTiles
+        items={[
+          { label: 'أنجزت اليوم', value: stats.today },
+          { label: 'أنجزت هذا الأسبوع', value: week },
+          { label: 'المتأخرة', value: stats.late },
+        ]}
+      />
+      <Section title="هذا الأسبوع">
+        <div className="card">
+          <Bars label="المهام المنجزة هذا الأسبوع" data={stats.week.map(({ day, value }) => ({ key: day, value, label: shortWeekday(weekdayOf(day)), highlight: day === dates.today }))} />
+        </div>
+      </Section>
+    </div>
+  )
+}
+
+export function Home() {
+  const { data, dates, toggle, ready } = useTasks()
+  if (!ready) return null
+  const groups = groupTasks(data.items, dates.today)
+  const now = [...groups.late, ...groups.today]
+  if (now.length === 0) return <p className="muted">لا شيء عليك اليوم.</p>
+  return (
+    <>
+      <ul>
+        {now.slice(0, 4).map((task) => (
+          <TaskRow key={task.id} task={task} dates={dates} onToggle={toggle} showDay={task.day < dates.today} />
+        ))}
+      </ul>
+      {now.length > 4 && <p className="muted">ومعها {countOf(now.length - 4, WORDS.task)}</p>}
+    </>
+  )
+}

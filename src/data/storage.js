@@ -23,6 +23,13 @@ export const storage = {
     localStorage.removeItem(PREFIX + key)
   },
 
+  // يُبلّغ عندما تتغير البيانات من نافذة أخرى مفتوحة للتطبيق نفسه
+  onExternalChange(listener) {
+    window.addEventListener('storage', (event) => {
+      if (event.key?.startsWith(PREFIX)) listener(event.key.slice(PREFIX.length))
+    })
+  },
+
   // يمسح كل بيانات التطبيق ولا يمس بيانات غيره
   async clear() {
     Object.keys(localStorage)

@@ -6,24 +6,17 @@ import { SUPPORT_EMAIL } from '../src/config.js'
 import AppearancePage from '../src/settings/AppearancePage.jsx'
 import SoundPage from '../src/settings/SoundPage.jsx'
 import SupportPage from '../src/settings/SupportPage.jsx'
-import { clickButton, readSaved, renderApp } from './helpers.jsx'
+import { clickButton, readSaved, renderApp, save } from './helpers.jsx'
 
 const toggle = (name) => screen.getByRole('switch', { name })
 const isOn = (name) => toggle(name).getAttribute('aria-checked') === 'true'
 
 describe('المظهر', () => {
-  it('مفتاح الوضع الليلي يطبّقه ويحفظه، ثم يعيده', async () => {
+  it('لا يوجد وضع ليلي، ومن حفظه سابقاً يرى المظهر الواحد', async () => {
+    save('theme', 'dark')
     await renderApp({ ui: <AppearancePage /> })
-    expect(isOn('الوضع الليلي')).toBe(false)
-
-    fireEvent.click(toggle('الوضع الليلي'))
-    expect(isOn('الوضع الليلي')).toBe(true)
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(readSaved('theme')).toBe('dark')
-
-    fireEvent.click(toggle('الوضع الليلي'))
-    expect(document.documentElement.dataset.theme).toBe('light')
-    expect(readSaved('theme')).toBe('light')
+    expect(screen.queryByRole('switch', { name: 'الوضع الليلي' })).toBeNull()
+    expect(document.documentElement.dataset.theme).toBeUndefined()
   })
 
   it('حجم الخط يطبَّق ويُحفظ', async () => {

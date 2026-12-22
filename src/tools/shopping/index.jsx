@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function ShoppingLine(props) {
   return (
@@ -17,6 +18,11 @@ export default {
   color: '#7A6A2F',
   family: 'clay',
   Icon: ShoppingLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
   order: 12,
 }

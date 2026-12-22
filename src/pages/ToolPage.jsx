@@ -29,7 +29,7 @@ export default function ToolPage() {
     return (
       <div className="page">
         <PageHeader title={tool.name} tool={tool} action={<ToolActions tool={tool} />} />
-        <div className="tool-layout">
+        <div className={`tool-layout${tool.wide ? ' is-wide' : ''}`}>
           <div className="tool-layout-main">
             <tool.Page key={tool.id} />
           </div>

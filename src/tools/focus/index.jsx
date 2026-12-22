@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { alerts, DATA, tick } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function FocusLine(props) {
   return (
@@ -17,6 +18,13 @@ export default {
   color: '#6B4FA0',
   family: 'indigo',
   Icon: FocusLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
+  alerts,
+  tick,
   order: 7,
 }

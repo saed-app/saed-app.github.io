@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function RecipesLine(props) {
   return (
@@ -17,6 +18,12 @@ export default {
   color: '#B0473E',
   family: 'clay',
   Icon: RecipesLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
+  wide: true,
   order: 11,
 }

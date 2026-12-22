@@ -1,7 +1,5 @@
-import { ChevronDownIcon, MoonIcon } from '../components/Icons.jsx'
-import Toggle from '../components/Toggle.jsx'
+import { ChevronDownIcon } from '../components/Icons.jsx'
 import { useSettings } from '../core/settings.jsx'
-import { useTheme } from '../core/theme.jsx'
 
 const FONT_SIZES = [
   { value: 'small', label: 'صغير' },
@@ -46,23 +44,11 @@ function SelectRow({ label, value, options, onChange }) {
 }
 
 export default function AppearancePage() {
-  const { theme, setTheme } = useTheme()
   const { fontSize, weekStart, homeDate, updateSettings } = useSettings()
 
   return (
     <div className="settings-stack">
       <div className="settings-group">
-        <div className="settings-row">
-          <span className="settings-row-icon">
-            <MoonIcon size={20} />
-          </span>
-          <span className="settings-row-label">الوضع الليلي</span>
-          <Toggle
-            label="الوضع الليلي"
-            checked={theme === 'dark'}
-            onChange={(on) => setTheme(on ? 'dark' : 'light')}
-          />
-        </div>
         <SelectRow
           label="حجم الخط"
           value={fontSize}

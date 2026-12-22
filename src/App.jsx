@@ -3,6 +3,8 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import TopBar from './components/TopBar.jsx'
 import BottomBar from './components/BottomBar.jsx'
 import SettingsScreen from './components/SettingsScreen.jsx'
+import Reminders from './components/Reminders.jsx'
+import ToastHost from './components/Toast.jsx'
 import Tour from './components/Tour.jsx'
 import { SidebarIcon } from './components/Icons.jsx'
 import { useSettings } from './core/settings.jsx'
@@ -125,6 +127,8 @@ export default function App() {
           <SidebarIcon size={22} active={panelOpen} />
         </button>
       )}
+      {!tourOpen && <Reminders />}
+      <ToastHost />
       {tourOpen && <Tour onClose={closeTour} />}
     </div>
   )

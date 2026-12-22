@@ -5,7 +5,6 @@ import LockGate from '../src/components/LockGate.jsx'
 import { EnabledToolsProvider, loadEnabledTools } from '../src/core/enabledTools.jsx'
 import { LockProvider, loadLock } from '../src/core/lock.jsx'
 import { SettingsProvider, applyFontSize, loadSettings } from '../src/core/settings.jsx'
-import { ThemeProvider, applyTheme, loadTheme } from '../src/core/theme.jsx'
 
 export function readSaved(key) {
   const raw = localStorage.getItem(`saed:${key}`)
@@ -30,17 +29,14 @@ export async function renderApp({ route = '/', tools, settings, ui } = {}) {
   save('settings', { tourSeen: true, ...readSaved('settings'), ...settings })
   if (tools) save('enabledTools', tools)
 
-  const [theme, loadedSettings, lock, enabledIds] = await Promise.all([
-    loadTheme(),
+  const [loadedSettings, lock, enabledIds] = await Promise.all([
     loadSettings(),
     loadLock(),
     loadEnabledTools(),
   ])
-  applyTheme(theme)
   applyFontSize(loadedSettings.fontSize)
 
   return render(
-    <ThemeProvider initialTheme={theme}>
       <SettingsProvider initialSettings={loadedSettings}>
         <LockProvider initialLock={lock}>
           <EnabledToolsProvider initialIds={enabledIds}>
@@ -50,8 +46,7 @@ export async function renderApp({ route = '/', tools, settings, ui } = {}) {
             </MemoryRouter>
           </EnabledToolsProvider>
         </LockProvider>
-      </SettingsProvider>
-    </ThemeProvider>,
+      </SettingsProvider>,
   )
 }
 

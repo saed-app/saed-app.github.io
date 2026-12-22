@@ -1,5 +1,6 @@
-import ComingSoon from '../../components/ComingSoon.jsx'
 import { Svg } from '../../components/Icons.jsx'
+import { DATA } from './logic.js'
+import { Home, Page, Settings, Stats } from './views.jsx'
 
 function ExpensesLine(props) {
   return (
@@ -17,6 +18,11 @@ export default {
   color: '#A8552F',
   family: 'clay',
   Icon: ExpensesLine,
-  Page: ComingSoon,
+  data: DATA,
+  Page,
+  Settings,
+  Stats,
+  Home,
+  supportsAdd: true,
   order: 4,
 }

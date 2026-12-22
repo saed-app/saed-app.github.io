@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 import { storage } from '../data/storage.js'
 
 const STORAGE_KEY = 'settings'
@@ -31,17 +31,20 @@ export function applyFontSize(fontSize) {
 // الإعدادات العامة للتطبيق كله. أما إعدادات كل أداة فتبقى في صفحتها
 export function SettingsProvider({ initialSettings, children }) {
   const [settings, setSettings] = useState(initialSettings)
+  // آخر قيمة دائماً، حتى لا يضيع تعديل إذا جاء تعديلان في اللحظة نفسها
+  const latest = useRef(initialSettings)
 
   const updateSettings = useCallback(
     (patch) => {
-      const next = { ...settings, ...patch }
+      const next = { ...latest.current, ...patch }
+      latest.current = next
       setSettings(next)
       if (patch.fontSize) applyFontSize(patch.fontSize)
       storage.set(STORAGE_KEY, next).catch((error) => {
         console.warn('تعذر حفظ الإعدادات', error)
       })
     },
-    [settings],
+    [],
   )
 
   const value = useMemo(() => ({ ...settings, updateSettings }), [settings, updateSettings])

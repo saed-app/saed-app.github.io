@@ -1,9 +1,11 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { storage } from '../data/storage.js'
 import { getTool } from '../tools/registry.js'
+import { EnabledToolsContext } from './enabledToolsContext.js'
+
+export { useEnabledTools } from './enabledToolsContext.js'
 
 const STORAGE_KEY = 'enabledTools'
-const EnabledToolsContext = createContext(null)
 
 // الأدوات التي أضافها المستخدم، بالترتيب الذي اختاره في الشريط العائم
 export async function loadEnabledTools() {
@@ -38,8 +40,4 @@ export function EnabledToolsProvider({ initialIds, children }) {
   )
 
   return <EnabledToolsContext.Provider value={value}>{children}</EnabledToolsContext.Provider>
-}
-
-export function useEnabledTools() {
-  return useContext(EnabledToolsContext)
 }
