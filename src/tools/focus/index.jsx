@@ -15,7 +15,6 @@ export default {
   name: 'التركيز',
   description: 'وقت بلا مقاطعات لما يهمك.',
   details: 'شغّل المؤقت متى تريد وأوقفه متى تنتهي، ومعه صوت مطر أو بحر في الخلفية إن أحببت.',
-  group: 'basics',
   color: '#6B4FA0',
   family: 'indigo',
   Icon: FocusLine,

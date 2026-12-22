@@ -15,7 +15,6 @@ export default {
   name: 'المصروفات',
   description: 'اعرف أين يذهب مالك.',
   details: 'سجّل ما تصرفه أولاً بأول، وشاهد أين يذهب مالك كل شهر.',
-  group: 'basics',
   color: '#A8552F',
   family: 'clay',
   Icon: ExpensesLine,

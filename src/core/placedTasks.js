@@ -1,86 +1,84 @@
 import { completeTask, DATA as TASKS, emptyTask, groupTasks, saveTask, undoComplete } from '../tools/tasks/logic.js'
 import { showToast } from '../components/Toast.jsx'
 import { useDates } from './dates.js'
+import { putIn, setTools, takeOut, tasksIn } from './taskPlaces.js'
 import { toolStore, useToolData } from './toolData.js'
-
-// تقنيات ترتيب المهام أدوات مستقلة، لكنها ترى المهام نفسها: تكتب المهمة مرة واحدة وتجدها في كل أداة.
-// كل أداة تحفظ عندها مكان المهمة فقط: place = { [رقم المهمة]: { spot, day, at } }
-export const NO_PLACE = { place: {} }
 
 const tasksStore = () => toolStore(TASKS.key, TASKS.defaults)
 
+// مهام التقنية: ما كُتب فيها أو شاركه المستخدم معها فقط. انظر taskPlaces.js
 export function usePlacedTasks(DATA) {
+  const tool = DATA.key.replace('tool:', '')
   const [tasks, updateTasks, tasksReady] = useToolData(TASKS.key, TASKS.defaults)
   const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
   const dates = useDates()
   const { today } = dates
   const setItems = (change) => updateTasks((state) => ({ items: change(state.items) }))
+  const items = tasksIn(tasks.items, tool)
 
-  // change فارغ يخرج المهمة من الأداة دون حذفها. وأماكن المهام المحذوفة تُنظف هنا
-  function setPlace(id, change) {
-    update((state) => {
-      const known = new Set(tasksStore().value.items.map((item) => item.id))
-      const place = Object.fromEntries(Object.entries(state.place).filter(([key]) => known.has(key)))
-      if (change) place[id] = { at: Date.now(), ...place[id], ...change }
-      else delete place[id]
-      return { place }
+  const setPlace = (id, change) => setItems((all) => putIn(all, id, tool, change))
+
+  // مهمة جديدة أو معدّلة. where الأدوات التي تظهر فيها، و change مكانها هنا
+  function write({ id, text, where = [tool] }, change) {
+    const made = id ? null : saveTask([], { ...emptyTask(), text }, today)[0]
+    const key = id ?? made.id
+    setItems((all) => {
+      const next = setTools(made ? [...all, made] : all.map((item) => (item.id === id ? { ...item, text: text.trim() } : item)), key, where)
+      return change && where.includes(tool) ? putIn(next, key, tool, change) : next
     })
+    return key
   }
 
-  function add(text, change, day = null) {
-    const [task] = saveTask([], { ...emptyTask(), text, day }, today)
-    setItems((items) => [...items, task])
-    if (change) setPlace(task.id, change)
-    return task.id
-  }
-
-  const rename = (id, text) => setItems((items) => items.map((item) => (item.id === id ? { ...item, text: text.trim() } : item)))
-  const setDay = (id, day) =>
-    setItems((items) => items.map((item) => (item.id === id ? { ...item, day, repeatFrom: day, time: day ? item.time : null, repeat: day ? item.repeat : null, setAt: Date.now() } : item)))
-
-  // المتكررة تنتقل إلى موعدها التالي، ويبقى في الأداة ما أُنجز منها
-  function toggle(task, onUndo) {
-    if (task.doneAt) {
-      setItems((items) => items.map((item) => (item.id === task.id ? { ...item, doneAt: null } : item)))
-      return
-    }
-    const spot = data.place?.[task.id]
-    setItems((items) => completeTask(items, task.id, today))
-    const copy = task.repeat && spot ? tasksStore().value.items.find((item) => item.id === task.id)?.lastDone?.copy : null
-    if (copy) {
-      setPlace(copy, spot)
-      setPlace(task.id, null)
-    }
-    showToast('أحسنت، تم الإنجاز.', () => {
-      setItems((items) => undoComplete(items, task.id))
-      if (copy) setPlace(task.id, spot)
+  // مهام من أداة أخرى تظهر هنا أيضاً: [[رقم المهمة، مكانها]]
+  function fill(rows, onUndo) {
+    const before = new Map(tasksStore().value.items.map((item) => [item.id, item.in]))
+    const now = Date.now()
+    setItems((all) => rows.reduce((list, [id, change], index) => putIn(list, id, tool, { at: now + index, ...change }), all))
+    showToast('تمت تعبئة القالب.', () => {
+      const ids = new Set(rows.map(([id]) => id))
+      setItems((all) => all.map((item) => (ids.has(item.id) ? { ...item, in: before.get(item.id) } : item)))
       onUndo?.()
     })
   }
 
-  function remove(id) {
-    const removed = tasksStore().value.items.find((item) => item.id === id)
-    const spot = data.place?.[id]
-    setItems((items) => items.filter((item) => item.id !== id))
-    showToast('تم حذف المهمة.', () => {
-      setItems((items) => [...items, removed])
-      if (spot) setPlace(id, spot)
+  function toggle(task, onUndo) {
+    if (task.doneAt) {
+      setItems((all) => all.map((item) => (item.id === task.id ? { ...item, doneAt: null } : item)))
+      return
+    }
+    setItems((all) => completeTask(all, task.id, today))
+    showToast('أحسنت، تم الإنجاز.', () => {
+      setItems((all) => undoComplete(all, task.id))
+      onUndo?.()
     })
   }
 
-  const groups = groupTasks(tasks.items, today)
+  // تخرج من هنا، وتبقى في الأدوات الأخرى إن كانت فيها
+  function remove(id) {
+    const removed = tasksStore().value.items.find((item) => item.id === id)
+    if (!removed) return
+    setItems((all) => takeOut(all, id, tool))
+    const stays = tasksStore().value.items.some((item) => item.id === id)
+    showToast(stays ? 'خرجت من هنا، وبقيت في أداتها الأخرى.' : 'تم حذف المهمة.', () =>
+      setItems((all) => (all.some((item) => item.id === id) ? all.map((item) => (item.id === id ? removed : item)) : [...all, removed])),
+    )
+  }
+
+  const groups = groupTasks(items, today)
   return {
-    data,
+    tool,
+    data: { ...data, place: Object.fromEntries(items.map((item) => [item.id, item.in?.[tool] ?? {}])) },
     update,
     ready: ready && tasksReady,
     dates,
-    items: tasks.items,
+    items,
+    all: tasks.items,
+    setItems,
     open: [...groups.late, ...groups.today, ...groups.next, ...groups.someday],
-    groups,
     setPlace,
-    add,
-    rename,
-    setDay,
+    add: (text, change) => write({ text }, change ?? {}),
+    write,
+    fill,
     toggle,
     remove,
   }
@@ -90,12 +88,10 @@ export function usePlacedTasks(DATA) {
 export function placedIn({ items, data, dates }, { daily = false, doneDays = 1 } = {}) {
   const since = new Date(`${dates.today}T00:00`).getTime() - (doneDays - 1) * 86400000
   return items
-    .filter((item) => {
-      const place = data.place[item.id]
-      if (!place) return false
-      if (daily) return place.day === dates.today && (!item.doneAt || data.showDone)
-      return !item.doneAt || (data.showDone && item.doneAt >= since)
-    })
     .map((item) => ({ ...item, place: data.place[item.id] }))
+    .filter(({ place, doneAt }) => {
+      if (daily) return place.day === dates.today && (!doneAt || data.showDone)
+      return !doneAt || (data.showDone && doneAt >= since)
+    })
     .sort((a, b) => Boolean(a.doneAt) - Boolean(b.doneAt) || a.place.at - b.place.at)
 }

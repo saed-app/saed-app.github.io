@@ -1,20 +1,20 @@
 import { useState } from 'react'
+import FillTemplate from '../../components/FillTemplate.jsx'
 import { BackIcon, ChevronStartIcon } from '../../components/Icons.jsx'
+import { showToast } from '../../components/Toast.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Field, FormSheet, IconAction, Ranks, Section, Stats as StatTiles, Stepper, TextInput } from '../../components/ui.jsx'
 import { addDays, atTime, formatTime, useDates, weekOf } from '../../core/dates.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { removeWithUndo, useDraft, useInterval, useToolData } from '../../core/toolData.js'
-import { countOf, formatNumber, WORDS } from '../../core/words.js'
-import { DATA as TASKS, groupTasks } from '../tasks/logic.js'
+import { countAfter, countOf, formatNumber, WORDS } from '../../core/words.js'
 import { clash, DATA, freeSlot, hoursShown, KINDS, minutesByKind, onDay, saveBlock, toMinutes, toTime } from './logic.js'
 
 const hours = (minutes) => formatNumber(minutes / 60)
 
 export function Page() {
   const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
-  const [tasks] = useToolData(TASKS.key, TASKS.defaults)
   const { draft, open, patch, close } = useDraft('timeblock')
   const { today, relativeDay, formatDay } = useDates()
   const [day, setDay] = useState(today)
@@ -32,8 +32,18 @@ export function Page() {
   const place = (minute) => `calc(${(minute - first) / 60} * var(--hour))`
   const wrongTime = draft && draft.to <= draft.from
   const other = draft && !wrongTime && clash(data.items, draft)
-  const groups = groupTasks(tasks.items, today)
-  const suggestions = draft && !draft.id ? [...groups.late, ...groups.today].filter((task) => !blocks.some((block) => block.title === task.text)).slice(0, 5) : []
+
+  // كل مهمة في أول ساعة فارغة، وما لا يتسع له اليوم لا يدخل
+  function fill(rows) {
+    const before = data.items
+    const items = rows.reduce((list, { task, spot }) => {
+      const block = { id: null, day, title: task.text.slice(0, 80), kind: spot, ...freeSlot(list, day, data, day === today ? minuteNow : 0) }
+      return clash(list, block) ? list : saveBlock(list, block)
+    }, before)
+    const count = items.length - before.length
+    update({ items })
+    showToast(count === rows.length ? 'تمت تعبئة القالب.' : `اتسع اليوم لـ ${countAfter(count, WORDS.block)} فقط.`, () => update({ items: before }))
+  }
 
   return (
     <div className="tool-body stack">
@@ -43,6 +53,7 @@ export function Page() {
         <IconAction label="اليوم التالي" onClick={() => setDay(addDays(day, 1))}><ChevronStartIcon size={22} /></IconAction>
       </div>
       {blocks.length === 0 && <p className="muted">اضغط على أي ساعة، وأعطِ كل جزء من يومك عملاً واحداً.</p>}
+      <FillTemplate toolId="timeblock" copies max={4} until={day} spots={KINDS.map((kind) => ({ ...kind, rank: 0, auto: kind.value === 'deep' }))} onFill={fill} />
       <div className="day-grid" style={{ height: `calc(${shown.length} * var(--hour))` }}>
         {shown.map((hour) => (
           <button
@@ -84,11 +95,6 @@ export function Page() {
           onDelete={draft.id ? () => { removeWithUndo(update, 'items', draft.id, 'تم حذف الفترة.'); close() } : undefined}
         >
           <Field label="ماذا ستعمل فيها؟"><TextInput data-autofocus placeholder="كتابة العرض" maxLength={80} value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></Field>
-          {suggestions.length > 0 && (
-            <div className="tray">
-              {suggestions.map((task) => <button type="button" key={task.id} className="tray-item pressable" onClick={() => patch({ title: task.text.slice(0, 80) })}>{task.text}</button>)}
-            </div>
-          )}
           <Field label="الوقت" group hint={wrongTime ? 'وقت النهاية قبل البداية.' : other ? `تتعارض مع «${other.title}».` : undefined}>
             <div className="time-range">
               <input type="time" className="field" aria-label="من" value={draft.from} onChange={(event) => event.target.value && patch({ from: event.target.value })} />

@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { atTime } from '../src/core/dates.js'
-import { GROUPS } from '../src/tools/groups.js'
 import { tools } from '../src/tools/registry.js'
 import { moveStep, tickStep } from '../src/tools/checklists/views.jsx'
 import { closedStreak } from '../src/tools/dayplan/views.jsx'
@@ -24,12 +23,11 @@ import { report } from '../src/tools/wins/views.jsx'
 const TODAY = '2026-12-22'
 
 describe('سجل الأدوات', () => {
-  it('لكل أداة مجموعة معروفة، ولكل تقنية خطوات استخدام', () => {
-    const groups = GROUPS.map((group) => group.value)
-    for (const tool of tools) {
-      expect(groups, tool.id).toContain(tool.group)
-      if (tool.group !== 'basics') expect(tool.how?.length, tool.id).toBeGreaterThan(1)
-    }
+  it('لا أقسام للأدوات، ولكل تقنية خطوات استخدام', () => {
+    expect(tools.some((tool) => 'group' in tool)).toBe(false)
+    // الكلاسيكية قبل 20 في الترتيب، والتقنيات بعدها
+    for (const tool of tools.filter((item) => item.order >= 20)) expect(tool.how?.length, tool.id).toBeGreaterThan(1)
+    expect(new Set(tools.map((tool) => tool.order)).size).toBe(tools.length)
   })
 
   it('الأيقونة البيضاء واضحة فوق لون كل أداة', () => {
@@ -54,9 +52,10 @@ describe('الأولويات', () => {
   })
 
   it('ست مهام: التبديل يغيّر الترتيب فقط', () => {
-    const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-    const place = { a: { day: TODAY, at: 1 }, b: { day: TODAY, at: 2 }, c: { day: '2026-12-23', at: 3 } }
-    expect(dayList(items, swap(place, 'a', 'b'), TODAY).map((item) => item.id)).toEqual(['b', 'a'])
+    let items = [['a', TODAY, 1], ['b', TODAY, 2], ['c', '2026-12-23', 3]].map(([id, day, at]) => ({ id, in: { ivylee: { day, at } } }))
+    const placeOf = () => Object.fromEntries(items.map((item) => [item.id, item.in.ivylee]))
+    swap({ data: { place: placeOf() }, setItems: (change) => { items = change(items) } }, 'a', 'b')
+    expect(dayList(items, placeOf(), TODAY).map((item) => item.id)).toEqual(['b', 'a'])
   })
 
   it('الأصعب أولاً: اليوم الذي لم ينته لا يقطع الأيام المتتالية', () => {

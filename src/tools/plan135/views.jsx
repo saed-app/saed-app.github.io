@@ -4,13 +4,13 @@ import { Stepper } from '../../components/ui.jsx'
 
 export const DATA = bucketsData('plan135', { big: 1, mid: 3, small: 5 })
 
-export const { Page, Settings, Stats, Home } = createBuckets({
+export const { Page, Settings, Stats, Home, ranks } = createBuckets({
   id: 'plan135',
   DATA,
   spots: [
-    { value: 'big', label: 'كبيرة', hint: 'أهم ما في يومك', tone: 'accent' },
-    { value: 'mid', label: 'متوسطة', tone: 'ink' },
-    { value: 'small', label: 'صغيرة', hint: 'لا تأخذ وقتاً طويلاً', tone: 'plain' },
+    { value: 'big', label: 'كبيرة', hint: 'أهم ما في يومك', tone: 'accent', rank: 0 },
+    { value: 'mid', label: 'متوسطة', tone: 'ink', rank: 0.3 },
+    { value: 'small', label: 'صغيرة', hint: 'لا تأخذ وقتاً طويلاً', tone: 'plain', rank: 0.5 },
   ],
   layout: 'stack',
   daily: true,

@@ -1,3 +1,4 @@
+import FillTemplate, { useTaskSheet } from '../../components/FillTemplate.jsx'
 import { QuickAdd, RecordBar, RecordCard, TaskLine, TaskTray } from '../../components/TaskParts.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import Toggle from '../../components/Toggle.jsx'
@@ -5,12 +6,13 @@ import { DayPicker, Empty, Field, Progress, Ranks, Section, Stats as StatTiles, 
 import { daysBetween, useDates } from '../../core/dates.js'
 import { usePlacedTasks } from '../../core/placedTasks.js'
 import { useRecords } from '../../core/records.js'
+import { takeOut } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useToolData } from '../../core/toolData.js'
-import { countAfter, WORDS } from '../../core/words.js'
+import { countAfter, countOf, WORDS } from '../../core/words.js'
 
-// place[رقم المهمة] = { spot: رقم المشروع }
-export const DATA = { key: 'tool:projects', defaults: { items: [], openId: null, place: {}, showDone: true } }
+// مكان المهمة { spot: رقم المشروع }
+export const DATA = { key: 'tool:projects', defaults: { items: [], openId: null, showDone: true } }
 
 const STATES = [{ value: 'active', label: 'أعمل عليه' }, { value: 'paused', label: 'متوقف' }, { value: 'done', label: 'انتهى' }]
 
@@ -30,30 +32,48 @@ export function Page() {
   const records = useRecords(DATA)
   const tasks = usePlacedTasks(DATA)
   const { today, relativeDay } = useDates()
-  const { data, current, change } = records
+  const { openTask, sheet } = useTaskSheet(tasks)
+  const { current, change } = records
+  const { data } = tasks
   const create = () => records.create({ day: null, state: 'active', note: '' })
   useToolAdd(create)
   if (!records.ready || !tasks.ready) return null
+
+  // شاركها المستخدم من أداة أخرى ولم يضعها في مشروع بعد
+  const loose = tasks.open.filter((task) => !data.items.some((item) => item.id === data.place[task.id].spot))
+
+  // خطوات المشروع تُحذف معه، إلا ما كان في أداة أخرى
+  function removeProject() {
+    const { list } = projectTasks(tasks.items, data.place, current.id)
+    const before = tasks.all
+    records.remove('تم حذف المشروع وخطواته.', () => {
+      const ids = new Set(list.map((task) => task.id))
+      tasks.setItems((all) => [...all.filter((item) => !ids.has(item.id)), ...before.filter((item) => ids.has(item.id))])
+    })
+    tasks.setItems((all) => list.reduce((next, task) => takeOut(next, task.id, 'projects'), all))
+  }
 
   if (current) {
     const { list, open, done, next } = projectTasks(tasks.items, data.place, current.id)
     const rest = [...open.slice(1), ...(data.showDone ? list.filter((item) => item.doneAt) : [])]
     return (
       <div className="tool-body stack">
-        <RecordBar back="كل المشاريع" onBack={records.close} onDelete={() => records.remove('تم حذف المشروع، ومهامه باقية.')} />
+        <RecordBar back="كل المشاريع" onBack={records.close} onDelete={removeProject} />
         <TextInput className="title-field" aria-label="اسم المشروع" placeholder="اسم المشروع" maxLength={80} value={current.title} onChange={(event) => change({ title: event.target.value })} />
         <ToolChoice label="حالة المشروع" options={STATES} value={current.state} onChange={(state) => change({ state })} />
         {list.length > 0 && <div className="stack-s"><Progress label="تقدم المشروع" value={done} max={list.length} /><p className="muted">{done} من {countAfter(list.length, WORDS.task)}</p></div>}
         {next && (
           <Section title="الخطوة التالية">
-            <ul className="list is-next"><TaskLine task={next} onToggle={tasks.toggle} /></ul>
+            <ul className="list is-next"><TaskLine task={next} onToggle={tasks.toggle} onOpen={openTask} /></ul>
           </Section>
         )}
-        {rest.length > 0 && <Section title="بعدها"><ul className="list">{rest.map((task) => <TaskLine key={task.id} task={task} onToggle={tasks.toggle} />)}</ul></Section>}
+        {rest.length > 0 && <Section title="بعدها"><ul className="list">{rest.map((task) => <TaskLine key={task.id} task={task} onToggle={tasks.toggle} onOpen={openTask} />)}</ul></Section>}
         <QuickAdd id="projects" label="خطوة في المشروع" onAdd={(text) => tasks.add(text, { spot: current.id })} />
-        <TaskTray tasks={tasks.open.filter((task) => !data.place[task.id])} onPick={(task) => tasks.setPlace(task.id, { spot: current.id, at: Date.now() })} />
+        <TaskTray title="بلا مشروع" startOpen tasks={loose} onPick={(task) => tasks.setPlace(task.id, { spot: current.id, at: Date.now() })} />
+        <FillTemplate toolId="projects" auto={false} spots={[{ value: current.id, label: 'الخطوات' }]} onFill={(rows) => tasks.fill(rows.map(({ task }) => [task.id, { spot: current.id }]))} />
         <DayPicker allowNone label="موعد التسليم" value={current.day} onChange={(day) => change({ day })} />
         <Field label="ملاحظات"><TextArea placeholder="روابط، أو أسماء، أو ما اتفقتم عليه" value={current.note} onChange={(event) => change({ note: event.target.value })} /></Field>
+        {sheet}
       </div>
     )
   }
@@ -62,6 +82,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {records.items.length === 0 && <Empty title="كل مشروع وخطوته التالية" text="افتح مشروعاً، واكتب خطواته، وستعرف دائماً ماذا بعد." action="مشروع جديد" onAction={create} />}
+      {loose.length > 0 && <div className="notice"><p className="grow">وصلتك من أداة أخرى {countOf(loose.length, WORDS.task)}. افتح مشروعاً لتضيفها إليه.</p></div>}
       {groups.filter((group) => group.list.length).map((group) => (
         <Section key={group.value} title={group.label} count={group.list.length}>
           <div className="note-grid">

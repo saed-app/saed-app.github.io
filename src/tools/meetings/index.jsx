@@ -15,7 +15,6 @@ export default {
   description: 'قبله وأثناءه وما اتفقتم عليه.',
   details: 'تكتب ما تريده من الاجتماع، وقراراته، ومن سيفعل ماذا، ثم ترسل الملخص للحضور.',
   how: ['اكتب قبله ماذا تريد أن تخرج به', 'سجّل القرارات والمطلوب', 'حوّل ما عليك إلى مهام، وأرسل الملخص'],
-  group: 'flow',
   color: '#50608A',
   family: 'indigo',
   Icon: MeetingsLine,
@@ -25,5 +24,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 36,
+  order: 46,
 }

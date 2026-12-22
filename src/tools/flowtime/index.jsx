@@ -15,7 +15,6 @@ export default {
   description: 'اعمل حتى تتعب، وراحتك على قدر عملك.',
   details: 'بديل لمن تقطع عليه المنبهات تركيزه. لا وقت محدد للعمل، وكلما طال عملك طالت راحتك.',
   how: ['ابدأ ولا تنظر إلى الساعة', 'توقف حين يضعف تركيزك', 'خذ الراحة التي يقترحها عليك'],
-  group: 'time',
   color: '#3C7F8C',
   family: 'blue',
   Icon: FlowtimeLine,
@@ -26,5 +25,5 @@ export default {
   Home,
   supportsAdd: true,
   alerts,
-  order: 21,
+  order: 31,
 }

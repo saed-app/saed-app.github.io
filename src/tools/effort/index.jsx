@@ -1,5 +1,5 @@
 import { Svg } from '../../components/Icons.jsx'
-import { DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function EffortLine(props) {
   return (
@@ -15,16 +15,16 @@ export default {
   description: 'ابدأ بما يعطيك أكثر بجهد أقل.',
   details: 'تقارن أثر كل عمل بتعبه، فتظهر المكاسب السريعة، وما لا يستحق وقتك.',
   how: ['قدّر أثر العمل وجهده', 'ابدأ بالمكاسب السريعة', 'خطط للأعمال الكبيرة، وتجنب ما لا يستحق'],
-  group: 'priority',
   color: '#2E7391',
   family: 'blue',
   Icon: EffortLine,
   data: DATA,
+  holdsTasks: { ranks },
   Page,
   Settings,
   Stats,
   Home,
   supportsAdd: true,
   wide: true,
-  order: 16,
+  order: 26,
 }

@@ -1871,3 +1871,141 @@ button.item {
     cursor: grab;
   }
 }
+
+/* ===== تعبئة القوالب ===== */
+.fill-button {
+  align-self: flex-start;
+}
+
+.fill-spot {
+  flex: none;
+  width: 42%;
+  /* سهم القائمة الأصلي حتى يُعرف أنها تُفتح */
+  appearance: auto;
+}
+
+/* ===== جدول الأسبوع ===== */
+.week-day {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-m);
+  min-width: 0;
+}
+
+.week-day.is-selected {
+  display: flex;
+}
+
+.week-day h2 {
+  padding-bottom: var(--space-s);
+  border-bottom: var(--line);
+  font-size: var(--fs-label);
+}
+
+.week-day p {
+  margin: 0;
+}
+
+.week-item {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--space-m);
+  border: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.week-item span {
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+@container main (min-width: 760px) {
+  .week-days {
+    display: none;
+  }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+
+  .week-day {
+    display: flex;
+  }
+
+  .week-day.is-today h2 {
+    border-bottom-color: var(--accent);
+  }
+}
+
+/* ===== العد التنازلي وجهات العمل ===== */
+.record-card.is-near {
+  background: var(--accent);
+}
+
+.record-card.is-near .item-meta {
+  color: var(--text);
+}
+
+.contact {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+.contact .item-main {
+  flex: none;
+}
+
+a.btn,
+a.item-main,
+a.tray-item {
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* ===== الحاسبة ===== */
+.calc-screen output {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--fs-section);
+  font-weight: var(--fw-strong);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-s);
+}
+
+.calc-keys button {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  padding: 0;
+  border: var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  font-family: var(--font-heading);
+  font-size: var(--fs-section);
+}
+
+.calc-keys .is-wide {
+  grid-column: span 2;
+}
+
+.calc-keys .is-sign {
+  background: var(--track);
+}
+
+.calc-keys .is-equal {
+  background: var(--accent);
+}

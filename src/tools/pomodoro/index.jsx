@@ -16,7 +16,6 @@ export default {
   description: 'اعمل فترة، ثم ارتح، ثم كرر.',
   details: 'تقسم عملك إلى فترات قصيرة بينها راحة، وبعد عدة دورات تأخذ راحة أطول. ابتكرها فرانشيسكو تشيريلو.',
   how: ['اختر مهمة واحدة', 'اعمل حتى ينتهي الوقت، والمعتاد 25 دقيقة', 'ارتح 5 دقائق ثم ابدأ الدورة التالية'],
-  group: 'time',
   color: '#B5483F',
   family: 'berry',
   Icon: PomodoroLine,
@@ -28,5 +27,5 @@ export default {
   supportsAdd: true,
   alerts,
   tick,
-  order: 20,
+  order: 30,
 }

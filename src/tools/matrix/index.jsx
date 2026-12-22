@@ -1,5 +1,5 @@
 import { Svg } from '../../components/Icons.jsx'
-import { DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function MatrixLine(props) {
   return (
@@ -15,16 +15,16 @@ export default {
   description: 'المهم والعاجل، كل في مربعه.',
   details: 'أربعة مربعات تفرق بين المهم والعاجل، وتُنسب إلى الرئيس الأمريكي أيزنهاور.',
   how: ['ضع كل مهمة في مربعها', 'أنجز المهم العاجل، وحدد موعداً للمهم غير العاجل', 'كلّف غيرك بالعاجل غير المهم، واترك الباقي'],
-  group: 'priority',
   color: '#2F6B5E',
   family: 'green',
   Icon: MatrixLine,
   data: DATA,
+  holdsTasks: { ranks },
   Page,
   Settings,
   Stats,
   Home,
   supportsAdd: true,
   wide: true,
-  order: 10,
+  order: 20,
 }

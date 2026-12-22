@@ -15,7 +15,6 @@ export default {
   description: 'خطوات العمل المتكرر دون نسيان.',
   details: 'تكتب خطوات العمل الذي تكرره مرة واحدة، ثم تتبعها كل مرة وتعيدها من البداية.',
   how: ['اكتب الخطوات كما تنفذها فعلاً', 'علّم كل خطوة وأنت تعمل', 'عدّلها كلما اكتشفت نقصاً'],
-  group: 'flow',
   color: '#4B7560',
   family: 'green',
   Icon: ChecklistsLine,
@@ -25,5 +24,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 35,
+  order: 45,
 }

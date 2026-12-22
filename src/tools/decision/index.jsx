@@ -15,7 +15,6 @@ export default {
   description: 'قارن بين خياراتك بالأرقام.',
   details: 'تكتب الخيارات وما يهمك فيها ووزن كل معيار، ثم تقيّم، فيظهر الأقرب إلى ما تريد.',
   how: ['اكتب الخيارات', 'اكتب ما يهمك وأهميته', 'قيّم كل خيار، ثم اختر واكتب السبب'],
-  group: 'think',
   color: '#38707F',
   family: 'blue',
   Icon: DecisionLine,
@@ -25,5 +24,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 50,
+  order: 60,
 }

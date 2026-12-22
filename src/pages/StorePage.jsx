@@ -2,13 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import ToolTile from '../components/ToolTile.jsx'
-import { ToolChoice } from '../components/ToolSettings.jsx'
 import { SearchField } from '../components/ui.jsx'
-import { GROUPS } from '../tools/groups.js'
 import { tools } from '../tools/registry.js'
-
-// تبقى المجموعة المختارة عند الرجوع من صفحة أداة
-let lastGroup = null
 
 // البحث لا يفرق بين أشكال الألف والتاء والياء، ولا يتأثر بالتشكيل
 const plain = (text) =>
@@ -17,28 +12,15 @@ const plain = (text) =>
 // قائمة الأدوات. الضغط على أداة يفتح صفحتها في المتجر، وفيها الإضافة أو الإزالة وإعداداتها
 export default function StorePage() {
   const navigate = useNavigate()
-  const [group, setGroup] = useState(lastGroup)
   const [query, setQuery] = useState('')
   const words = plain(query).split(' ').filter(Boolean)
-  // البحث في كل الأدوات، مهما كانت المجموعة المختارة
-  const shown = tools.filter((tool) =>
-    words.length ? words.every((word) => plain(`${tool.name} ${tool.description} ${tool.details}`).includes(word)) : !group || tool.group === group,
-  )
-
-  function choose(value) {
-    lastGroup = value
-    setGroup(value)
-    setQuery('')
-  }
+  const shown = tools.filter((tool) => words.every((word) => plain(`${tool.name} ${tool.description} ${tool.details}`).includes(word)))
 
   return (
     <div className="page">
       <PageHeader title="المتجر" />
       <div className="store-filter">
         <SearchField label="ابحث عن أداة" value={query} onChange={setQuery} />
-        <div className="chips-scroll">
-          <ToolChoice label="المجموعة" options={[{ value: null, label: 'الكل' }, ...GROUPS]} value={words.length ? null : group} onChange={choose} />
-        </div>
       </div>
       {shown.length === 0 && <p className="muted">لا توجد أداة بهذا الاسم.</p>}
       <div className="store-list">

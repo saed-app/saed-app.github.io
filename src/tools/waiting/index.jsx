@@ -16,7 +16,6 @@ export default {
   description: 'ما طلبته من غيرك لا يضيع.',
   details: 'تكتب ماذا طلبت وممن، فنذكّرك بالمتابعة في وقتها، وترى منذ متى تنتظر.',
   how: ['اكتب الطلب واسم الشخص', 'اختر يوم المتابعة', 'إذا وصل الرد فعلّم عليه'],
-  group: 'flow',
   color: '#8C5A2B',
   family: 'clay',
   Icon: WaitingLine,
@@ -27,5 +26,5 @@ export default {
   Home,
   supportsAdd: true,
   alerts,
-  order: 33,
+  order: 43,
 }

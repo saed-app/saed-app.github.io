@@ -1,17 +1,21 @@
 import { useState } from 'react'
+import { WhereField, whereOf } from '../../components/FillTemplate.jsx'
 import { ChevronStartIcon, RepeatIcon, AlarmIcon } from '../../components/Icons.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Check, DayPicker, Empty, Field, FormSheet, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
 import { addDays, formatTime, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
+import { setTools, takeOut, tasksIn } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useDraft, useToolData } from '../../core/toolData.js'
 import { countOf, WORDS } from '../../core/words.js'
 import { completeTask, DATA, emptyTask, groupTasks, moveTask, REPEATS, saveTask, taskStats, undoComplete } from './logic.js'
 
 function useTasks() {
-  const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
+  const [saved, update, ready] = useToolData(DATA.key, DATA.defaults)
+  // ما كُتب في تقنية ولم يُشارك هنا يبقى فيها
+  const data = { ...saved, items: tasksIn(saved.items, 'tasks') }
   const dates = useDates()
   const setItems = (change) => update((state) => ({ items: change(state.items) }))
 
@@ -26,8 +30,11 @@ function useTasks() {
 
   function remove(id) {
     const removed = data.items.find((item) => item.id === id)
-    setItems((items) => items.filter((item) => item.id !== id))
-    showToast('تم حذف المهمة.', () => setItems((items) => [...items, removed]))
+    const stays = whereOf(removed).length > 1
+    setItems((items) => takeOut(items, id, 'tasks'))
+    showToast(stays ? 'خرجت من هنا، وبقيت في أداتها الأخرى.' : 'تم حذف المهمة.', () =>
+      setItems((items) => (stays ? items.map((item) => (item.id === id ? removed : item)) : [...items, removed])),
+    )
   }
 
   return { data, update, ready, dates, setItems, toggle, remove }
@@ -77,15 +84,17 @@ function Column({ day, onDropTask, children }) {
 
 export function Page() {
   const { data, ready, dates, setItems, toggle, remove, update } = useTasks()
-  const { draft, open, patch, close } = useDraft('tasks')
+  const { draft: saved, open, patch, close } = useDraft('tasks')
+  const draft = saved && { where: ['tasks'], ...saved }
   const [doneOpen, setDoneOpen] = useState(false)
   const { today } = dates
-  useToolAdd(() => open({ ...emptyTask(), day: today }))
+  const create = () => open({ ...emptyTask(), day: today, where: ['tasks'] })
+  useToolAdd(create)
   if (!ready) return null
 
   const groups = groupTasks(data.items, today)
   const openCount = groups.late.length + groups.today.length + groups.next.length + groups.someday.length
-  const edit = (task) => open({ id: task.id, text: task.text, note: task.note, day: task.day, time: task.time, repeat: task.repeat })
+  const edit = (task) => open({ id: task.id, text: task.text, note: task.note, day: task.day, time: task.time, repeat: task.repeat, where: whereOf(task) })
 
   function drop(id, day) {
     const task = data.items.find((item) => item.id === id)
@@ -110,7 +119,7 @@ export function Page() {
           title={groups.done.length ? 'أنجزت كل شيء' : 'ماذا عليك اليوم؟'}
           text="اكتب المهمة واحفظها، وكل ما عدا ذلك اختياري."
           action="أضف مهمة"
-          onAction={() => open({ ...emptyTask(), day: today })}
+          onAction={create}
         />
       ) : (
         <div className="task-board">
@@ -149,11 +158,15 @@ export function Page() {
         <FormSheet
           title={draft.id ? 'تعديل المهمة' : 'مهمة جديدة'}
           draft={draft}
-          canSave={Boolean(draft.text.trim())}
+          canSave={Boolean(draft.text.trim()) && draft.where.length > 0}
           onClose={close}
           onDelete={draft.id ? () => { remove(draft.id); close() } : undefined}
           onSave={() => {
-            update((state) => ({ items: saveTask(state.items, draft, today) }))
+            const { where, ...task } = draft
+            setItems((items) => {
+              const next = saveTask(items, task, today)
+              return setTools(next, task.id ?? next.at(-1).id, where)
+            })
             close()
           }}
         >
@@ -174,6 +187,7 @@ export function Page() {
           <Field label="تفاصيل">
             <TextArea placeholder="اختياري" value={draft.note} onChange={(event) => patch({ note: event.target.value })} />
           </Field>
+          <WhereField value={draft.where} onChange={(where) => patch({ where })} />
         </FormSheet>
       )}
     </div>

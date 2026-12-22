@@ -4,6 +4,7 @@ import { placedIn, usePlacedTasks } from '../core/placedTasks.js'
 import { useToolAdd } from '../core/toolAdd.js'
 import { useDraft, useToolData } from '../core/toolData.js'
 import { countOf, WORDS } from '../core/words.js'
+import FillTemplate, { WhereField, whereOf } from './FillTemplate.jsx'
 import { PlusIcon } from './Icons.jsx'
 import { TaskLine, TaskTray } from './TaskParts.jsx'
 import { showToast } from './Toast.jsx'
@@ -13,30 +14,33 @@ import { Bars, Button, Empty, Field, FormSheet, IconAction, Ranks, Section, Stat
 
 // أساس الأدوات التي توزع المهام على أجزاء: مصفوفة أيزنهاور، ولوحة العمل، وخطة 1-3-5 وغيرها.
 //   id        معرّف الأداة، و DATA مخزنها وفيه place و showDone
-//   spots     الأجزاء: { value, label, hint, mark, tone }
+//   spots     الأجزاء: { value, label, hint, mark, tone, rank, auto }، و rank ترتيبها للتعبئة التلقائية (انظر core/taskPlaces.js)
 //   layout    grid مربعان بجانب بعض، أو columns أعمدة، أو stack تحت بعض
 //   daily     true إذا كانت الخطة ليوم واحد، وتبدأ فارغة كل يوم
 //   doneSpot  الجزء الذي تنتقل إليه المهمة عند إنجازها
 //   limits    (data) => { [spot]: أقصى عدد }
-export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot, limits = () => ({}), empty, axis, MoreSettings }) {
+export function createBuckets({ id, DATA, spots: original, layout, daily = false, doneSpot, limits = () => ({}), empty, axis, MoreSettings }) {
   const view = { daily, doneDays: doneSpot ? 7 : 1 }
 
   function useBuckets() {
     const tasks = usePlacedTasks(DATA)
     const { dates, data } = tasks
+    // المستخدم يسمي أجزاء القالب كما يريد، والشرح الأصلي لا يناسب اسماً آخر
+    const spots = original.map((spot) => { const name = data.names?.[spot.value]?.trim(); return name ? { ...spot, label: name, hint: undefined } : spot })
     const spotOf = (task) => {
       if (!doneSpot) return task.place.spot
       if (task.doneAt) return doneSpot
       return task.place.spot === doneSpot ? spots[0].value : task.place.spot
     }
-    const placed = tasks.ready ? placedIn(tasks, view) : []
+    const placed = tasks.ready ? placedIn(tasks, view).filter((task) => task.place.spot) : []
     const inSpot = (spot) => placed.filter((task) => spotOf(task) === spot)
     const max = limits(data)
     // المنجزة لا تحجز مكاناً في لوحة العمل، لكنها من عدد اليوم في الخطة اليومية
-    const used = (spot) => (daily ? tasks.items.filter((item) => data.place[item.id]?.day === dates.today && data.place[item.id].spot === spot).length : inSpot(spot).filter((task) => !task.doneAt).length)
+    const used = (spot) => (daily ? tasks.items.filter((item) => data.place[item.id].day === dates.today && data.place[item.id].spot === spot).length : inSpot(spot).filter((task) => !task.doneAt).length)
     const isFull = (spot, except) => max[spot] !== undefined && used(spot) - (data.place?.[except]?.spot === spot && (!daily || data.place[except].day === dates.today) ? 1 : 0) >= max[spot]
-    const unplaced = tasks.open.filter((task) => !data.place?.[task.id] || (daily && data.place[task.id].day !== dates.today))
-    const leftover = daily ? unplaced.filter((task) => data.place?.[task.id]) : []
+    // شاركها المستخدم من أداة أخرى، ولم يختر مكانها هنا بعد
+    const arrived = tasks.open.filter((task) => !data.place[task.id].spot)
+    const leftover = daily ? tasks.open.filter((task) => data.place[task.id].spot && data.place[task.id].day !== dates.today) : []
 
     function move(task, spot) {
       if (doneSpot && spot === doneSpot) {
@@ -47,7 +51,7 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
       tasks.setPlace(task.id, { spot, at: Date.now(), ...(daily ? { day: dates.today } : {}) })
     }
 
-    return { ...tasks, placed, inSpot, spotOf, max, used, isFull, unplaced, leftover, move }
+    return { ...tasks, spots, placed, inSpot, spotOf, max, used, isFull, arrived, leftover, move }
   }
 
   function Bucket({ spot, board, onAdd, onOpen }) {
@@ -102,9 +106,11 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
 
   function Page() {
     const board = useBuckets()
-    const { draft, open, patch, close } = useDraft(id)
+    const { spots } = board
+    const { draft: saved, open, patch, close } = useDraft(id)
+    const draft = saved && { where: [id], ...saved }
     const first = () => spots.find((spot) => spot.value !== doneSpot && !board.isFull(spot.value))?.value ?? spots[0].value
-    const create = (spot = first()) => open({ id: null, text: '', spot })
+    const create = (spot = first()) => open({ id: null, text: '', spot, where: [id] })
     useToolAdd(() => create())
     if (!board.ready) return null
 
@@ -113,12 +119,14 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
     const full = Boolean(draft) && board.isFull(draft.spot, draft.id)
     const isPlaced = Boolean(draft?.id && board.placed.some((task) => task.id === draft.id))
 
+    const today = () => (daily ? { day: board.dates.today } : {})
+
     function save() {
       if (draft.id) {
         const task = board.items.find((item) => item.id === draft.id)
-        if (task.text !== draft.text.trim()) board.rename(draft.id, draft.text)
-        if (!isPlaced || board.spotOf({ ...task, place: board.data.place[task.id] }) !== draft.spot) board.move(task, draft.spot)
-      } else board.add(draft.text, { spot: draft.spot, ...(daily ? { day: board.dates.today } : {}) }, daily ? board.dates.today : null)
+        board.write(draft)
+        if (draft.where.includes(id) && (!isPlaced || board.spotOf({ ...task, place: board.data.place[task.id] }) !== draft.spot)) board.move(task, draft.spot)
+      } else board.write(draft, { spot: draft.spot, ...today() })
       close()
     }
 
@@ -144,6 +152,14 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
             <Button kind="ghost" onClick={carry}>انقلها إلى اليوم</Button>
           </div>
         )}
+        <FillTemplate
+          toolId={id}
+          spots={spots.filter((spot) => spot.value !== doneSpot)}
+          room={Object.fromEntries(Object.entries(board.max).map(([spot, max]) => [spot, Math.max(0, max - board.used(spot))]))}
+          until={daily ? board.dates.today : undefined}
+          onFill={(rows) => board.fill(rows.map(({ task, spot }) => [task.id, { spot, ...today() }]))}
+        />
+        <TaskTray title="اختر مكانها" tasks={board.arrived} startOpen onPick={(task) => open({ id: task.id, text: task.text, spot: first(), where: whereOf(task) })} />
         <div className={`buckets is-${layout}`} style={{ '--count': spots.length }}>
           {axis && axis.map((name) => <span className="bucket-axis" key={name} aria-hidden="true">{name}</span>)}
           {spots.map((spot) => (
@@ -152,17 +168,16 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
               spot={spot}
               board={board}
               onAdd={create}
-              onOpen={(task) => open({ id: task.id, text: task.text, spot: board.spotOf(task) })}
+              onOpen={(task) => open({ id: task.id, text: task.text, spot: board.spotOf(task), where: whereOf(task) })}
             />
           ))}
         </div>
-        {board.data.showTray && <TaskTray tasks={board.unplaced} startOpen={board.placed.length === 0} onPick={(task) => open({ id: task.id, text: task.text, spot: board.data.place[task.id]?.spot ?? first() })} />}
 
         {draft && (
           <FormSheet
             title={draft.id ? 'المهمة' : 'مهمة جديدة'}
             draft={draft}
-            canSave={Boolean(draft.text.trim()) && !full}
+            canSave={Boolean(draft.text.trim()) && draft.where.length > 0 && !(full && draft.where.includes(id))}
             onClose={close}
             onSave={save}
             onDelete={draft.id ? () => { board.remove(draft.id); close() } : undefined}
@@ -173,9 +188,7 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
             <Field label="مكانها" group hint={full ? 'امتلأ هذا الجزء. أنجز منه شيئاً أو اختر غيره.' : target?.hint}>
               <ToolChoice label="مكانها" options={choices} value={draft.spot} onChange={(spot) => patch({ spot })} />
             </Field>
-            {isPlaced && (
-              <Button kind="ghost" onClick={() => { board.setPlace(draft.id, null); close() }}>أخرجها من هنا وأبقها في مهامي</Button>
-            )}
+            <WhereField value={draft.where} onChange={(where) => patch({ where })} />
           </FormSheet>
         )}
       </div>
@@ -190,8 +203,12 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
         <ToolSetting label="إظهار المنجزة">
           <Toggle label="إظهار المنجزة" checked={data.showDone} onChange={(showDone) => update({ showDone })} />
         </ToolSetting>
-        <ToolSetting label="إظهار «من مهامك»" hint="مهامك التي لم ترتبها هنا بعد">
-          <Toggle label="إظهار «من مهامك»" checked={data.showTray} onChange={(showTray) => update({ showTray })} />
+        <ToolSetting label="أسماء الأجزاء" hint="اتركها فارغة ليبقى الاسم الأصلي" wide>
+          <div className="stack-s">
+            {original.map((spot) => (
+              <TextInput key={spot.value} aria-label={`اسم «${spot.label}»`} placeholder={spot.label} maxLength={24} value={data.names[spot.value] ?? ''} onChange={(event) => update({ names: { ...data.names, [spot.value]: event.target.value } })} />
+            ))}
+          </div>
         </ToolSetting>
       </>
     )
@@ -201,8 +218,7 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
     const board = useBuckets()
     const { today } = useDates()
     if (!board.ready) return null
-    const mine = board.items.filter((item) => board.data.place[item.id])
-    const doneOn = (day) => mine.filter((item) => item.doneAt >= atTime(day) && item.doneAt < atTime(day) + 86400000).length
+    const doneOn = (day) => board.items.filter((item) => item.doneAt >= atTime(day) && item.doneAt < atTime(day) + 86400000).length
     const week = lastDays(today, 7).map((day) => ({ key: day, value: doneOn(day), label: shortWeekday(weekdayOf(day)), highlight: day === today }))
     return (
       <div className="stack">
@@ -214,7 +230,7 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
         />
         <Section title="كيف تتوزع؟">
           <div className="card">
-            <Ranks label="عدد المهام في كل جزء" data={spots.map((spot) => ({ key: spot.value, label: spot.label, value: board.inSpot(spot.value).length }))} />
+            <Ranks label="عدد المهام في كل جزء" data={board.spots.map((spot) => ({ key: spot.value, label: spot.label, value: board.inSpot(spot.value).length }))} />
           </div>
         </Section>
         <Section title="آخر 7 أيام">
@@ -226,6 +242,7 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
 
   function Home() {
     const board = useBuckets()
+    const { spots } = board
     if (!board.ready) return null
     const next = board.placed.filter((task) => !task.doneAt)
     // الأهم أولاً: بترتيب الأجزاء، إلا لوحة العمل فالجاري قبل غيره
@@ -241,7 +258,8 @@ export function createBuckets({ id, DATA, spots, layout, daily = false, doneSpot
     )
   }
 
-  return { Page, Settings, Stats, Home }
+  const ranks = Object.fromEntries(original.map((spot) => [spot.value, spot.rank]))
+  return { Page, Settings, Stats, Home, ranks }
 }
 
-export const bucketsData = (key, more) => ({ key: `tool:${key}`, defaults: { place: {}, showDone: true, showTray: true, ...more } })
+export const bucketsData = (key, more) => ({ key: `tool:${key}`, defaults: { showDone: true, names: {}, ...more } })

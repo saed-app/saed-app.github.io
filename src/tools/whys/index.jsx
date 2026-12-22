@@ -15,7 +15,6 @@ export default {
   description: 'ابحث عن أصل المشكلة.',
   details: 'تسأل «لماذا؟» مرة بعد مرة حتى تصل إلى السبب الذي إن عالجته لم تتكرر المشكلة. بدأت في مصانع تويوتا.',
   how: ['اكتب المشكلة كما حدثت', 'اسأل لماذا، ثم اسأل عن الجواب نفسه', 'اكتب ما يمنع تكرارها'],
-  group: 'think',
   color: '#85503C',
   family: 'clay',
   Icon: WhysLine,
@@ -25,5 +24,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 51,
+  order: 61,
 }

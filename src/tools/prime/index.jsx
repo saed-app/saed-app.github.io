@@ -15,7 +15,6 @@ export default {
   description: 'اعرف متى تكون في أفضل حالاتك.',
   details: 'تسجل نشاطك خلال اليوم، وبعد أيام تعرف الساعات التي تستحق أصعب عملك.',
   how: ['سجّل نشاطك عدة مرات في اليوم', 'استمر أياماً قليلة، والأدق ثلاثة أسابيع', 'ضع أصعب عملك في أفضل ساعاتك'],
-  group: 'time',
   color: '#A8762B',
   family: 'paper',
   Icon: PrimeLine,
@@ -26,5 +25,5 @@ export default {
   Home,
   supportsAdd: true,
   alerts,
-  order: 23,
+  order: 33,
 }

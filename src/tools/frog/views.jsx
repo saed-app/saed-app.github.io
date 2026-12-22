@@ -1,5 +1,6 @@
+import FillTemplate, { useTaskSheet } from '../../components/FillTemplate.jsx'
 import { CheckIcon } from '../../components/Icons.jsx'
-import { QuickAdd, TaskLine, TaskTray, focusQuickAdd } from '../../components/TaskParts.jsx'
+import { QuickAdd, TaskLine, focusQuickAdd } from '../../components/TaskParts.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Section, Stats as StatTiles } from '../../components/ui.jsx'
@@ -26,7 +27,7 @@ function useFrog() {
   const tasks = usePlacedTasks(DATA)
   const { today } = tasks.dates
   const saved = tasks.data.days[today]
-  const task = saved && tasks.items.find((item) => item.id === saved.id)
+  const task = saved && tasks.all.find((item) => item.id === saved.id)
   // قد تُنجز المهمة من أداة أخرى
   const frog = saved && { ...saved, text: task?.text ?? saved.text, doneAt: saved.doneAt ?? task?.doneAt ?? null }
   const setDay = (value) => tasks.update((state) => ({ days: { ...state.days, [today]: value } }))
@@ -45,8 +46,23 @@ function useFrog() {
 export function Page() {
   const state = useFrog()
   const { frog, dates } = state
+  const { openTask, sheet } = useTaskSheet(state)
   useToolAdd(() => focusQuickAdd('frog'))
   if (!state.ready) return null
+
+  const fill = (
+    <FillTemplate
+      toolId="frog"
+      spots={[...(frog ? [] : [{ value: 'hard', label: 'الأصعب', rank: 0 }]), { value: 'rest', label: 'بعدها', rank: 0.4 }]}
+      room={{ hard: 1 }}
+      until={dates.today}
+      onFill={(rows) => {
+        const hard = rows.find((row) => row.spot === 'hard')
+        state.fill(rows.map(({ task }) => [task.id, {}]), hard && state.clear)
+        if (hard) state.choose(hard.task.id, hard.task.text)
+      }}
+    />
+  )
 
   if (!frog) {
     return (
@@ -54,14 +70,22 @@ export function Page() {
         <div className="hero-card">
           <h2>ما المهمة التي تؤجلها؟</h2>
           <p>اختر أثقل مهمة عليك، وابدأ بها يومك قبل أي شيء آخر.</p>
-          <QuickAdd id="frog" label="أصعب مهمة اليوم" button="اخترها" onAdd={(text) => state.choose(state.add(text, null, dates.today), text)} />
+          <QuickAdd id="frog" label="أصعب مهمة اليوم" button="اخترها" onAdd={(text) => state.choose(state.add(text), text)} />
         </div>
-        <TaskTray title="أو اختر من مهامك" startOpen tasks={state.open} onPick={(task) => state.choose(task.id, task.text)} />
+        {fill}
+        {state.open.length > 0 && (
+          <Section title="أو اختر من هذه" count={state.open.length}>
+            <ul className="list">
+              {state.open.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} end={<Button kind="ghost" onClick={() => state.choose(task.id, task.text)}>اخترها</Button>} />)}
+            </ul>
+          </Section>
+        )}
+        {sheet}
       </div>
     )
   }
 
-  const rest = [...state.groups.late, ...state.groups.today].filter((task) => task.id !== frog.id)
+  const rest = state.open.filter((task) => task.id !== frog.id)
   return (
     <div className="tool-body stack">
       <div className={`hero-card${frog.doneAt ? '' : ' is-accent'}`}>
@@ -79,10 +103,12 @@ export function Page() {
       {state.data.showRest && rest.length > 0 && (
         <Section title={frog.doneAt ? 'بقية يومك' : 'بعدها'} count={rest.length}>
           <ul className={`list${frog.doneAt ? '' : ' is-quiet'}`}>
-            {rest.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} />)}
+            {rest.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} />)}
           </ul>
         </Section>
       )}
+      {fill}
+      {sheet}
     </div>
   )
 }
@@ -90,8 +116,8 @@ export function Page() {
 export function Settings() {
   const [data, update] = useToolData(DATA.key, DATA.defaults)
   return (
-    <ToolSetting label="إظهار بقية اليوم" hint="أخفها إن كانت تشغلك عن الأصعب">
-      <Toggle label="إظهار بقية اليوم" checked={data.showRest} onChange={(showRest) => update({ showRest })} />
+    <ToolSetting label="إظهار ما بعدها" hint="أخفها إن كانت تشغلك عن الأصعب">
+      <Toggle label="إظهار ما بعدها" checked={data.showRest} onChange={(showRest) => update({ showRest })} />
     </ToolSetting>
   )
 }

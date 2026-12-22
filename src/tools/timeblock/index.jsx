@@ -16,7 +16,6 @@ export default {
   description: 'لكل ساعة في يومك عمل واضح.',
   details: 'توزع يومك على فترات، ولكل فترة عمل واحد، فلا يضيع الوقت بين المهام.',
   how: ['ابدأ بأصعب عمل في أفضل ساعاتك', 'اجمع الرسائل والمتابعة في فترة واحدة', 'اترك فراغاً لما لا تتوقعه'],
-  group: 'time',
   color: '#45608F',
   family: 'blue',
   Icon: TimeblockLine,
@@ -27,5 +26,5 @@ export default {
   Home,
   supportsAdd: true,
   alerts,
-  order: 22,
+  order: 32,
 }

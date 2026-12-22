@@ -1,4 +1,5 @@
 import { atTime, nextRepeat, weekOf } from '../../core/dates.js'
+import { placesOf } from '../../core/taskPlaces.js'
 import { newId } from '../../core/toolData.js'
 
 export const DATA = {
@@ -29,7 +30,8 @@ export function saveTask(items, draft, today) {
   })
 }
 
-// المهمة المتكررة لا تختفي: تُسجّل نسخة منجزة، وتنتقل هي إلى موعدها التالي
+// المهمة المتكررة لا تختفي: تُسجّل نسخة منجزة، وتنتقل هي إلى موعدها التالي.
+// والتقنيات تبقى فيها النسخة المنجزة، أما الموعد التالي ففي «المهام» وحدها
 export function completeTask(items, id, today) {
   const now = Date.now()
   const task = items.find((item) => item.id === id)
@@ -38,7 +40,7 @@ export function completeTask(items, id, today) {
   const after = task.day > today ? task.day : today
   const next = nextRepeat(task.repeatFrom ?? task.day, task.repeat, after)
   return [
-    ...items.map((item) => (item.id === id ? { ...item, day: next, setAt: now, lastDone: { copy: `${id}-${now}`, day: task.day } } : item)),
+    ...items.map((item) => (item.id === id ? { ...item, day: next, setAt: now, in: { tasks: placesOf(task).tasks }, lastDone: { copy: `${id}-${now}`, day: task.day, in: task.in } } : item)),
     { ...task, id: `${id}-${now}`, repeat: null, doneAt: now, lastDone: undefined },
   ]
 }
@@ -50,7 +52,7 @@ export function undoComplete(items, id) {
   if (!last) return items
   return items
     .filter((item) => item.id !== last.copy)
-    .map((item) => (item.id === id ? { ...item, day: last.day, lastDone: undefined } : item))
+    .map((item) => (item.id === id ? { ...item, day: last.day, in: last.in, lastDone: undefined } : item))
 }
 
 export function moveTask(items, id, day) {

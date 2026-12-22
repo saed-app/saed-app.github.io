@@ -15,7 +15,6 @@ export default {
   description: 'اعرف القليل الذي يصنع أغلب النتيجة.',
   details: 'تكتب العملاء أو الأسباب أو المنتجات بأرقامها، فيظهر لك القليل الذي يصنع أغلب النتيجة. تُعرف بقاعدة باريتو.',
   how: ['حدد ما تقيسه: دخل، أو وقت، أو أخطاء', 'اكتب كل بند ورقمه', 'ركّز على البنود التي في الأعلى'],
-  group: 'priority',
   color: '#A34C62',
   family: 'berry',
   Icon: ParetoLine,
@@ -25,5 +24,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 17,
+  order: 27,
 }

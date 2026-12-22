@@ -15,7 +15,6 @@ export default {
   description: 'أفرغ ما في رأسك، ثم افرزه.',
   details: 'تكتب كل ما يشغلك دون ترتيب، ثم تقرر في كل واحد: تنجزه، أو تحدد موعده، أو تكلف به غيرك، أو تحذفه. من طريقة «إنجاز المهام» لديفيد ألن.',
   how: ['اكتب كل ما يخطر ببالك فوراً', 'افرزه مرة في اليوم', 'ما يأخذ أقل من دقيقتين أنجزه في وقته'],
-  group: 'flow',
   color: '#3E6E9E',
   family: 'blue',
   Icon: InboxLine,
@@ -25,5 +24,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 30,
+  order: 40,
 }

@@ -15,7 +15,6 @@ export default {
   description: 'جهّز ردك على العائق قبل أن يأتي.',
   details: 'تربط موقفاً محدداً بتصرف محدد: إذا حدث كذا، فسوف أفعل كذا. وجدت أبحاث كثيرة أنها تساعد على تحقيق الأهداف.',
   how: ['فكر في أقرب عائق', 'اكتب تصرفاً واحداً تقدر عليه', 'طبّقه حين يحدث، وعلّم عليه'],
-  group: 'think',
   color: '#6B5A94',
   family: 'indigo',
   Icon: IfthenLine,
@@ -25,5 +24,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 52,
+  order: 62,
 }

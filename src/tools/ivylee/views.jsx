@@ -1,27 +1,32 @@
 import { useState } from 'react'
+import FillTemplate, { useTaskSheet } from '../../components/FillTemplate.jsx'
 import { ChevronDownIcon, ChevronUpIcon, CloseIcon } from '../../components/Icons.jsx'
 import { focusQuickAdd, QuickAdd, TaskLine, TaskTray } from '../../components/TaskParts.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Empty, IconAction, Section, Stats as StatTiles, Stepper } from '../../components/ui.jsx'
 import { addDays, lastDays, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
 import { usePlacedTasks } from '../../core/placedTasks.js'
+import { putIn } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useToolData } from '../../core/toolData.js'
 import { countOf, WORDS } from '../../core/words.js'
 
-// place[id] = { day, at } والترتيب داخل اليوم حسب at
-export const DATA = { key: 'tool:ivylee', defaults: { place: {}, size: 6 } }
+// مكان المهمة { day, at }، والترتيب داخل اليوم حسب at
+export const DATA = { key: 'tool:ivylee', defaults: { size: 6 } }
 
 export const dayList = (items, place, day) =>
   items.filter((item) => place[item.id]?.day === day).sort((a, b) => place[a.id].at - place[b.id].at)
 
-export function swap(place, first, second) {
-  return { ...place, [first]: { ...place[first], at: place[second].at }, [second]: { ...place[second], at: place[first].at } }
+// تتبادل المهمتان وقتيهما، والترتيب حسب الوقت
+export function swap(state, first, second) {
+  const { place } = state.data
+  state.setItems((items) => putIn(putIn(items, first, 'ivylee', { at: place[second].at }), second, 'ivylee', { at: place[first].at }))
 }
 
 export function Page() {
   const state = usePlacedTasks(DATA)
-  const { data, dates, update } = state
+  const { data, dates } = state
+  const { openTask, sheet } = useTaskSheet(state)
   const { today } = dates
   const tomorrow = addDays(today, 1)
   const [day, setDay] = useState(today)
@@ -32,7 +37,7 @@ export function Page() {
   const list = dayList(state.items, data.place, shown)
   const active = list.find((task) => !task.doneAt)
   const full = list.length >= data.size
-  const old = state.open.filter((task) => data.place[task.id]?.day < today)
+  const old = state.open.filter((task) => data.place[task.id].day < today)
   const put = (id, target) => state.setPlace(id, { day: target, at: Date.now() })
 
   return (
@@ -55,13 +60,14 @@ export function Page() {
               active={shown === today && task === active}
               start={<span className="rank-number">{index + 1}</span>}
               onToggle={state.toggle}
+              onOpen={openTask}
               meta={shown === today && task === active ? 'ابدأ بها' : undefined}
               end={
                 !task.doneAt && (
                   <span className="rank-tools">
-                    <IconAction label={`ارفع ${task.text}`} disabled={index === 0} onClick={() => update({ place: swap(data.place, task.id, list[index - 1].id) })}><ChevronUpIcon size={18} /></IconAction>
-                    <IconAction label={`أنزل ${task.text}`} disabled={index === list.length - 1} onClick={() => update({ place: swap(data.place, task.id, list[index + 1].id) })}><ChevronDownIcon size={18} /></IconAction>
-                    <IconAction label={`أخرج ${task.text} من القائمة`} onClick={() => state.setPlace(task.id, null)}><CloseIcon size={18} /></IconAction>
+                    <IconAction label={`ارفع ${task.text}`} disabled={index === 0} onClick={() => swap(state, task.id, list[index - 1].id)}><ChevronUpIcon size={18} /></IconAction>
+                    <IconAction label={`أنزل ${task.text}`} disabled={index === list.length - 1} onClick={() => swap(state, task.id, list[index + 1].id)}><ChevronDownIcon size={18} /></IconAction>
+                    <IconAction label={`أخرج ${task.text} من القائمة`} onClick={() => state.remove(task.id)}><CloseIcon size={18} /></IconAction>
                   </span>
                 )
               }
@@ -69,8 +75,18 @@ export function Page() {
           ))}
         </ol>
       )}
-      {full ? <p className="muted">اكتملت القائمة. أنجزها قبل أن تزيد عليها.</p> : <QuickAdd id="ivylee" label="أضف إلى القائمة" onAdd={(text) => state.add(text, { day: shown }, shown)} />}
-      {!full && <TaskTray tasks={state.open.filter((task) => ![today, tomorrow].includes(data.place[task.id]?.day))} startOpen={list.length === 0} onPick={(task) => put(task.id, shown)} />}
+      {full ? <p className="muted">اكتملت القائمة. أنجزها قبل أن تزيد عليها.</p> : <QuickAdd id="ivylee" label="أضف إلى القائمة" onAdd={(text) => state.add(text, { day: shown })} />}
+      {!full && <TaskTray title="تنتظر دورها" tasks={state.open.filter((task) => ![today, tomorrow].includes(data.place[task.id].day))} startOpen onPick={(task) => put(task.id, shown)} />}
+      {!full && (
+        <FillTemplate
+          toolId="ivylee"
+          spots={[{ value: 'list', label: 'القائمة', rank: 0 }]}
+          room={{ list: data.size - list.length }}
+          until={shown}
+          onFill={(rows) => state.fill(rows.map(({ task }) => [task.id, { day: shown }]))}
+        />
+      )}
+      {sheet}
     </div>
   )
 }

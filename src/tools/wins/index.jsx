@@ -15,7 +15,6 @@ export default {
   description: 'إنجازاتك جاهزة يوم التقييم.',
   details: 'تسجل ما أنجزته وأثره في وقته، ثم تنسخ تقريراً مرتباً عند التقييم أو طلب الترقية.',
   how: ['سجّل الإنجاز في أسبوعه', 'اكتب أثره برقم إن أمكن', 'انسخ التقرير حين تحتاجه'],
-  group: 'review',
   color: '#9C7A22',
   family: 'paper',
   Icon: WinsLine,
@@ -25,5 +24,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 43,
+  order: 53,
 }

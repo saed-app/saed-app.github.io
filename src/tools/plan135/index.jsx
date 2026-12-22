@@ -1,5 +1,5 @@
 import { Svg } from '../../components/Icons.jsx'
-import { DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function Plan135Line(props) {
   return (
@@ -15,15 +15,15 @@ export default {
   description: 'مهمة كبيرة، و3 متوسطة، و5 صغيرة.',
   details: 'خطة يوم بعدد محدود من المهام، حتى تنتهي منها فعلاً. والأعداد تغيّرها من الإعدادات كما يناسبك.',
   how: ['اختر مهمة واحدة كبيرة', 'أضف ثلاثاً متوسطة وخمساً صغيرة', 'ما لم ينتهِ ينتقل إلى خطة الغد'],
-  group: 'priority',
   color: '#8A4F8F',
   family: 'berry',
   Icon: Plan135Line,
   data: DATA,
+  holdsTasks: { ranks },
   Page,
   Settings,
   Stats,
   Home,
   supportsAdd: true,
-  order: 12,
+  order: 22,
 }

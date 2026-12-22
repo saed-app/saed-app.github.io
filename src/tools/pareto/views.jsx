@@ -1,3 +1,4 @@
+import FillTemplate from '../../components/FillTemplate.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
 import { Empty, Field, FormSheet, Section, Stats as StatTiles, Stepper, TextInput } from '../../components/ui.jsx'
 import { useToolAdd } from '../../core/toolAdd.js'
@@ -62,6 +63,7 @@ export function Page() {
           </ul>
         </>
       )}
+      <FillTemplate toolId="pareto" auto={false} copies spots={[{ value: 'item', label: 'العناصر' }]} onFill={(rows) => update((state) => ({ items: [...state.items, ...rows.map(({ task }) => ({ id: newId(), text: task.text.slice(0, 80), value: 0 }))] }))} />
       {draft && (
         <FormSheet
           title={draft.id ? 'تعديل' : 'إضافة'}

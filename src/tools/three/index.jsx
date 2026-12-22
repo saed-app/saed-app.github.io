@@ -15,7 +15,6 @@ export default {
   description: 'نتائج اليوم والأسبوع والشهر والسنة.',
   details: 'تكتب ثلاث نتائج لكل مدة، فترى كيف يخدم يومك أسبوعك، وأسبوعك شهرك.',
   how: ['ابدأ بنتائج السنة ثم الشهر', 'اختر لليوم ما يخدم أسبوعك', 'اكتب نتيجة تتحقق، لا عملاً تقوم به'],
-  group: 'review',
   color: '#7A4B9A',
   family: 'indigo',
   Icon: ThreeLine,
@@ -25,5 +24,5 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  order: 42,
+  order: 52,
 }

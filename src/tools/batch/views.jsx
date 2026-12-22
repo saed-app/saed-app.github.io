@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import FillTemplate, { useTaskSheet } from '../../components/FillTemplate.jsx'
 import { CloseIcon, PlayIcon } from '../../components/Icons.jsx'
-import { focusQuickAdd, QuickAdd, TaskLine, TaskTray } from '../../components/TaskParts.jsx'
+import { focusQuickAdd, QuickAdd, TaskLine } from '../../components/TaskParts.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
 import { Button, Empty, IconAction, Section, Stats as StatTiles, Stepper } from '../../components/ui.jsx'
 import { clock } from '../../core/dates.js'
@@ -10,11 +11,12 @@ import { useInterval, useToolData } from '../../core/toolData.js'
 import { countAfter, countOf, WORDS } from '../../core/words.js'
 
 // run: دفعة تعمل الآن { startedAt, skipped, done }، و runs ما انتهى منها
-export const DATA = { key: 'tool:batch', defaults: { place: {}, minutes: 5, run: null, runs: [], showDone: true } }
+export const DATA = { key: 'tool:batch', defaults: { minutes: 5, run: null, runs: [], showDone: true } }
 
 export function Page() {
   const state = usePlacedTasks(DATA)
   const { data, update } = state
+  const { openTask, sheet } = useTaskSheet(state)
   const [now, setNow] = useState(() => Date.now())
   useInterval(() => setNow(Date.now()), data.run ? 500 : null)
   useToolAdd(() => focusQuickAdd('batch'))
@@ -22,7 +24,6 @@ export function Page() {
 
   const list = placedIn(state)
   const waiting = list.filter((task) => !task.doneAt)
-  const put = (id) => state.setPlace(id, { spot: 'quick' })
 
   function finish() {
     const { startedAt, done } = data.run
@@ -55,11 +56,11 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {list.length === 0 && <Empty title="صغيرة لكنها تتراكم" text={`اجمع هنا كل ما لا يأخذ أكثر من ${countAfter(data.minutes, WORDS.minute)}، ثم أنجزه دفعة واحدة.`} />}
-      <QuickAdd id="batch" label="مهمة سريعة" placeholder="رد على رسالة، أو اتصال قصير" onAdd={(text) => state.add(text, { spot: 'quick' })} />
+      <QuickAdd id="batch" label="مهمة سريعة" placeholder="رد على رسالة، أو اتصال قصير" onAdd={(text) => state.add(text)} />
       {list.length > 0 && (
         <ul className="list">
           {list.map((task) => (
-            <TaskLine key={task.id} task={task} onToggle={state.toggle} end={!task.doneAt && <IconAction label={`أخرج ${task.text}`} onClick={() => state.setPlace(task.id, null)}><CloseIcon size={18} /></IconAction>} />
+            <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} end={!task.doneAt && <IconAction label={`أخرج ${task.text}`} onClick={() => state.remove(task.id)}><CloseIcon size={18} /></IconAction>} />
           ))}
         </ul>
       )}
@@ -69,7 +70,8 @@ export function Page() {
           <span className="muted">نحو {countAfter(waiting.length * data.minutes, WORDS.minute)}</span>
         </div>
       )}
-      <TaskTray tasks={state.open.filter((task) => !data.place[task.id])} onPick={(task) => put(task.id)} />
+      <FillTemplate toolId="batch" auto={false} spots={[{ value: 'quick', label: 'سريعة' }]} onFill={(rows) => state.fill(rows.map(({ task }) => [task.id, {}]))} />
+      {sheet}
     </div>
   )
 }

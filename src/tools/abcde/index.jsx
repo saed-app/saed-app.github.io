@@ -1,5 +1,5 @@
 import { Svg } from '../../components/Icons.jsx'
-import { DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function AbcdeLine(props) {
   return (
@@ -15,15 +15,15 @@ export default {
   description: 'حرف لكل مهمة حسب ما يحدث لو تركتها.',
   details: 'تسأل عن كل مهمة: ماذا يحدث إن لم أنجزها؟ وتعطيها حرفاً، ثم تبدأ بحرف «أ». من طرق برايان تريسي.',
   how: ['أعطِ كل مهمة حرفاً', 'ابدأ بـ«أ» دائماً', 'كلّف غيرك بـ«د»، واستغنِ عن «هـ»'],
-  group: 'priority',
   color: '#5B5EA6',
   family: 'indigo',
   Icon: AbcdeLine,
   data: DATA,
+  holdsTasks: { ranks },
   Page,
   Settings,
   Stats,
   Home,
   supportsAdd: true,
-  order: 14,
+  order: 24,
 }

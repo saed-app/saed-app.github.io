@@ -22,10 +22,15 @@ export function useRecords(DATA, isWritten = (item) => Boolean(item.title.trim()
     close: () => update((state) => ({ items: state.items.filter(isWritten), openId: null })),
     change: (patch) =>
       update((state) => ({ items: patchItem(state.items, state.openId, typeof patch === 'function' ? patch(state.items.find((item) => item.id === state.openId)) : patch) })),
-    remove(message) {
+    remove(message, onUndo) {
       const removed = current
       update((state) => ({ items: state.items.filter((item) => item.id !== removed.id), openId: null }))
-      if (isWritten(removed)) showToast(message, () => update((state) => ({ items: [removed, ...state.items] })))
+      if (isWritten(removed)) {
+        showToast(message, () => {
+          update((state) => ({ items: [removed, ...state.items] }))
+          onUndo?.()
+        })
+      }
     },
   }
 }
