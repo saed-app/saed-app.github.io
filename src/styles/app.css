@@ -1401,22 +1401,9 @@ button:active .state-icon-line {
   margin-block: -4px;
 }
 
-/* السهم يصعد مع العمود إلى أعلاه وينقلب، واسم «أدواتي» تحته */
-.bar-arrow {
-  cursor: pointer;
-  transition: transform var(--dur-slide) var(--ease-out);
-}
-
+/* السهم يبقى مكانه، وينقلب حين يكون العمود مفتوحاً */
 .bar-arrow .state-icon {
   transition: transform var(--dur-slide) var(--ease-out);
-}
-
-.bar-arrow.is-open {
-  /* خلفية أضيق من حدّي العمود، حتى لا تظهر الأيقونات خلف السهم وهو يصعد */
-  border-inline: 4px solid transparent;
-  background: var(--bg);
-  background-clip: padding-box;
-  transform: translateY(calc(var(--dock-top) + 68px + env(safe-area-inset-bottom) - 100dvh));
 }
 
 .bar-arrow.is-open .state-icon {
@@ -1426,11 +1413,13 @@ button:active .state-icon-line {
 /* ===== عمود الأدوات: يفتح فوق الصفحة من أسفل إلى أعلى ===== */
 .tools-dock {
   position: absolute;
-  top: var(--dock-top);
+  display: flex;
+  flex-direction: column;
   right: calc(var(--bar-side) + (100% - 2 * var(--bar-side)) / 10 - 36px);
   bottom: calc(77px + env(safe-area-inset-bottom));
   z-index: 9;
   width: 72px;
+  max-height: calc(100% - var(--dock-top) - 77px - env(safe-area-inset-bottom));
   border: var(--line);
   background: var(--bg);
   visibility: hidden;
@@ -1454,8 +1443,7 @@ button:active .state-icon-line {
   align-items: center;
   justify-content: center;
   gap: var(--space-l);
-  height: 100%;
-  padding: 72px var(--space-m) var(--space-l);
+  padding: var(--space-xl) var(--space-m);
   text-align: center;
 }
 
@@ -1467,12 +1455,9 @@ button:active .state-icon-line {
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 100%;
-  margin-top: 70px;
-  max-height: calc(100% - 70px);
+  min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  border-top: var(--line-thin);
   scrollbar-width: none;
 }
 
@@ -1625,7 +1610,6 @@ button:active .state-icon-line {
 
 .mock-dock {
   position: absolute;
-  top: 34px;
   right: 10%;
   bottom: 44px;
   z-index: 1;
@@ -1635,13 +1619,19 @@ button:active .state-icon-line {
   gap: 12px;
   width: 36px;
   margin-right: -18px;
-  padding-top: 10px;
+  padding-block: 10px;
   border: var(--line);
   background: var(--bg);
 }
 
-.mock-dock-arrow {
+.mock-arrow.is-open {
   transform: rotate(180deg);
+}
+
+.mock-gear {
+  position: absolute;
+  top: 10px;
+  right: 12px;
 }
 
 .mock-foot {

@@ -80,7 +80,7 @@ describe('المتجر', () => {
 
   it('الشريط السفلي ظاهر في المتجر أيضاً', async () => {
     await renderApp({ route: '/store' })
-    expect(bottomBar().querySelectorAll('button')).toHaveLength(5)
+    expect(bottomBar().querySelectorAll('button')).toHaveLength(3)
   })
 })
 
@@ -101,6 +101,12 @@ describe('صفحة الأداة والشريط السفلي', () => {
     expect(bottomBar().querySelectorAll('button')).toHaveLength(5)
   })
 
+  it.each(['/', '/store'])('خارج الأدوات (%s): أدواتي ومساعد والمتجر فقط', async (route) => {
+    await renderApp({ route, tools: ['ready'] })
+    const names = [...bottomBar().querySelectorAll('button')].map((item) => item.textContent)
+    expect(names).toEqual(['أدواتي', 'مساعد', 'المتجر'])
+  })
+
   it('سطر الكتابة يبدأ عنصراً جديداً في الأداة', async () => {
     await renderApp({ route: '/tool/ready', tools: ['ready'] })
     clickButton('عنصر جديد')
@@ -116,7 +122,7 @@ describe('صفحة الأداة والشريط السفلي', () => {
   })
 
   it('مساعد في المنتصف، ويخبر أنه لم يجهز بعد', async () => {
-    await renderApp({ tools: ['ready'] })
+    await renderApp({ route: '/tool/ready', tools: ['ready'] })
     expect(bottomBar().querySelectorAll('button')[2].getAttribute('aria-label')).toBe('مساعد')
     clickButton('مساعد')
     expect((await screen.findByRole('status')).textContent).toContain('ليس جاهزاً بعد')
@@ -200,10 +206,9 @@ describe('أدواتي والتقرير', () => {
     expect(currentPath()).toBe(path)
   })
 
-  it('في الرئيسية «تقرير» يعرض ما أُنجز اليوم من كل المهام', async () => {
+  it('صفحة «تقرير اليوم» تعرض ما أُنجز اليوم من كل المهام', async () => {
     save('tool:tasks', { items: [{ id: 'a', text: 'مهمة منجزة', day: null, setAt: 1, createdAt: 1, doneAt: Date.now() }] })
-    await renderApp({ tools: ['ready'] })
-    clickButton('تقرير اليوم')
+    await renderApp({ route: '/stats', tools: ['ready'] })
     expect(await screen.findByRole('heading', { name: 'تقرير اليوم' })).toBeTruthy()
     expect(screen.getByText('مهمة منجزة')).toBeTruthy()
   })
@@ -254,16 +259,16 @@ describe('الإعدادات العامة', () => {
     'عن ساعد',
   ]
 
-  it('«ضبط» في الرئيسية يفتح القائمة بكل أقسامها', async () => {
+  it('الترس في الرئيسية يفتح القائمة بكل أقسامها', async () => {
     await renderApp()
-    clickButton('ضبط ساعد')
+    clickButton('الإعدادات')
     expect(await screen.findByRole('heading', { name: 'الإعدادات' })).toBeTruthy()
     for (const name of sections) expect(screen.getByRole('button', { name })).toBeTruthy()
   })
 
   it('الرجوع: من الصفحة الداخلية إلى القائمة ثم إلى التطبيق', async () => {
     await renderApp()
-    clickButton('ضبط ساعد')
+    clickButton('الإعدادات')
     fireEvent.click(await screen.findByRole('button', { name: 'الدعم' }))
     expect(await screen.findByRole('heading', { name: 'الدعم' })).toBeTruthy()
 
@@ -276,7 +281,7 @@ describe('الإعدادات العامة', () => {
 
   it('«دليل تعريفي» يفتح الدليل', async () => {
     await renderApp()
-    clickButton('ضبط ساعد')
+    clickButton('الإعدادات')
     fireEvent.click(await screen.findByRole('button', { name: 'جولة سريعة' }))
     expect(screen.getByRole('button', { name: 'تخطي' })).toBeTruthy()
   })
@@ -288,7 +293,7 @@ describe('الإعدادات العامة', () => {
       removeEventListener() {},
     }))
     await renderApp()
-    clickButton('ضبط ساعد')
+    clickButton('الإعدادات')
     await screen.findByRole('heading', { name: 'الإعدادات' })
     expect(screen.queryByRole('button', { name: 'ثبّت التطبيق' })).toBeNull()
   })

@@ -87,7 +87,7 @@ function Tab({ label, count, selected, onSelect, onDropTask }) {
   )
 }
 
-// نافذة المهمة، من صفحتها ومن الرئيسية: سطر واحد ويومها، والبقية لمن يطلبها
+// نافذة المهمة: سطر واحد ويومها، والبقية لمن يطلبها
 function TaskSheet({ tasks, onSaved }) {
   const { draft, patch, close } = useDraft('tasks')
   return draft && tasks.ready ? <TaskForm draft={{ where: ['tasks'], ...draft }} patch={patch} close={close} tasks={tasks} onSaved={onSaved} /> : null
@@ -147,15 +147,6 @@ function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove 
       )}
     </FormSheet>
   )
-}
-
-export function HomeAdd() {
-  const tasks = useTasks()
-  const { open } = useDraft('tasks')
-  const { today } = tasks.dates
-  useToolAdd(() => open({ ...emptyTask(), day: today, where: ['tasks'] }))
-  // ما ليس لليوم لا يظهر في الرئيسية، فنخبره أين ذهب
-  return <TaskSheet tasks={tasks} onSaved={(day) => day !== today && showToast('تم حفظها في «المهام».')} />
 }
 
 export function Page() {

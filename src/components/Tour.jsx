@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { tools } from '../tools/registry.js'
 import BrandName from './BrandName.jsx'
-import { ArrowUpIcon, DayIcon, HandIcon, MineIcon, PlusIcon, ShopIcon, SidebarIcon, TallyIcon, TuneIcon } from './Icons.jsx'
+import { ArrowUpIcon, DayIcon, GearIcon, HandIcon, MineIcon, PlusIcon, ShopIcon, SidebarIcon, TallyIcon, TuneIcon } from './Icons.jsx'
 import Logo from './Logo.jsx'
 import { useIsLaptop } from '../core/viewport.js'
 
@@ -29,7 +29,7 @@ const STEPS = [
   },
   {
     screen: 'dock',
-    hand: { x: 90, y: 29 },
+    hand: { x: 90, y: 33 },
     drag: true,
     title: 'رتّب أدواتك',
     text: 'اضغط مطولاً على أداة واسحبها.',
@@ -49,9 +49,9 @@ const STEPS = [
   },
   {
     screen: 'home',
-    hand: { x: 70, y: 95 },
+    hand: { x: 90, y: 7 },
     title: 'إعدادات التطبيق',
-    text: 'وأنت في الرئيسية، يفتح «ضبط» المظهر والقفل والدعم.',
+    text: 'من الترس أعلى الرئيسية: المظهر والقفل والدعم.',
   },
 ]
 
@@ -161,11 +161,13 @@ function MockContent({ screen, drag }) {
 function MockPhone({ screen, drag, on }) {
   return (
     <>
-      <div className="mock-top"><BrandName /></div>
+      <div className="mock-top">
+        {['empty', 'home', 'dock'].includes(screen) && <span className="mock-gear"><GearIcon size={16} active /></span>}
+        <BrandName />
+      </div>
       <div className="mock-page"><MockContent screen={screen} drag={drag} /></div>
       {screen === 'dock' && (
         <div className="mock-dock">
-          <span className="mock-dock-arrow"><ArrowUpIcon size={16} /></span>
           {GRID_TOOLS.slice(0, 7).map((tool, index) => (
             <span key={tool.id} className={index < 2 ? `is-swap-${'ab'[index]}` : undefined}><tool.Icon size={22} /></span>
           ))}
@@ -174,10 +176,10 @@ function MockPhone({ screen, drag, on }) {
       <div className="mock-foot">
         {screen === 'tool' && <div className="mock-write">{tools[0]?.addLabel}<PlusIcon size={13} /></div>}
         <div className="mock-bar">
-          <span>{screen !== 'dock' && <ArrowUpIcon size={16} />}</span>
-          <TuneIcon size={16} active={on === 'settings'} />
+          <span className={`mock-arrow${screen === 'dock' ? ' is-open' : ''}`}><ArrowUpIcon size={16} /></span>
+          <span>{screen === 'tool' && <TuneIcon size={16} active={on === 'settings'} />}</span>
           <Logo size={18} />
-          <TallyIcon size={16} />
+          <span>{screen === 'tool' && <TallyIcon size={16} />}</span>
           <ShopIcon size={16} active={on === 'store'} />
         </div>
       </div>

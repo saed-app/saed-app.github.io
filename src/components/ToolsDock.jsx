@@ -1,7 +1,7 @@
 import { useEnabledTools } from '../core/enabledTools.jsx'
 import ToolsGrid from './ToolsGrid.jsx'
 
-// عمود الأدوات على يمين الجوال والتابلت: يفتحه السهم فوق الصفحة دون أن يحرّكها، ثم يصعد السهم إلى أعلاه
+// عمود الأدوات على يمين الجوال والتابلت: يفتح فوق السهم والصفحة دون أن يحرّكهما، وطوله بقدر الأدوات
 export default function ToolsDock({ open, activeId, onSelect, onOpenStore }) {
   const { enabledTools } = useEnabledTools()
 

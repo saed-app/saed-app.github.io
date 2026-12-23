@@ -65,7 +65,6 @@ export default function HomePage() {
           ))}
       </div>
       <p className="home-none">لا شيء عليك اليوم.</p>
-      {enabledTools.map((tool) => tool.HomeAdd && <tool.HomeAdd key={tool.id} />)}
     </div>
   )
 }

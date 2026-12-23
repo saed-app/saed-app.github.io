@@ -48,9 +48,9 @@ describe('اللابتوب', () => {
 })
 
 describe('الجوال', () => {
-  it('خمسة أزرار في الشريط السفلي', async () => {
+  it('خمسة أزرار في الشريط السفلي داخل الأداة', async () => {
     useScreen(375)
-    await renderApp({ tools: ['ready'] })
+    await renderApp({ route: '/tool/ready', tools: ['ready'] })
     expect(barButtons()).toHaveLength(5)
   })
 
@@ -66,7 +66,7 @@ describe('الجوال', () => {
   it('الإعدادات صفحة كاملة، والمتجر ليس فيها', async () => {
     useScreen(375)
     await renderApp()
-    clickButton('ضبط ساعد')
+    clickButton('الإعدادات')
     await screen.findByRole('heading', { name: 'الإعدادات' })
     expect(shell().hidden).toBe(true)
     expect(screen.queryByRole('button', { name: 'المتجر' })).toBeNull()

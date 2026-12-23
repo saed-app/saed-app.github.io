@@ -8,9 +8,9 @@ import ToolsDock from './ToolsDock.jsx'
 
 export const MUSAID_SOON = '«مساعد» ليس جاهزاً بعد، نجهّزه لك.'
 
-// الشريط السفلي في الجوال والتابلت: خمسة أزرار ثابتة في كل الصفحات. من اليمين إلى اليسار:
-// سهم أدواتي، ضبط، مساعد، تقرير، المتجر. وضبط وتقرير للأداة المفتوحة، وفي بقية الصفحات للتطبيق كله واليوم كله.
-export default function BottomBar({ onOpenSettings }) {
+// الشريط السفلي في الجوال والتابلت. من اليمين إلى اليسار: سهم أدواتي، ضبط، مساعد، تقرير، المتجر.
+// ضبط وتقرير للأداة المفتوحة، فلا يظهران في بقية الصفحات، ويبقى مكانهما فارغاً حتى لا تتحرك الأزرار الأخرى
+export default function BottomBar() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const tool = useActiveTool()
@@ -61,21 +61,17 @@ export default function BottomBar({ onOpenSettings }) {
           <ArrowUpIcon size={26} />
           <span>أدواتي</span>
         </button>
-        <BarButton
-          word="ضبط"
-          label={tool ? `ضبط ${tool.name}` : 'ضبط ساعد'}
-          Icon={TuneIcon}
-          on={current === 'settings'}
-          onClick={() => (tool ? open('settings') : onOpenSettings())}
-        />
+        {tool ? (
+          <BarButton word="ضبط" label={`ضبط ${tool.name}`} Icon={TuneIcon} on={current === 'settings'} onClick={() => open('settings')} />
+        ) : (
+          <span aria-hidden="true" />
+        )}
         <BarButton word="مساعد" Icon={MusaidIcon} onClick={() => showToast(MUSAID_SOON)} />
-        <BarButton
-          word="تقرير"
-          label={tool ? `تقرير ${tool.name}` : 'تقرير اليوم'}
-          Icon={TallyIcon}
-          on={current === 'stats' || pathname === '/stats'}
-          onClick={() => (tool ? open('stats') : go('/stats'))}
-        />
+        {tool ? (
+          <BarButton word="تقرير" label={`تقرير ${tool.name}`} Icon={TallyIcon} on={current === 'stats'} onClick={() => open('stats')} />
+        ) : (
+          <span aria-hidden="true" />
+        )}
         <BarButton word="المتجر" Icon={ShopIcon} on={pathname.startsWith('/store')} onClick={() => go('/store')} />
       </nav>
     </>

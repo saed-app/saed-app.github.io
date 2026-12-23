@@ -72,14 +72,10 @@ describe('المهام في الواجهة', () => {
     expect(screen.getByRole('button', { name: /^القادمة/ }).getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('سطر الرئيسية يكتب مهمة لليوم', async () => {
+  it('الرئيسية بلا سطر كتابة، حتى مع أداة المهام', async () => {
     await renderApp({ tools: ['tasks'] })
-    clickButton('اكتب مهمة')
-    await screen.findByRole('dialog', { name: 'مهمة جديدة' })
-    type('المهمة', 'مكالمة العميل')
-    clickButton('حفظ')
-    expect(await screen.findByText('مكالمة العميل')).toBeTruthy()
-    expect(readSaved('tool:tasks').items[0].day).toBe(toDay())
+    expect(screen.queryByRole('button', { name: 'اكتب مهمة' })).toBeNull()
+    expect(document.querySelector('.write-line').childElementCount).toBe(0)
   })
 
   it('الإنجاز يمكن التراجع عنه', async () => {

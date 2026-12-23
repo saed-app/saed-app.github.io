@@ -10,6 +10,7 @@ import MailLine from '@mingcute/react/core-regular/mail'
 import MapLine from '@mingcute/react/core-regular/map'
 import QuestionLine from '@mingcute/react/core-regular/question'
 import RightLine from '@mingcute/react/core-regular/right'
+import SettingsLine from '@mingcute/react/core-regular/settings-3'
 import SettingsHorizontalLine from '@mingcute/react/core-regular/settings-horizontal'
 import SidebarRightLine from '@mingcute/react/core-regular/sidebar-right'
 import UpLine from '@mingcute/react/core-regular/up'
@@ -29,6 +30,7 @@ import RepeatLine from '@mingcute/react/core-regular/repeat'
 import LocationLine from '@mingcute/react/core-regular/location'
 import PinFill from '@mingcute/react/core-filled/pin'
 import StarFill from '@mingcute/react/core-filled/star'
+import SettingsFill from '@mingcute/react/core-filled/settings-3'
 import SettingsHorizontalFill from '@mingcute/react/core-filled/settings-horizontal'
 import UserFill from '@mingcute/react/core-filled/user-3'
 import VolumeFill from '@mingcute/react/core-filled/volume'
@@ -121,6 +123,7 @@ export function dual(LineIcon, FillIcon, scale = 1) {
   }
 }
 
+export const GearIcon = dual(SettingsLine, SettingsFill)
 export const SidebarIcon = dual(SidebarRightLine, SidebarRightFill)
 export const PlusIcon = line(AddLine)
 export const PersonIcon = dual(UserLine, UserFill)

@@ -24,7 +24,6 @@
 //   wide        اختياري: true لتأخذ الأداة مساحة أوسع على اللابتوب
 //   supportsAdd اختياري: true إذا كانت تبدأ عنصراً جديداً، وتستدعي صفحتها useToolAdd من core/toolAdd.js
 //   addLabel    اختياري: كلمة سطر الكتابة أسفل صفحتها، مثل «اكتب مهمة». ومن دونها لا يظهر السطر
-//   HomeAdd     اختياري: نافذة الإضافة حين تُفتح من الرئيسية
 //   order       ترتيبها في المتجر
 
 const modules = import.meta.glob('./*/index.jsx', { eager: true })

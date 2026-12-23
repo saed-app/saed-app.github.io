@@ -1,17 +1,13 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useEnabledTools } from '../core/enabledTools.jsx'
 import { useActiveTool } from '../core/navigation.js'
-import { getTool } from '../tools/registry.js'
 import { PlusIcon } from './Icons.jsx'
 
-// سطر الكتابة القريب من الإبهام: يبدأ عنصراً جديداً في الأداة المفتوحة، وفي الرئيسية يكتب مهمة.
+// سطر الكتابة القريب من الإبهام: يبدأ عنصراً جديداً في الأداة المفتوحة، ولا يظهر في الرئيسية.
 // الأداة تعرّف كلمته في addLabel، ومن دونها لا يظهر
 export function useAddLabel() {
   const { pathname } = useLocation()
-  const { isEnabled } = useEnabledTools()
-  const active = useActiveTool()
-  const tool = pathname === '/' && isEnabled('tasks') ? getTool('tasks') : active
-  return tool && (pathname === '/' || pathname === `/tool/${tool.id}`) ? tool.addLabel : undefined
+  const tool = useActiveTool()
+  return tool && pathname === `/tool/${tool.id}` ? tool.addLabel : undefined
 }
 
 export default function AddLine({ label }) {

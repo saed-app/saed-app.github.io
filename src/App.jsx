@@ -78,7 +78,7 @@ export default function App() {
     <div className="app">
       {isLaptop && navOpen && <SideNav settingsOpen={settingsOpen} onOpenSettings={openSettings} inert={tourOpen} />}
       <div className={`app-shell${addLabel ? ' has-add' : ''}`} hidden={settingsOpen} inert={settingsOpen || tourOpen}>
-        {!isLaptop && <TopBar />}
+        {!isLaptop && <TopBar onOpenSettings={openSettings} />}
         <main className="app-main">
           {/* المفتاح يبدأ كل صفحة من أعلاها */}
           <div className="route-view" key={location.pathname}>
@@ -97,7 +97,7 @@ export default function App() {
         </main>
         {/* الأداة التي لها خانة كتابة سريعة تضعها هنا بنفسها (QuickAdd docked) */}
         {addLabel ? <AddLine label={addLabel} /> : <div className="write-line" id="write-slot" />}
-        {!isLaptop && <BottomBar onOpenSettings={openSettings} />}
+        {!isLaptop && <BottomBar />}
       </div>
       {settingsOpen && (
         <SettingsScreen
