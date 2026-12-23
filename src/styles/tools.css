@@ -1010,6 +1010,14 @@ textarea.field {
   background: var(--text);
 }
 
+/* قائمتان: تحت بعضهما في الجوال، وجنباً إلى جنب إذا اتسع المكان */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: var(--space-xl);
+}
+
 .split {
   display: grid;
   gap: var(--space-xl);

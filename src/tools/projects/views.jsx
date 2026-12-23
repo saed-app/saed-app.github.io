@@ -37,15 +37,17 @@ function deadlineText(day, today, relativeDay) {
 const hours = (minutes) => <span className="ltr-num">{`${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`}</span>
 
 // وقت المشروع وما صُرف عليه. وإذا اختلفت العملات فلكل عملة مجموعها
-export function totals(linked) {
+const moneyOf = (linked, key) => {
   const money = new Map()
-  for (const { amount, currency } of linked) if (amount) money.set(currency, (money.get(currency) ?? 0) + Math.round(amount * 100))
-  return { minutes: linked.reduce((sum, part) => sum + part.minutes, 0), money: [...money].map(([currency, value]) => ({ currency, amount: value / 100 })) }
+  for (const { [key]: amount, currency } of linked) if (amount) money.set(currency, (money.get(currency) ?? 0) + Math.round(amount * 100))
+  return [...money].map(([currency, value]) => ({ currency, amount: value / 100 }))
 }
+export const totals = (linked) => ({ minutes: linked.reduce((sum, part) => sum + part.minutes, 0), money: moneyOf(linked, 'amount') })
 
 function Totals({ linked }) {
   const { minutes, money } = totals(linked)
-  const items = [...(minutes ? [{ label: 'وقت العمل', value: hours(minutes), hint: 'بالساعات والدقائق' }] : []), ...money.map(({ currency, amount }) => ({ label: 'المصروفات', value: formatNumber(amount), hint: currency }))]
+  const tiles = (label, list) => list.map(({ currency, amount }) => ({ label, value: formatNumber(amount), hint: currency }))
+  const items = [...(minutes ? [{ label: 'وقت العمل', value: hours(minutes), hint: 'بالساعات والدقائق' }] : []), ...tiles('الدخل', moneyOf(linked, 'income')), ...tiles('المصروفات', money)]
   return items.length > 0 && <StatTiles items={items} />
 }
 
@@ -60,9 +62,9 @@ function Linked({ linked }) {
           <li className="item" key={row.id}>
             <button type="button" className="item-main" onClick={() => part.open(row.id)}>
               <span className="item-title">{row.title}</span>
-              <span className="item-meta">{relativeDay(row.day)}</span>
+              {row.day && <span className="item-meta">{relativeDay(row.day)}</span>}
             </button>
-            {row.amount !== undefined && <span className="item-end">{formatNumber(row.amount)}</span>}
+            {row.amount !== undefined && <span className="item-end">{row.income ? <span className="ltr-num">+{formatNumber(row.amount)}</span> : formatNumber(row.amount)}</span>}
           </li>
         ))}
       </ul>

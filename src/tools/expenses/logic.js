@@ -9,10 +9,17 @@ export const DATA = {
     budget: 0,
     currency: 'ريال',
     categories: ['طعام', 'مواصلات', 'فواتير', 'البيت', 'صحة', 'ترفيه', 'أخرى'],
+    incomeCategories: ['مبيعات', 'خدمات', 'راتب', 'أخرى'],
   },
 }
 
-export const emptyExpense = (day, category) => ({ id: null, amount: '', category, note: '', day, project: null })
+// kind: 'in' للدخل، وما سواه مصروف، فالمحفوظ من قبل كله مصروفات
+export const isIncome = (item) => item.kind === 'in'
+export const spentIn = (items) => items.filter((item) => !isIncome(item))
+export const earnedIn = (items) => items.filter(isIncome)
+export const profitOf = (items) => Math.round((sum(earnedIn(items)) - sum(spentIn(items))) * 100) / 100
+
+export const emptyExpense = (day, category) => ({ id: null, kind: 'out', amount: '', category, note: '', day, project: null })
 
 export const validAmount = (text) => (parseNumber(text) ?? 0) > 0
 
@@ -27,7 +34,7 @@ export const sum = (items) => items.reduce((total, item) => total + Math.round(i
 
 export const forProject = ({ items, currency }, id) => {
   const list = items.filter((item) => item.project === id).sort((a, b) => b.day.localeCompare(a.day))
-  return { amount: sum(list), currency, rows: list.map((item) => ({ id: item.id, title: item.note || item.category, day: item.day, amount: item.amount })) }
+  return { amount: sum(spentIn(list)), income: sum(earnedIn(list)), currency, rows: list.map((item) => ({ id: item.id, title: item.note || item.category, day: item.day, amount: item.amount, ...(isIncome(item) ? { income: true } : {}) })) }
 }
 
 export const inMonth = (items, month) => items.filter((item) => monthKey(item.day) === monthKey(month))

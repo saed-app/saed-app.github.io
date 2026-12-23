@@ -16,9 +16,9 @@ function ExpensesLine(props) {
 export default {
   id: 'expenses',
   name: 'المصروفات',
-  description: 'ما صرفته وأين.',
-  details: 'سجّل ما تصرفه أولاً بأول، واعرف كم صرفت كل شهر وعلى ماذا.',
-  statsTitle: 'تقرير مصروفات الشهر',
+  description: 'مصروفاتك ودخلك وربح الشهر.',
+  details: 'سجّل ما تصرفه وما يدخل عليك أولاً بأول، واعرف كم صرفت كل شهر وعلى ماذا، وكم ربحت.',
+  statsTitle: 'تقرير مصروفات الشهر ودخله',
   color: '#A8552F',
   family: 'clay',
   Icon: ExpensesLine,
@@ -29,7 +29,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  addLabel: 'أضف مصروفاً',
+  addLabel: 'أضف مصروفاً أو دخلاً',
   group: 'basics',
   order: 7,
 }

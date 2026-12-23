@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { alerts, DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function ContactsLine(props) {
   return (
@@ -14,8 +14,8 @@ function ContactsLine(props) {
 export default {
   id: 'contacts',
   name: 'جهات العمل',
-  description: 'من تعمل معهم، ومتى تواصلت معهم.',
-  details: 'أرقام العملاء والموردين والزملاء، وما اتفقتم عليه، ومتى تواصلت مع كل واحد آخر مرة.',
+  description: 'من تعمل معهم، ومتى تتابعهم.',
+  details: 'أرقام العملاء والموردين والزملاء، وإلى أين وصلت مع كل عميل، وموعد متابعته، وآخر مرة تواصلت معه.',
   statsTitle: 'تقرير التواصل مع جهات العمل',
   color: '#7B5C3E',
   family: 'clay',
@@ -27,6 +27,8 @@ export default {
   Home,
   supportsAdd: true,
   addLabel: 'أضف شخصاً',
+  today: true,
+  alerts,
   wide: true,
   group: 'flow',
   order: 15,
