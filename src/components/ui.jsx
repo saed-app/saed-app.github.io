@@ -254,7 +254,7 @@ export function Sheet({ title, onClose, children, locked = false }) {
 }
 
 // نافذة إضافة أو تعديل. الضغط خارجها لا يغلقها إذا كُتب فيها شيء
-export function FormSheet({ title, draft, canSave, onSave, onClose, onDelete, children }) {
+export function FormSheet({ title, draft, canSave, saveLabel = 'حفظ', onSave, onClose, onDelete, children }) {
   const [initial] = useState(() => JSON.stringify(draft))
   return (
     <Sheet title={title} onClose={onClose} locked={JSON.stringify(draft) !== initial}>
@@ -269,7 +269,7 @@ export function FormSheet({ title, draft, canSave, onSave, onClose, onDelete, ch
         <div className="form-body">{children}</div>
         <footer className="form-actions">
           <Button type="submit" disabled={!canSave}>
-            حفظ
+            {saveLabel}
           </Button>
           <Button kind="ghost" onClick={onClose}>
             إلغاء

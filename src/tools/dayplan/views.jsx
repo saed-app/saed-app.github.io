@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import FillTemplate, { useTaskSheet } from '../../components/FillTemplate.jsx'
 import { StarIcon } from '../../components/Icons.jsx'
-import { focusQuickAdd, QuickAdd, TaskLine } from '../../components/TaskParts.jsx'
+import { useSendTask } from '../../components/SendTask.jsx'
+import { DoneSection, focusQuickAdd, QuickAdd, TaskLine } from '../../components/TaskParts.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Field, IconAction, Section, Stats as StatTiles, Stepper, TextArea } from '../../components/ui.jsx'
 import { addDays, atTime, lastDays, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
@@ -32,7 +33,7 @@ function useDayPlan() {
   const plan = { ...BLANK, ...tasks.data.days[today] }
   const change = (patch) => tasks.update((state) => ({ days: { ...state.days, [today]: { ...BLANK, ...state.days[today], ...patch } } }))
   // المهمة التي وصلت من أداة أخرى دون يوم تُحسب لليوم
-  const dayOf = (task) => tasks.data.place[task.id].day ?? today
+  const dayOf = (task) => (task.fixed && !task.doneAt ? today : tasks.data.place[task.id].day ?? today)
   const isTop = (task) => tasks.data.place[task.id].spot === 'top' && dayOf(task) === today
   const now = tasks.open.filter((task) => dayOf(task) === today).sort((a, b) => isTop(b) - isTop(a))
   return { ...tasks, today, plan, change, isTop, now, late: tasks.open.filter((task) => dayOf(task) < today) }
@@ -42,6 +43,7 @@ export function Page() {
   const state = useDayPlan()
   const { data, plan, change, today, late, now } = state
   const { openTask, sheet } = useTaskSheet(state)
+  const { onSend, sendSheet } = useSendTask(state)
   const [part, setPart] = useState(null)
   const shown = part ?? (plan.startedAt && new Date().getHours() >= data.evening ? 'evening' : 'morning')
   useToolAdd(() => { setPart('morning'); setTimeout(() => focusQuickAdd('dayplan')) })
@@ -65,6 +67,8 @@ export function Page() {
   }
   const doneToday = state.items.filter((item) => item.doneAt >= atTime(today)).sort((a, b) => a.doneAt - b.doneAt)
   const left = [...late, ...now]
+  // الثابتة ترجع غداً وحدها
+  const movable = left.filter((task) => !task.fixed)
 
   return (
     <div className="tool-body stack">
@@ -93,7 +97,7 @@ export function Page() {
               <p className="muted">ضع نجمة على أهم {countAfter(data.top, WORDS.task)}، وابدأ بها.</p>
               {now.length > 0 && (
                 <ul className="list">
-                  {now.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} end={star(task)} />)}
+                  {now.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} onSend={onSend} end={star(task)} />)}
                 </ul>
               )}
               <QuickAdd docked id="dayplan" label="أضف إلى اليوم" onAdd={(text) => state.add(text, { day: today, spot: 'rest' })} />
@@ -117,8 +121,8 @@ export function Page() {
           {left.length > 0 && (
             <Section title="لم ينتهِ" count={left.length}>
               <div className="stack-s">
-                <ul className="list">{left.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} end={<Button kind="ghost" onClick={() => setDay(task, tomorrow)}>غداً</Button>} />)}</ul>
-                {left.length > 1 && <Button kind="ghost" onClick={() => left.forEach((task) => setDay(task, tomorrow))}>انقلها كلها إلى الغد</Button>}
+                <ul className="list">{left.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} end={!task.fixed && <Button kind="ghost" onClick={() => setDay(task, tomorrow)}>غداً</Button>} />)}</ul>
+                {movable.length > 1 && <Button kind="ghost" onClick={() => movable.forEach((task) => setDay(task, tomorrow))}>انقلها كلها إلى الغد</Button>}
               </div>
             </Section>
           )}
@@ -133,6 +137,7 @@ export function Page() {
       )}
       {shown === 'morning' && data.days[addDays(today, -1)]?.note && <div className="notice"><p className="grow"><strong>من أمس:</strong> {data.days[addDays(today, -1)].note}</p></div>}
       {sheet}
+      {sendSheet}
     </div>
   )
 }
@@ -150,7 +155,8 @@ export function Settings() {
 }
 
 export function Stats() {
-  const [{ days }] = useToolData(DATA.key, DATA.defaults)
+  const tasks = usePlacedTasks(DATA)
+  const { days } = tasks.data
   const { today } = useDates()
   return (
     <div className="stack">
@@ -158,6 +164,7 @@ export function Stats() {
       <Section title="كيف كانت أيامك؟">
         <div className="card"><Bars label="تقييم آخر 7 أيام" format={(value) => MOODS[value - 1]?.label ?? ''} data={lastDays(today, 7).map((day) => ({ key: day, value: days[day]?.mood ?? 0, label: shortWeekday(weekdayOf(day)), highlight: day === today }))} /></div>
       </Section>
+      <DoneSection items={tasks.items} onToggle={tasks.toggle} />
     </div>
   )
 }
@@ -168,5 +175,7 @@ export function Home() {
   const top = state.items.filter(state.isTop)
   if (state.plan.closedAt) return <p className="muted">أنهيت يومك.</p>
   if (!top.length) return <p className="muted">لم تختر أهم مهام اليوم بعد.</p>
-  return <ul>{top.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} />)}</ul>
+  const open = top.filter((task) => !task.doneAt)
+  if (!open.length) return <p className="muted">أنجزت أهم مهام اليوم.</p>
+  return <ul>{open.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} />)}</ul>
 }

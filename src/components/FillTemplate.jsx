@@ -4,6 +4,7 @@ import { useTaskHolders } from '../core/profiles.js'
 import { distribute, placesOf, tasksFrom } from '../core/taskPlaces.js'
 import { useDraft, useToolData } from '../core/toolData.js'
 import { DATA as TASKS } from '../tools/tasks/logic.js'
+import { KindField } from './TaskParts.jsx'
 import { ToolChoice } from './ToolSettings.jsx'
 import { Button, Check, Field, FormSheet, Sheet, TextInput } from './ui.jsx'
 
@@ -111,11 +112,13 @@ export function WhereField({ value, onChange }) {
 
 export const whereOf = (task) => Object.keys(placesOf(task))
 
+export const taskDraft = (task) => ({ id: task.id, text: task.text, fixed: Boolean(task.fixed), repeat: task.repeat, where: whereOf(task) })
+
 // نافذة المهمة في التقنيات التي ليس لها نافذة خاصة: نصها، وأين تظهر، وحذفها
 export function useTaskSheet(state) {
   const { draft, open, patch, close } = useDraft(`task:${state.tool}`)
   return {
-    openTask: (task) => open({ id: task.id, text: task.text, where: whereOf(task) }),
+    openTask: (task) => open(taskDraft(task)),
     sheet: draft && (
       <FormSheet
         title="المهمة"
@@ -128,6 +131,7 @@ export function useTaskSheet(state) {
         <Field label="المهمة">
           <TextInput maxLength={200} value={draft.text} onChange={(event) => patch({ text: event.target.value })} />
         </Field>
+        <KindField draft={draft} patch={patch} />
         <WhereField value={draft.where} onChange={(where) => patch({ where })} />
       </FormSheet>
     ),

@@ -1,11 +1,13 @@
 import FillTemplate, { useTaskSheet } from '../../components/FillTemplate.jsx'
 import { CheckIcon } from '../../components/Icons.jsx'
-import { QuickAdd, TaskLine, focusQuickAdd } from '../../components/TaskParts.jsx'
+import { useSendTask } from '../../components/SendTask.jsx'
+import { DoneSection, QuickAdd, TaskLine, focusQuickAdd } from '../../components/TaskParts.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Section, Stats as StatTiles } from '../../components/ui.jsx'
-import { addDays, lastDays, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
+import { addDays, atTime, lastDays, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
 import { usePlacedTasks } from '../../core/placedTasks.js'
+import { isResting } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useToolData } from '../../core/toolData.js'
 import { countAfter, WORDS } from '../../core/words.js'
@@ -29,7 +31,7 @@ function useFrog() {
   const saved = tasks.data.days[today]
   const task = saved && tasks.all.find((item) => item.id === saved.id)
   // قد تُنجز المهمة من أداة أخرى
-  const frog = saved && { ...saved, text: task?.text ?? saved.text, doneAt: saved.doneAt ?? task?.doneAt ?? null }
+  const frog = saved && { ...saved, text: task?.text ?? saved.text, doneAt: saved.doneAt ?? task?.doneAt ?? (task && isResting(task, today) ? atTime(today) : null) }
   const setDay = (value) => tasks.update((state) => ({ days: { ...state.days, [today]: value } }))
   return {
     ...tasks,
@@ -47,6 +49,7 @@ export function Page() {
   const state = useFrog()
   const { frog, dates } = state
   const { openTask, sheet } = useTaskSheet(state)
+  const { onSend, sendSheet } = useSendTask(state)
   useToolAdd(() => focusQuickAdd('frog'))
   if (!state.ready) return null
 
@@ -76,11 +79,12 @@ export function Page() {
         {state.open.length > 0 && (
           <Section title="أو اختر من هذه" count={state.open.length}>
             <ul className="list">
-              {state.open.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} end={<Button kind="ghost" onClick={() => state.choose(task.id, task.text)}>اخترها</Button>} />)}
+              {state.open.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} onSend={onSend} end={<Button kind="ghost" onClick={() => state.choose(task.id, task.text)}>اخترها</Button>} />)}
             </ul>
           </Section>
         )}
         {sheet}
+        {sendSheet}
       </div>
     )
   }
@@ -103,12 +107,13 @@ export function Page() {
       {state.data.showRest && rest.length > 0 && (
         <Section title={frog.doneAt ? 'بقية يومك' : 'بعدها'} count={rest.length}>
           <ul className="list">
-            {rest.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} />)}
+            {rest.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} onSend={onSend} />)}
           </ul>
         </Section>
       )}
       {fill}
       {sheet}
+      {sendSheet}
     </div>
   )
 }
@@ -123,7 +128,8 @@ export function Settings() {
 }
 
 export function Stats() {
-  const [{ days }] = useToolData(DATA.key, DATA.defaults)
+  const tasks = usePlacedTasks(DATA)
+  const { days } = tasks.data
   const { today } = useDates()
   const chosen = Object.values(days)
   const week = lastDays(today, 7)
@@ -138,6 +144,7 @@ export function Stats() {
       <Section title="آخر 7 أيام">
         <div className="card"><Bars label="الأيام التي أنجزت أصعبها" format={() => '✓'} data={week.map((day) => ({ key: day, value: days[day]?.doneAt ? 1 : 0, label: shortWeekday(weekdayOf(day)), highlight: day === today }))} /></div>
       </Section>
+      <DoneSection items={tasks.items} onToggle={tasks.toggle} />
     </div>
   )
 }

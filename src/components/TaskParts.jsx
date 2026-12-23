@@ -1,16 +1,28 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useDates } from '../core/dates.js'
+import { toDay, useDates } from '../core/dates.js'
 import { useDraft } from '../core/toolData.js'
-import { BackIcon, ChevronStartIcon, DeleteIcon } from './Icons.jsx'
-import { Button, Check, IconAction, TextInput } from './ui.jsx'
+import { BackIcon, ChevronStartIcon, DeleteIcon, RepeatIcon, SendIcon } from './Icons.jsx'
+import { ToolChoice } from './ToolSettings.jsx'
+import { Button, Check, Field, IconAction, Section, TextInput } from './ui.jsx'
 
 // قطع تتكرر في أدوات الشغل
 
+// زر آخر سطر المهمة المفتوحة (انظر SendTask.jsx)
+export const SendButton = ({ task, onSend }) =>
+  onSend && !task.doneAt ? (
+    <IconAction label={`أرسل ${task.text} إلى أداة أخرى`} className="send-task" onClick={() => onSend(task)}>
+      <SendIcon size={20} className="rtl-flip" />
+    </IconAction>
+  ) : null
+
+export const FixedMark = () => <span><RepeatIcon size={15} /> ثابتة</span>
+
 // سطر مهمة: علامة الإنجاز، ثم نصها، ثم أي إضافة في آخره
-export function TaskLine({ task, onToggle, onOpen, start, end, meta, drag, active }) {
+export function TaskLine({ task, onToggle, onOpen, onSend, start, end, meta, drag, active }) {
   const { today, relativeDay } = useDates()
   const day = task.day && !task.doneAt && task.day !== today ? relativeDay(task.day) : null
+  const about = (meta || day || task.fixed) && <span className="item-meta">{(meta ?? day) && <span>{meta ?? day}</span>}{task.fixed && <FixedMark />}</span>
   return (
     <li
       className={`item${task.doneAt ? ' is-done' : ''}${active ? ' is-active' : ''}`}
@@ -25,16 +37,45 @@ export function TaskLine({ task, onToggle, onOpen, start, end, meta, drag, activ
       {onOpen ? (
         <button type="button" className="item-main" onClick={() => onOpen(task)}>
           <span className="item-title">{task.text}</span>
-          {(meta || day) && <span className="item-meta">{meta ?? day}</span>}
+          {about}
         </button>
       ) : (
         <span className="item-main">
           <span className="item-title">{task.text}</span>
-          {(meta || day) && <span className="item-meta">{meta ?? day}</span>}
+          {about}
         </span>
       )}
       {end}
+      <SendButton task={task} onSend={onSend} />
     </li>
+  )
+}
+
+// في تقرير كل أداة: ما اختفى من القائمة بعد إنجازه. وإلغاء العلامة يعيده
+export function DoneSection({ items, onToggle }) {
+  const { relativeDay } = useDates()
+  const done = items.filter((item) => item.doneAt).sort((a, b) => b.doneAt - a.doneAt)
+  return (
+    <Section title="ما أنجزته" count={done.length}>
+      {done.length ? (
+        <ul className="list">
+          {done.slice(0, 50).map((task) => <TaskLine key={task.id} task={task} onToggle={onToggle} meta={relativeDay(toDay(new Date(task.doneAt)))} />)}
+        </ul>
+      ) : <p className="muted">كل مهمة تنجزها تجدها هنا.</p>}
+    </Section>
+  )
+}
+
+const KINDS = [{ value: false, label: 'مرة واحدة' }, { value: true, label: 'ثابتة' }]
+export const FIXED_HINT = 'ترجع كل يوم من جديد، ولا تُحسب متأخرة إن فاتتك.'
+
+// في نافذة المهمة. المتكررة بموعد تُضبط من «المهام»، فلا يظهر لها هذا الاختيار
+export function KindField({ draft, patch }) {
+  if (draft.repeat) return null
+  return (
+    <Field label="كم مرة؟" group hint={draft.fixed ? FIXED_HINT : 'تختفي بعد إنجازها، وتجدها في «تقرير».'}>
+      <ToolChoice label="كم مرة؟" options={KINDS} value={Boolean(draft.fixed)} onChange={(fixed) => patch({ fixed })} />
+    </Field>
   )
 }
 

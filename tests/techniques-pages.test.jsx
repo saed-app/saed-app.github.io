@@ -66,7 +66,7 @@ describe('مهام كل تقنية لها وحدها', () => {
     clickButton('حفظ')
     fireEvent.click(await screen.findByRole('checkbox', { name: 'إنجاز العقد' }))
     unmount()
-    await renderApp({ tools: ['matrix', 'effort'], route: '/tool/matrix' })
+    await renderApp({ tools: ['matrix', 'effort'], route: '/tool/matrix/stats' })
     expect((await screen.findByRole('checkbox', { name: 'إنجاز العقد' })).getAttribute('aria-checked')).toBe('true')
   })
 

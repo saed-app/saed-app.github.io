@@ -1,33 +1,35 @@
 import { useState } from 'react'
 import { WhereField, whereOf } from '../../components/FillTemplate.jsx'
 import { ChevronStartIcon, RepeatIcon, AlarmIcon } from '../../components/Icons.jsx'
+import { useSendTask } from '../../components/SendTask.jsx'
+import { DoneSection, FIXED_HINT, FixedMark, SendButton } from '../../components/TaskParts.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Check, DayPicker, Empty, Field, FormSheet, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
 import { addDays, formatTime, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
 import { usePlace } from '../../core/profileContext.js'
-import { setTools, takeOut, tasksIn } from '../../core/taskPlaces.js'
+import { isResting, setTools, takeOut, tasksIn } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useDraft, useToolData } from '../../core/toolData.js'
 import { countOf, WORDS } from '../../core/words.js'
-import { completeTask, DATA, emptyTask, groupTasks, moveTask, REPEATS, saveTask, taskStats, undoComplete } from './logic.js'
+import { completeTask, DATA, emptyTask, FIXED, groupTasks, moveTask, REPEATS, reopenTask, saveTask, taskStats, undoComplete } from './logic.js'
 
 // ضبط كل وضع وحده، والمهام نفسها في مخزن واحد
 const usePrefs = (place) => useToolData(`tool:${place}`, DATA.defaults)
 
 function useTasks() {
   const place = usePlace('tasks')
-  const [{ remindTime, showDone }] = usePrefs(place)
+  const dates = useDates()
+  const [{ remindTime, keepDone }] = usePrefs(place)
   const [saved, update, ready] = useToolData(DATA.key, DATA.defaults)
   // ما كُتب في تقنية ولم يُشارك هنا يبقى فيها
-  const data = { remindTime, showDone, items: tasksIn(saved.items, place) }
-  const dates = useDates()
+  const data = { remindTime, keepDone, items: tasksIn(saved.items, place).filter((item) => !isResting(item, dates.today)) }
   const setItems = (change) => update((state) => ({ items: change(state.items) }))
 
   function toggle(task) {
     if (task.doneAt) {
-      setItems((items) => items.map((item) => (item.id === task.id ? { ...item, doneAt: null } : item)))
+      setItems((items) => reopenTask(items, task.id))
       return
     }
     setItems((items) => completeTask(items, task.id, dates.today))
@@ -43,30 +45,32 @@ function useTasks() {
     )
   }
 
-  return { place, data, ready, dates, setItems, toggle, remove }
+  return { place, tool: place, items: data.items, data, ready, dates, setItems, toggle, remove }
 }
 
-function TaskRow({ task, dates, onToggle, onOpen, showDay, drag }) {
+function TaskRow({ task, dates, onToggle, onOpen, onSend, showDay, drag }) {
   const late = !task.doneAt && task.day && task.day < dates.today
   const repeat = REPEATS.find((option) => option.value && option.value === task.repeat)
   return (
     <li
       className={`item${task.doneAt ? ' is-done' : ''}${late ? ' is-late' : ''}`}
-      draggable={Boolean(drag)}
-      onDragStart={drag && ((event) => { event.dataTransfer.setData('text/plain', task.id); event.dataTransfer.effectAllowed = 'move' })}
+      draggable={Boolean(drag && !task.fixed)}
+      onDragStart={drag && !task.fixed && ((event) => { event.dataTransfer.setData('text/plain', task.id); event.dataTransfer.effectAllowed = 'move' })}
     >
       <Check checked={Boolean(task.doneAt)} label={`إنجاز ${task.text}`} onChange={() => onToggle(task)} />
       <button type="button" className="item-main" onClick={() => onOpen?.(task)}>
         <span className="item-title">{late ? <span className="marker">{task.text}</span> : task.text}</span>
-        {(showDay || task.time || repeat || task.note) && (
+        {((showDay && task.day) || task.time || repeat || task.fixed || task.note) && (
           <span className="item-meta">
             {showDay && task.day && <span className="item-day">{late && 'كان موعدها '}{dates.relativeDay(task.day)}</span>}
             {task.time && <span><AlarmIcon size={15} /> {formatTime(task.time)}</span>}
             {repeat && <span><RepeatIcon size={15} /> {repeat.label}</span>}
+            {task.fixed && <FixedMark />}
             {task.note && <span>{task.note}</span>}
           </span>
         )}
       </button>
+      <SendButton task={task} onSend={onSend} />
     </li>
   )
 }
@@ -93,6 +97,9 @@ function Tab({ label, count, selected, onSelect, onDropTask }) {
   )
 }
 
+// الثابتة ترجع كل يوم دون موعد، والبقية ترجع في موعدها
+const KINDS = [REPEATS[0], { value: 'fixed', label: 'ثابتة' }, ...REPEATS.slice(1)]
+
 // نافذة المهمة: سطر واحد ويومها، والبقية لمن يطلبها
 function TaskSheet({ tasks, onSaved }) {
   const { draft, patch, close } = useDraft('tasks')
@@ -106,8 +113,8 @@ function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove 
     { value: addDays(today, 1), label: 'غداً' },
     { value: null, label: 'بلا موعد' },
   ]
-  const [more, setMore] = useState(() => Boolean(draft.id || draft.time || draft.repeat || draft.note || !days.some(({ value }) => value === draft.day)))
-  const setDay = (day) => patch(day ? { day } : { day, time: null, repeat: null })
+  const [more, setMore] = useState(() => Boolean(draft.id || draft.time || draft.repeat || draft.fixed || draft.note || !days.some(({ value }) => value === draft.day)))
+  const setDay = (day) => patch(day ? { day, fixed: false } : { day, time: null, repeat: null })
 
   return (
     <FormSheet
@@ -123,7 +130,7 @@ function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove 
           return setTools(next, task.id ?? next.at(-1).id, where)
         })
         close()
-        onSaved?.(draft.day)
+        onSaved?.(draft.fixed ? today : draft.day)
       }}
     >
       <TextInput className="title-field" data-autofocus aria-label="المهمة" placeholder="ماذا عليك؟" maxLength={200} value={draft.text} onChange={(event) => patch({ text: event.target.value })} />
@@ -134,11 +141,11 @@ function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove 
             <div className="form-inline">
               <span className="form-label">ذكّرني</span>
               {draft.time && <input type="time" className="field" aria-label="وقت التذكير" value={draft.time} onChange={(event) => event.target.value && patch({ time: event.target.value })} />}
-              <Toggle label="ذكّرني" checked={Boolean(draft.time)} onChange={(on) => patch({ time: on ? data.remindTime : null, day: draft.day ?? today })} />
+              <Toggle label="ذكّرني" checked={Boolean(draft.time)} onChange={(on) => patch({ time: on ? data.remindTime : null, ...(on ? { day: draft.day ?? today, fixed: false } : {}) })} />
             </div>
           </div>
-          <Field label="التكرار" group>
-            <ToolChoice label="التكرار" options={REPEATS} value={draft.repeat} onChange={(repeat) => patch({ repeat, day: draft.day ?? (repeat ? today : null) })} />
+          <Field label="التكرار" group hint={draft.fixed ? FIXED_HINT : undefined}>
+            <ToolChoice label="التكرار" options={KINDS} value={draft.fixed ? 'fixed' : draft.repeat} onChange={(repeat) => patch(repeat === 'fixed' ? FIXED : { fixed: false, repeat, day: draft.day ?? (repeat ? today : null) })} />
           </Field>
           <Field label="تفاصيل">
             <TextArea placeholder="اختياري" value={draft.note} onChange={(event) => patch({ note: event.target.value })} />
@@ -159,6 +166,7 @@ export function Page() {
   const tasks = useTasks()
   const { place, data, ready, dates, setItems, toggle } = tasks
   const { open } = useDraft('tasks')
+  const { onSend, sendSheet } = useSendTask(tasks)
   const [shown, setShown] = useState('today')
   const [doneOpen, setDoneOpen] = useState(false)
   const { today } = dates
@@ -172,7 +180,7 @@ export function Page() {
   if (!ready) return null
 
   const isEmpty = Object.values(tabs).every((tab) => tab.list.length === 0)
-  const edit = (task) => open({ id: task.id, text: task.text, note: task.note, day: task.day, time: task.time, repeat: task.repeat, where: whereOf(task) })
+  const edit = (task) => open({ id: task.id, text: task.text, note: task.note, day: task.day, time: task.time, repeat: task.repeat, fixed: Boolean(task.fixed), where: whereOf(task) })
 
   function drop(id, day) {
     const task = data.items.find((item) => item.id === id)
@@ -198,14 +206,14 @@ export function Page() {
           ) : (
             <ul className="list">
               {tabs[shown].list.map((task) => (
-                <TaskRow key={task.id} task={task} dates={dates} onToggle={toggle} onOpen={edit} showDay={task.day !== today} drag />
+                <TaskRow key={task.id} task={task} dates={dates} onToggle={toggle} onOpen={edit} onSend={onSend} showDay={task.day !== today} drag />
               ))}
             </ul>
           )}
         </div>
       )}
 
-      {data.showDone && groups.done.length > 0 && (
+      {data.keepDone && groups.done.length > 0 && (
         <section>
           <button type="button" className="fold" aria-expanded={doneOpen} onClick={() => setDoneOpen(!doneOpen)}>
             المنجزة <span className="chip">{groups.done.length}</span>
@@ -217,6 +225,7 @@ export function Page() {
 
       {/* بعد الحفظ يُفتح القسم الذي ذهبت إليه المهمة */}
       <TaskSheet tasks={tasks} onSaved={(day) => setShown(!day ? 'someday' : day > today ? 'next' : 'today')} />
+      {sendSheet}
     </div>
   )
 }
@@ -228,15 +237,15 @@ export function Settings() {
       <ToolSetting label="وقت التذكير المعتاد" hint="يظهر جاهزاً عند تشغيل «ذكّرني»">
         <input type="time" className="field" aria-label="وقت التذكير المعتاد" value={data.remindTime} onChange={(event) => event.target.value && update({ remindTime: event.target.value })} />
       </ToolSetting>
-      <ToolSetting label="إظهار المنجزة">
-        <Toggle label="إظهار المنجزة" checked={data.showDone} onChange={(showDone) => update({ showDone })} />
+      <ToolSetting label="إظهار المنجزة" hint="تجدها دائماً في «تقرير»">
+        <Toggle label="إظهار المنجزة" checked={data.keepDone} onChange={(keepDone) => update({ keepDone })} />
       </ToolSetting>
     </>
   )
 }
 
 export function Stats() {
-  const { data, dates } = useTasks()
+  const { data, dates, toggle } = useTasks()
   const stats = taskStats(data.items, dates.today, dates.weekStart)
   const week = stats.week.reduce((sum, item) => sum + item.value, 0)
   return (
@@ -253,6 +262,7 @@ export function Stats() {
           <Bars label="المهام المنجزة هذا الأسبوع" data={stats.week.map(({ day, value }) => ({ key: day, value, label: shortWeekday(weekdayOf(day)), highlight: day === dates.today }))} />
         </div>
       </Section>
+      <DoneSection items={data.items} onToggle={toggle} />
     </div>
   )
 }

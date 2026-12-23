@@ -1,10 +1,10 @@
 import { atTime, nextRepeat, weekOf } from '../../core/dates.js'
-import { isTasksPlace, placesOf } from '../../core/taskPlaces.js'
+import { isResting, isTasksPlace, placesOf } from '../../core/taskPlaces.js'
 import { newId } from '../../core/toolData.js'
 
 export const DATA = {
   key: 'tool:tasks',
-  defaults: { items: [], remindTime: '09:00', showDone: true },
+  defaults: { items: [], remindTime: '09:00', keepDone: false },
 }
 
 export const REPEATS = [
@@ -15,13 +15,16 @@ export const REPEATS = [
   { value: 'yearly', label: 'كل سنة' },
 ]
 
-export const emptyTask = () => ({ id: null, text: '', note: '', day: null, time: null, repeat: null })
+export const emptyTask = () => ({ id: null, text: '', note: '', day: null, time: null, repeat: null, fixed: false })
+
+// الثابتة بلا موعد ولا تذكير ولا تكرار بتاريخ
+export const FIXED = { fixed: true, day: null, time: null, repeat: null }
 
 export function saveTask(items, draft, today) {
   const now = Date.now()
   // التذكير والتكرار يحتاجان يوماً يبدآن منه
-  const day = draft.day ?? (draft.repeat || draft.time ? today : null)
-  const task = { ...draft, text: draft.text.trim(), note: draft.note.trim(), day }
+  const day = draft.fixed ? null : draft.day ?? (draft.repeat || draft.time ? today : null)
+  const task = { ...draft, text: draft.text.trim(), note: draft.note.trim(), day, ...(draft.fixed ? FIXED : {}) }
   if (!draft.id) return [...items, { ...task, id: newId(), repeatFrom: day, createdAt: now, setAt: now, doneAt: null }]
   return items.map((item) => {
     if (item.id !== draft.id) return item
@@ -36,23 +39,41 @@ export function completeTask(items, id, today) {
   const now = Date.now()
   const task = items.find((item) => item.id === id)
   if (!task) return items
-  if (!task.repeat) return items.map((item) => (item.id === id ? { ...item, doneAt: now } : item))
+  const copy = `${id}-${now}`
+  if (task.fixed) {
+    // في الخطط اليومية تُحسب النسخة المنجزة من خطة هذا اليوم
+    const places = Object.fromEntries(Object.entries(placesOf(task)).map(([place, spot]) => [place, 'day' in spot ? { ...spot, day: today } : spot]))
+    return [
+      ...items.map((item) => (item.id === id ? { ...item, doneOn: today, lastDone: { copy } } : item)),
+      { ...task, id: copy, of: id, in: places, doneAt: now, doneOn: undefined, lastDone: undefined },
+    ]
+  }
+  if (!task.repeat) return items.map((item) => (item.id === id ? { ...item, doneAt: now, lastDone: undefined } : item))
   const after = task.day > today ? task.day : today
   const next = nextRepeat(task.repeatFrom ?? task.day, task.repeat, after)
   return [
-    ...items.map((item) => (item.id === id ? { ...item, day: next, setAt: now, in: Object.fromEntries(Object.entries(placesOf(task)).filter(([place]) => isTasksPlace(place))), lastDone: { copy: `${id}-${now}`, day: task.day, in: task.in } } : item)),
-    { ...task, id: `${id}-${now}`, repeat: null, doneAt: now, lastDone: undefined },
+    ...items.map((item) => (item.id === id ? { ...item, day: next, setAt: now, in: Object.fromEntries(Object.entries(placesOf(task)).filter(([place]) => isTasksPlace(place))), lastDone: { copy, day: task.day, in: task.in } } : item)),
+    { ...task, id: copy, of: id, repeat: null, doneAt: now, lastDone: undefined },
   ]
 }
 
 export function undoComplete(items, id) {
   const task = items.find((item) => item.id === id)
-  if (!task?.repeat) return items.map((item) => (item.id === id ? { ...item, doneAt: null } : item))
-  const last = task.lastDone
-  if (!last) return items
+  const last = task?.lastDone
+  if (!last) return items.map((item) => (item.id === id ? { ...item, doneAt: null } : item))
   return items
     .filter((item) => item.id !== last.copy)
-    .map((item) => (item.id === id ? { ...item, day: last.day, in: last.in, lastDone: undefined } : item))
+    .map((item) => {
+      if (item.id !== id) return item
+      return item.fixed ? { ...item, doneOn: undefined, lastDone: undefined } : { ...item, day: last.day, in: last.in, lastDone: undefined }
+    })
+}
+
+// إلغاء إنجاز من التقرير. نسخة المهمة المتكررة أو الثابتة لا ترجع مهمة ثانية، فأصلها ما زال في القائمة
+export function reopenTask(items, id) {
+  const source = items.find((item) => item.id === items.find((copy) => copy.id === id)?.of)
+  if (!source) return items.map((item) => (item.id === id ? { ...item, doneAt: null } : item))
+  return source.lastDone?.copy === id ? undoComplete(items, source.id) : items.filter((item) => item.id !== id)
 }
 
 export function moveTask(items, id, day) {
@@ -63,15 +84,15 @@ export function moveTask(items, id, day) {
   )
 }
 
-const byTime = (a, b) => (a.day ?? '').localeCompare(b.day ?? '') || (a.time ?? '99').localeCompare(b.time ?? '99') || a.createdAt - b.createdAt
+const byTime = (a, b) => (a.day ?? '9').localeCompare(b.day ?? '9') || (a.time ?? '99').localeCompare(b.time ?? '99') || a.createdAt - b.createdAt
 
 export function groupTasks(items, today) {
-  const open = items.filter((item) => !item.doneAt).sort(byTime)
+  const open = items.filter((item) => !item.doneAt && !isResting(item, today)).sort(byTime)
   return {
     late: open.filter((item) => item.day && item.day < today),
-    today: open.filter((item) => item.day === today),
+    today: open.filter((item) => item.fixed || item.day === today),
     next: open.filter((item) => item.day > today),
-    someday: open.filter((item) => !item.day),
+    someday: open.filter((item) => !item.day && !item.fixed),
     done: items.filter((item) => item.doneAt).sort((a, b) => b.doneAt - a.doneAt),
   }
 }

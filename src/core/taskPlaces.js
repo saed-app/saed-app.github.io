@@ -12,6 +12,9 @@ export const tasksIn = (items, tool) => items.filter((item) => isIn(item, tool))
 // «المهام» بأي وضع من أوضاعها
 export const isTasksPlace = (place) => place === 'tasks' || place.startsWith('tasks@')
 
+// المهمة الثابتة ترجع كل يوم دون موعد ولا تتأخر. إذا أُنجزت اليوم اختفت إلى الغد، وبقيت منها نسخة منجزة للتقرير
+export const isResting = (item, today) => Boolean(item.fixed) && !item.doneAt && item.doneOn === today
+
 // التذكير والتكرار يُضبطان في «المهام»، فإذا خرجت المهمة منها توقفا
 const withPlaces = (item, places) => ({ ...item, in: places, ...(Object.keys(places).some(isTasksPlace) ? {} : { time: null, repeat: null }) })
 
@@ -35,6 +38,7 @@ export const setTools = (items, id, tools) =>
 export function rankOf(task, source, today) {
   const rank = source.holdsTasks.ranks?.[placesOf(task)[source.id]?.spot]
   if (rank !== undefined) return rank
+  if (task.fixed) return 0.1
   if (!task.day) return 0.45
   if (task.day > today) return 0.35
   return task.day < today ? 0 : 0.1
@@ -43,7 +47,7 @@ export function rankOf(task, source, today) {
 // ما يمكن أن نأخذه من أداة أخرى: المفتوح الذي ليس هنا، والأهم أولاً
 export function tasksFrom(items, source, target, today) {
   return tasksIn(items, source.id)
-    .filter((item) => !item.doneAt && !isIn(item, target))
+    .filter((item) => !item.doneAt && !isResting(item, today) && !isIn(item, target))
     .map((item) => ({ ...item, rank: rankOf(item, source, today) }))
     .sort((a, b) => a.rank - b.rank || (a.day ?? '9').localeCompare(b.day ?? '9') || (placesOf(a)[source.id].at ?? a.createdAt) - (placesOf(b)[source.id].at ?? b.createdAt))
 }

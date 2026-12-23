@@ -34,7 +34,7 @@ export function Page() {
 
   const shown = period ? data.items.filter((item) => item.day > addMonths(today, -period)) : data.items
   const recent = tasks.items
-    .filter((task) => task.doneAt >= atTime(addDays(today, -7)) && !data.skipped.includes(task.id) && !data.items.some((item) => item.taskId === task.id))
+    .filter((task) => task.doneAt >= atTime(addDays(today, -7)) && !task.fixed && !data.skipped.includes(task.id) && !data.items.some((item) => item.taskId === task.id))
     .map((task) => ({ id: task.id, text: task.text, doneAt: task.doneAt }))
 
   return (

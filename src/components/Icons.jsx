@@ -28,6 +28,7 @@ import StarLine from '@mingcute/react/core-regular/star'
 import EditLine from '@mingcute/react/core-regular/edit-2'
 import RepeatLine from '@mingcute/react/core-regular/repeat'
 import LocationLine from '@mingcute/react/core-regular/location'
+import SendPlaneLine from '@mingcute/react/core-regular/send-plane'
 import PinFill from '@mingcute/react/core-filled/pin'
 import StarFill from '@mingcute/react/core-filled/star'
 import SettingsFill from '@mingcute/react/core-filled/settings-3'
@@ -153,3 +154,4 @@ export const StarIcon = dual(StarLine, StarFill)
 export const EditIcon = line(EditLine)
 export const RepeatIcon = line(RepeatLine)
 export const LocationIcon = line(LocationLine)
+export const SendIcon = line(SendPlaneLine)

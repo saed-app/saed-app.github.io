@@ -1,8 +1,8 @@
-import { completeTask, DATA as TASKS, emptyTask, groupTasks, saveTask, undoComplete } from '../tools/tasks/logic.js'
+import { completeTask, DATA as TASKS, emptyTask, FIXED, groupTasks, reopenTask, saveTask, undoComplete } from '../tools/tasks/logic.js'
 import { showToast } from '../components/Toast.jsx'
 import { useDates } from './dates.js'
 import { usePlace } from './profileContext.js'
-import { putIn, setTools, takeOut, tasksIn } from './taskPlaces.js'
+import { isResting, putIn, setTools, takeOut, tasksIn } from './taskPlaces.js'
 import { toolStore, useToolData } from './toolData.js'
 
 const tasksStore = () => toolStore(TASKS.key, TASKS.defaults)
@@ -15,16 +15,17 @@ export function usePlacedTasks(DATA) {
   const dates = useDates()
   const { today } = dates
   const setItems = (change) => updateTasks((state) => ({ items: change(state.items) }))
-  const items = tasksIn(tasks.items, tool)
+  const items = tasksIn(tasks.items, tool).filter((item) => !isResting(item, today))
 
   const setPlace = (id, change) => setItems((all) => putIn(all, id, tool, change))
 
   // مهمة جديدة أو معدّلة. where الأدوات التي تظهر فيها، و change مكانها هنا
-  function write({ id, text, where = [tool] }, change) {
-    const made = id ? null : saveTask([], { ...emptyTask(), text }, today)[0]
+  function write({ id, text, fixed, where = [tool] }, change) {
+    const made = id ? null : saveTask([], { ...emptyTask(), text, fixed: Boolean(fixed) }, today)[0]
+    const kind = fixed ? FIXED : fixed === false ? { fixed } : {}
     const key = id ?? made.id
     setItems((all) => {
-      const next = setTools(made ? [...all, made] : all.map((item) => (item.id === id ? { ...item, text: text.trim() } : item)), key, where)
+      const next = setTools(made ? [...all, made] : all.map((item) => (item.id === id ? { ...item, text: text.trim(), ...kind } : item)), key, where)
       return change && where.includes(tool) ? putIn(next, key, tool, change) : next
     })
     return key
@@ -44,7 +45,7 @@ export function usePlacedTasks(DATA) {
 
   function toggle(task, onUndo) {
     if (task.doneAt) {
-      setItems((all) => all.map((item) => (item.id === task.id ? { ...item, doneAt: null } : item)))
+      setItems((all) => reopenTask(all, task.id))
       return
     }
     setItems((all) => completeTask(all, task.id, today))
@@ -85,14 +86,17 @@ export function usePlacedTasks(DATA) {
   }
 }
 
-// ما يظهر في أجزاء الأداة: المفتوح أولاً، ثم ما أُنجز اليوم
-export function placedIn({ items, data, dates }, { daily = false, doneDays = 1 } = {}) {
+// في الخطط اليومية: ما وُضع في خطة اليوم، ومعه المهام الثابتة
+export const inToday = ({ place, fixed, doneAt }, today) => place.day === today || Boolean(fixed && !doneAt)
+
+// ما يظهر في أجزاء الأداة: المفتوح أولاً، ثم ما أُنجز اليوم إذا اختار المستخدم إظهاره
+export function placedIn({ items, data, dates }, { daily = false, doneDays = 1, showDone = data.keepDone } = {}) {
   const since = new Date(`${dates.today}T00:00`).getTime() - (doneDays - 1) * 86400000
   return items
     .map((item) => ({ ...item, place: data.place[item.id] }))
-    .filter(({ place, doneAt }) => {
-      if (daily) return place.day === dates.today && (!doneAt || data.showDone)
-      return !doneAt || (data.showDone && doneAt >= since)
+    .filter(({ place, doneAt, fixed }) => {
+      if (daily) return inToday({ place, fixed, doneAt }, dates.today) && (!doneAt || showDone)
+      return !doneAt || (showDone && doneAt >= since)
     })
     .sort((a, b) => Boolean(a.doneAt) - Boolean(b.doneAt) || a.place.at - b.place.at)
 }
