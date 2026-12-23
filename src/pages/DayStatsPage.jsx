@@ -4,7 +4,7 @@ import { shortWeekday, toDay, useDates, weekdayOf } from '../core/dates.js'
 import { useToolData } from '../core/toolData.js'
 import { DATA, taskStats } from '../tools/tasks/logic.js'
 
-// حصيلة اليوم: ما أُنجز من مهام كل الأدوات معاً
+// تقرير اليوم: ما أُنجز من مهام كل الأدوات معاً
 export default function DayStatsPage() {
   const [data, , ready] = useToolData(DATA.key, DATA.defaults)
   const { today, weekStart } = useDates()
@@ -14,7 +14,7 @@ export default function DayStatsPage() {
 
   return (
     <div className="page">
-      <PageHeader title="حصيلة اليوم" />
+      <PageHeader title="تقرير اليوم" />
       <div className="stack">
         <Stats
           items={[

@@ -26,6 +26,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'اكتب نتيجة',
   today: true,
   group: 'review',
   order: 52,

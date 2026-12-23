@@ -27,7 +27,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  addLabel: 'أضف مهمة',
+  addLabel: 'أضف مهمة إلى اللوحة',
   today: true,
   wide: true,
   group: 'flow',

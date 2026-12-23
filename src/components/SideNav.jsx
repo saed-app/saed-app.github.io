@@ -34,7 +34,7 @@ export default function SideNav({ settingsOpen, onOpenSettings, inert }) {
         </button>
         <button type="button" className="side-link" aria-current={here(pathname === '/stats')} onClick={() => navigate('/stats')}>
           <TallyIcon size={22} active={pathname === '/stats'} />
-          حصيلة اليوم
+          تقرير اليوم
         </button>
         <button type="button" className="side-link" aria-current={here(pathname === '/tools')} onClick={() => navigate('/tools')}>
           <MineIcon size={22} active={pathname === '/tools'} />

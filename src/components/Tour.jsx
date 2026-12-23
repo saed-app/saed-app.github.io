@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { tools } from '../tools/registry.js'
 import BrandName from './BrandName.jsx'
-import { DayIcon, HandIcon, MineIcon, PlusIcon, ShopIcon, SidebarIcon, TallyIcon, TuneIcon } from './Icons.jsx'
+import { ArrowUpIcon, DayIcon, HandIcon, MineIcon, PlusIcon, ShopIcon, SidebarIcon, TallyIcon, TuneIcon } from './Icons.jsx'
 import Logo from './Logo.jsx'
 import { useIsLaptop } from '../core/viewport.js'
 
@@ -22,23 +22,20 @@ const STEPS = [
     text: 'اضغط أي أداة، ثم أضفها إلى أدواتك.',
   },
   {
-    screen: 'tools',
-    on: 'tools',
+    screen: 'home',
     hand: { x: 90, y: 95 },
     title: 'كل أدواتك هنا',
-    text: 'افتح «أدواتي»، ثم اختر ما تريد.',
+    text: 'اضغط السهم، فيرتفع عمود أدواتك.',
   },
   {
-    screen: 'tools',
-    on: 'tools',
-    hand: { x: 82, y: 25 },
+    screen: 'dock',
+    hand: { x: 90, y: 29 },
     drag: true,
     title: 'رتّب أدواتك',
     text: 'اضغط مطولاً على أداة واسحبها.',
   },
   {
     screen: 'tool',
-    on: 'tools',
     hand: { x: 60, y: 83 },
     title: 'اكتب بسرعة',
     text: 'اضغط هذا السطر أسفل الأداة وابدأ الكتابة.',
@@ -47,8 +44,8 @@ const STEPS = [
     screen: 'tool',
     on: 'settings',
     hand: { x: 70, y: 95 },
-    title: 'ضبط وحصيلة',
-    text: '«ضبط» يغيّر خيارات الأداة، و«حصيلة» تعرض ما أنجزته.',
+    title: 'ضبط وتقرير',
+    text: '«ضبط» يغيّر خيارات الأداة، و«تقرير» يعرض ما أنجزته.',
   },
   {
     screen: 'home',
@@ -90,8 +87,8 @@ const LAPTOP_STEPS = [
   {
     screen: 'tool',
     hand: { x: 9, y: 9 },
-    title: 'ضبط وحصيلة',
-    text: '«ضبط» يغيّر خيارات الأداة، و«حصيلة» تعرض ما أنجزته.',
+    title: 'ضبط وتقرير',
+    text: '«ضبط» يغيّر خيارات الأداة، و«تقرير» يعرض ما أنجزته.',
   },
   {
     screen: 'home',
@@ -166,10 +163,18 @@ function MockPhone({ screen, drag, on }) {
     <>
       <div className="mock-top"><BrandName /></div>
       <div className="mock-page"><MockContent screen={screen} drag={drag} /></div>
+      {screen === 'dock' && (
+        <div className="mock-dock">
+          <span className="mock-dock-arrow"><ArrowUpIcon size={16} /></span>
+          {GRID_TOOLS.slice(0, 7).map((tool, index) => (
+            <span key={tool.id} className={index < 2 ? `is-swap-${'ab'[index]}` : undefined}><tool.Icon size={22} /></span>
+          ))}
+        </div>
+      )}
       <div className="mock-foot">
         {screen === 'tool' && <div className="mock-write">{tools[0]?.addLabel}<PlusIcon size={13} /></div>}
         <div className="mock-bar">
-          <MineIcon size={16} active={on === 'tools'} />
+          <span>{screen !== 'dock' && <ArrowUpIcon size={16} />}</span>
           <TuneIcon size={16} active={on === 'settings'} />
           <Logo size={18} />
           <TallyIcon size={16} />
@@ -192,7 +197,7 @@ function MockLaptop({ screen, drag, on }) {
       </div>
       <span className="mock-toggle"><SidebarIcon size={14} /></span>
       <div className="mock-main mock-page">
-        {screen === 'tool' && <span className="mock-actions"><span>ضبط</span><span>حصيلة</span></span>}
+        {screen === 'tool' && <span className="mock-actions"><span>ضبط</span><span>تقرير</span></span>}
         <MockContent screen={screen} drag={drag} />
       </div>
     </>
@@ -231,7 +236,7 @@ export default function Tour({ onClose }) {
 
       <div className={`tour-stage${isLaptop ? ' is-laptop' : ''}`}>
         <div className={`tour-phone${isLaptop ? ' is-laptop' : ''}`} aria-hidden="true">
-          <div className="tour-screen" key={index}>
+          <div className={`tour-screen${step.screen === 'dock' ? ' is-dock' : ''}`} key={index}>
             {isLaptop ? <MockLaptop {...step} /> : <MockPhone {...step} />}
             <span className="tour-ripple" style={position} />
             <span className={`tour-hand${step.drag ? ' is-drag' : ''}`} style={position}>

@@ -3,7 +3,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import ToolsGrid from '../components/ToolsGrid.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
 
-// «أدواتي»: كل ما أضافه المستخدم، بترتيبه
+// «أدواتي» على اللابتوب: كل ما أضافه المستخدم، بترتيبه. وفي الجوال والتابلت يعرضها العمود (ToolsDock)
 export default function ToolsPage() {
   const navigate = useNavigate()
   const { enabledTools } = useEnabledTools()

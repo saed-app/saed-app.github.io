@@ -35,10 +35,10 @@ describe('اللابتوب', () => {
     expect(await screen.findByText('عدد الإضافات: 1')).toBeTruthy()
   })
 
-  it('ضبط الأداة وحصيلتها من عنوانها، والضغط مرة أخرى يعيد إليها', async () => {
+  it('ضبط الأداة وتقريرها من عنوانها، والضغط مرة أخرى يعيد إليها', async () => {
     useScreen(1440)
     await renderApp({ route: '/tool/ready', tools: ['ready'] })
-    clickButton('حصيلة أداة جاهزة')
+    clickButton('تقرير أداة جاهزة')
     expect(await screen.findByText('محتوى إحصائيات الأداة')).toBeTruthy()
     clickButton('ضبط أداة جاهزة')
     expect(await screen.findByText('محتوى إعدادات الأداة')).toBeTruthy()

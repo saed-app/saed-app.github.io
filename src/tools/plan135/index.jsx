@@ -33,7 +33,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  addLabel: 'أضف مهمة',
+  addLabel: 'أضف مهمة إلى خطتك',
   today: true,
   group: 'priority',
   order: 22,

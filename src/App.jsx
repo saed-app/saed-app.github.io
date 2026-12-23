@@ -95,7 +95,8 @@ export default function App() {
             </Routes>
           </div>
         </main>
-        {addLabel && <AddLine label={addLabel} />}
+        {/* الأداة التي لها خانة كتابة سريعة تضعها هنا بنفسها (QuickAdd docked) */}
+        {addLabel ? <AddLine label={addLabel} /> : <div className="write-line" id="write-slot" />}
         {!isLaptop && <BottomBar onOpenSettings={openSettings} />}
       </div>
       {settingsOpen && (

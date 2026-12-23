@@ -24,9 +24,11 @@ const toolIconIsPlain = (element) => {
 describe('أيقونات الأدوات بلا امتلاء', () => {
   it('«أدواتي»: كل الأدوات برسم واحد', async () => {
     useScreen(375)
-    await renderApp({ route: '/tools', tools: ['ready', 'soon'] })
-    expect(toolIconIsPlain(button('أداة جاهزة'))).toBe(true)
-    expect(toolIconIsPlain(button('أداة غير جاهزة'))).toBe(true)
+    await renderApp({ tools: ['ready', 'soon'] })
+    clickButton('فتح الأدوات')
+    const items = [...document.querySelectorAll('.tools-column .grid-tool')]
+    expect(items).toHaveLength(2)
+    for (const item of items) expect(toolIconIsPlain(item)).toBe(true)
   })
 
   it('عنوان صفحة الأداة والمتجر وصفحة التعريف برسم واحد', async () => {
@@ -46,25 +48,23 @@ describe('حالتا أيقونات الواجهة', () => {
   it('الزر المضاء هو المكان المفتوح وحده', async () => {
     useScreen(375)
     await renderApp({ route: '/tool/ready', tools: ['ready'] })
-    expect(stateOf(button('أدواتي'))).toBe('true')
     expect(stateOf(button('ضبط أداة جاهزة'))).toBe('false')
     clickButton('ضبط أداة جاهزة')
     await waitFor(() => expect(stateOf(button('ضبط أداة جاهزة'))).toBe('true'))
-    expect(stateOf(button('أدواتي'))).toBe('false')
-    expect(stateOf(button('حصيلة أداة جاهزة'))).toBe('false')
+    expect(stateOf(button('تقرير أداة جاهزة'))).toBe('false')
   })
 
-  it('«حصيلة» مضاءة في صفحتها', async () => {
+  it('«تقرير» مضاءة في صفحتها', async () => {
     useScreen(375)
     await renderApp({ route: '/tool/ready/stats', tools: ['ready'] })
-    expect(stateOf(button('حصيلة أداة جاهزة'))).toBe('true')
+    expect(stateOf(button('تقرير أداة جاهزة'))).toBe('true')
   })
 
   it('اللابتوب: المكان المفتوح معلَّم في العمود وفي عنوان الأداة', async () => {
     useScreen(1440)
     await renderApp({ route: '/tool/ready/stats', tools: ['ready'] })
     expect(button('أداة جاهزة').getAttribute('aria-current')).toBe('page')
-    expect(button('حصيلة أداة جاهزة').getAttribute('aria-current')).toBe('page')
+    expect(button('تقرير أداة جاهزة').getAttribute('aria-current')).toBe('page')
     expect(button('ضبط أداة جاهزة').getAttribute('aria-current')).toBeNull()
   })
 })

@@ -56,7 +56,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {list.length === 0 && <Empty title="صغيرة لكنها تتراكم" text={`اجمع هنا كل ما لا يأخذ أكثر من ${countAfter(data.minutes, WORDS.minute)}، ثم أنجزه دفعة واحدة.`} />}
-      <QuickAdd id="batch" label="مهمة سريعة" placeholder="رد على رسالة، أو اتصال قصير" onAdd={(text) => state.add(text)} />
+      <QuickAdd docked id="batch" label="مهمة سريعة" placeholder="رد على رسالة، أو اتصال قصير" onAdd={(text) => state.add(text)} />
       {list.length > 0 && (
         <ul className="list">
           {list.map((task) => (

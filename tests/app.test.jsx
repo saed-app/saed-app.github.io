@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { clickButton, currentPath, readSaved, renderApp, save } from './helpers.jsx'
 
 vi.mock('../src/tools/registry.js', () => import('./fixtures/registry.jsx'))
@@ -112,7 +112,7 @@ describe('صفحة الأداة والشريط السفلي', () => {
     expect(screen.queryByRole('button', { name: 'عنصر جديد' })).toBeNull()
     unmount()
     await renderApp({ route: '/tool/soon', tools: ['soon'] })
-    expect(document.querySelector('.write-line')).toBeNull()
+    expect(document.querySelector('.write-line').childElementCount).toBe(0)
   })
 
   it('مساعد في المنتصف، ويخبر أنه لم يجهز بعد', async () => {
@@ -132,7 +132,7 @@ describe('صفحة الأداة والشريط السفلي', () => {
 
   it('زر الإحصائيات يفتح إحصائيات الأداة', async () => {
     await renderApp({ route: '/tool/ready', tools: ['ready'] })
-    clickButton('حصيلة أداة جاهزة')
+    clickButton('تقرير أداة جاهزة')
     expect(await screen.findByText('محتوى إحصائيات الأداة')).toBeTruthy()
   })
 
@@ -143,35 +143,55 @@ describe('صفحة الأداة والشريط السفلي', () => {
   })
 })
 
-describe('أدواتي والحصيلة', () => {
-  it('«أدواتي» تعرض الأدوات المضافة وتفتحها', async () => {
+describe('أدواتي والتقرير', () => {
+  const dock = () => document.getElementById('tools-dock')
+  const inDock = (name) => within(dock()).getByRole('button', { name, hidden: true })
+  const isOpen = () => dock().classList.contains('is-open')
+
+  it('سهم «أدواتي» يفتح العمود ويغلقه، وEscape والضغط خارجه يغلقانه', async () => {
     await renderApp({ tools: ['ready'] })
-    clickButton('أدواتي')
-    expect(await screen.findByRole('heading', { name: 'أدواتي' })).toBeTruthy()
-    clickButton('أداة جاهزة')
-    expect(await screen.findByText('عدد الإضافات: 0')).toBeTruthy()
-    expect(currentPath()).toBe('/tool/ready')
+    expect(isOpen()).toBe(false)
+    expect(dock().inert || dock().hasAttribute('inert')).toBe(true)
+    clickButton('فتح الأدوات')
+    expect(isOpen()).toBe(true)
+    clickButton('إغلاق الأدوات')
+    expect(isOpen()).toBe(false)
+    clickButton('فتح الأدوات')
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(isOpen()).toBe(false)
+    clickButton('فتح الأدوات')
+    fireEvent.pointerDown(document.querySelector('.app-main'))
+    expect(isOpen()).toBe(false)
   })
 
-  it('دون أدوات تعرض رسالة وزراً إلى المتجر', async () => {
-    await renderApp({ route: '/tools' })
+  it('الضغط على أداة في العمود يفتحها ويغلقه', async () => {
+    await renderApp({ tools: ['ready'] })
+    clickButton('فتح الأدوات')
+    fireEvent.click(inDock('أداة جاهزة'))
+    expect(await screen.findByText('عدد الإضافات: 0')).toBeTruthy()
+    expect(currentPath()).toBe('/tool/ready')
+    expect(isOpen()).toBe(false)
+    expect(inDock('أداة جاهزة').getAttribute('aria-current')).toBe('page')
+  })
+
+  it('دون أدوات يعرض العمود رسالة وزراً إلى المتجر', async () => {
+    await renderApp()
+    clickButton('فتح الأدوات')
     expect(screen.getByText('لم تضف أي أداة بعد')).toBeTruthy()
-    clickButton('أضف أداة')
+    clickButton('افتح المتجر')
     expect(await screen.findByRole('heading', { name: 'المتجر' })).toBeTruthy()
   })
 
   it('Shift مع السهم يغيّر الترتيب ويحفظه', async () => {
-    await renderApp({ route: '/tools', tools: ['ready', 'soon'] })
-    fireEvent.keyDown(screen.getByRole('button', { name: 'أداة جاهزة' }), {
-      key: 'ArrowLeft',
-      shiftKey: true,
-    })
+    await renderApp({ tools: ['ready', 'soon'] })
+    clickButton('فتح الأدوات')
+    fireEvent.keyDown(inDock('أداة جاهزة'), { key: 'ArrowLeft', shiftKey: true })
     expect(readSaved('enabledTools')).toEqual(['soon', 'ready'])
   })
 
   it.each([
     ['ضبط أداة غير جاهزة', '/tool/soon/settings'],
-    ['حصيلة أداة غير جاهزة', '/tool/soon/stats'],
+    ['تقرير أداة غير جاهزة', '/tool/soon/stats'],
   ])('الأداة التي ليس فيها «%s» تعرض غير متوفر', async (name, path) => {
     await renderApp({ route: '/tool/soon', tools: ['soon'] })
     clickButton(name)
@@ -180,11 +200,11 @@ describe('أدواتي والحصيلة', () => {
     expect(currentPath()).toBe(path)
   })
 
-  it('في الرئيسية «حصيلة» تعرض ما أُنجز اليوم من كل المهام', async () => {
+  it('في الرئيسية «تقرير» يعرض ما أُنجز اليوم من كل المهام', async () => {
     save('tool:tasks', { items: [{ id: 'a', text: 'مهمة منجزة', day: null, setAt: 1, createdAt: 1, doneAt: Date.now() }] })
     await renderApp({ tools: ['ready'] })
-    clickButton('حصيلة اليوم')
-    expect(await screen.findByRole('heading', { name: 'حصيلة اليوم' })).toBeTruthy()
+    clickButton('تقرير اليوم')
+    expect(await screen.findByRole('heading', { name: 'تقرير اليوم' })).toBeTruthy()
     expect(screen.getByText('مهمة منجزة')).toBeTruthy()
   })
 

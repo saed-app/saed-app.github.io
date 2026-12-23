@@ -59,7 +59,7 @@ export function Page() {
         </div>
       )}
       <div className="stack-s">
-        <QuickAdd id="timelog" label={data.run ? 'انتقل إلى عمل آخر' : 'على ماذا تعمل؟'} placeholder="اسم العميل أو العمل" button="ابدأ" onAdd={start} />
+        <QuickAdd docked id="timelog" label={data.run ? 'انتقل إلى عمل آخر' : 'على ماذا تعمل؟'} placeholder="اسم العميل أو العمل" button="ابدأ" onAdd={start} />
         {recent.length > 0 && <div className="tray">{recent.map((name) => <button type="button" key={name} className="tray-item pressable" onClick={() => start(name)}><PlayIcon size={16} />{name}</button>)}</div>}
         <button type="button" className="fold" onClick={() => open({ id: null, name: '', day: today, minutes: 30 })}>نسيت تشغيله؟ أضف الوقت بنفسك</button>
       </div>

@@ -27,7 +27,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  addLabel: 'أضف مهمة',
+  addLabel: 'أضف مهمة وحدد أثرها',
   today: true,
   wide: true,
   group: 'priority',

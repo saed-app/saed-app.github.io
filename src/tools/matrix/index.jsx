@@ -28,7 +28,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  addLabel: 'أضف مهمة',
+  addLabel: 'أضف مهمة إلى المصفوفة',
   today: true,
   wide: true,
   group: 'priority',

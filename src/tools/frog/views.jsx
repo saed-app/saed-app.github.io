@@ -70,7 +70,7 @@ export function Page() {
         <div className="hero-card">
           <h2>ما المهمة التي تؤجلها؟</h2>
           <p>اختر أثقل مهمة عليك، وابدأ بها يومك قبل أي شيء آخر.</p>
-          <QuickAdd id="frog" label="أصعب مهمة اليوم" button="اخترها" onAdd={(text) => state.choose(state.add(text), text)} />
+          <QuickAdd docked id="frog" label="أصعب مهمة اليوم" button="اخترها" onAdd={(text) => state.choose(state.add(text), text)} />
         </div>
         {fill}
         {state.open.length > 0 && (

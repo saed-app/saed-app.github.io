@@ -246,3 +246,36 @@ describe('الإحصائيات بعد أول استخدام', () => {
     expect(screen.getByText('جيد')).toBeTruthy()
   })
 })
+
+describe('سطر الكتابة أسفل الشاشة', () => {
+  it('لكل أداة كلمة تناسبها', async () => {
+    const { unmount } = await renderApp({ tools: ['matrix'], route: '/tool/matrix' })
+    expect(await screen.findByRole('button', { name: 'أضف مهمة إلى المصفوفة' })).toBeTruthy()
+    unmount()
+    await renderApp({ tools: ['notes'], route: '/tool/notes' })
+    expect(await screen.findByRole('button', { name: 'اكتب ملاحظة' })).toBeTruthy()
+  })
+
+  it('سطر «ثلاث نتائج» و«اليوميات» ينقل إلى خانة الكتابة', async () => {
+    const { unmount } = await renderApp({ tools: ['three'], route: '/tool/three' })
+    fireEvent.click(await screen.findByRole('button', { name: 'اكتب نتيجة' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('النتيجة 1')))
+    unmount()
+    await renderApp({ tools: ['journal'], route: '/tool/journal' })
+    fireEvent.click(await screen.findByRole('button', { name: 'اكتب عن يومك' }))
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('يومياتك')))
+  })
+
+  it.each([
+    ['inbox', 'اكتب ما في بالك'],
+    ['batch', 'مهمة سريعة'],
+    ['frog', 'أصعب مهمة اليوم'],
+    ['ivylee', 'أضف إلى القائمة'],
+    ['timelog', 'على ماذا تعمل؟'],
+    ['dayplan', 'أضف إلى اليوم'],
+  ])('%s: خانته نفسها في الأسفل ولا تتكرر في الصفحة', async (id, label) => {
+    await renderApp({ tools: [id], route: `/tool/${id}` })
+    const field = await screen.findByLabelText(label)
+    expect(field.closest('#write-slot')).toBeTruthy()
+  })
+})

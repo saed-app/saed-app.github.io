@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useDates } from '../core/dates.js'
 import { useDraft } from '../core/toolData.js'
 import { BackIcon, ChevronStartIcon, DeleteIcon } from './Icons.jsx'
@@ -63,10 +64,13 @@ export function TaskTray({ tasks, onPick, title = 'من مهامك', startOpen =
 }
 
 // كتابة سريعة في مكانها. ما كُتب ولم يُضف يبقى بعد إعادة التحميل
-export function QuickAdd({ id, label, placeholder = label, button = 'أضف', onAdd, disabled = false }) {
+export function QuickAdd({ id, label, placeholder = label, button = 'أضف', onAdd, disabled = false, docked = false }) {
   const { draft, open } = useDraft(`quick:${id}`)
   const text = draft?.text ?? ''
-  return (
+  // docked: يظهر في مكان سطر الكتابة أسفل الشاشة، بدل مكانه داخل الصفحة
+  const [slot, setSlot] = useState(null)
+  useLayoutEffect(() => setSlot(docked ? document.getElementById('write-slot') : null), [docked])
+  const form = (
     <form
       className="add-line"
       onSubmit={(event) => {
@@ -80,6 +84,7 @@ export function QuickAdd({ id, label, placeholder = label, button = 'أضف', on
       <Button kind="ghost" type="submit" disabled={disabled || !text.trim()}>{button}</Button>
     </form>
   )
+  return slot ? createPortal(form, slot) : form
 }
 
 export const focusQuickAdd = (id) => document.getElementById(`quick-${id}`)?.focus()

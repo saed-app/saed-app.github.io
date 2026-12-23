@@ -68,6 +68,8 @@ function solidState(parts) {
   }
 }
 
+// سهم «أدواتي»: يرفع عمود الأدوات
+export const ArrowUpIcon = solidState(<path className="ink-line" d="M4.5 15.8 12 8.3l7.5 7.5" strokeWidth="3.2" />)
 export const MineIcon = solidState(
   <>
     <rect className="ink" x="12.8" y="3.2" width="8" height="8" rx="2.2" />

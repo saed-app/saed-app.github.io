@@ -96,7 +96,7 @@ export function Page() {
                   {now.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} end={star(task)} />)}
                 </ul>
               )}
-              <QuickAdd id="dayplan" label="أضف إلى اليوم" onAdd={(text) => state.add(text, { day: today, spot: 'rest' })} />
+              <QuickAdd docked id="dayplan" label="أضف إلى اليوم" onAdd={(text) => state.add(text, { day: today, spot: 'rest' })} />
               <FillTemplate
                 toolId="dayplan"
                 spots={[{ value: 'top', label: 'الأهم', rank: 0 }, { value: 'rest', label: 'بقية اليوم', rank: 0.4 }]}

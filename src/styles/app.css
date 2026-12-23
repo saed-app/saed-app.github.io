@@ -1148,7 +1148,7 @@ h3 {
 
   65%,
   100% {
-    transform: translateX(-54px) scale(1.1);
+    transform: translate(var(--swap-x, -54px), var(--swap-y, 0px)) scale(1.1);
   }
 }
 
@@ -1160,7 +1160,7 @@ h3 {
 
   65%,
   100% {
-    transform: translateX(54px);
+    transform: translate(calc(var(--swap-x, -54px) * -1), calc(var(--swap-y, 0px) * -1));
   }
 }
 
@@ -1180,13 +1180,13 @@ h3 {
   }
 
   65% {
-    transform: translateX(-54px) scale(0.82);
+    transform: translate(var(--swap-x, -54px), var(--swap-y, 0px)) scale(0.82);
   }
 
   75%,
   100% {
     opacity: 1;
-    transform: translateX(-54px);
+    transform: translate(var(--swap-x, -54px), var(--swap-y, 0px));
   }
 }
 
@@ -1337,7 +1337,11 @@ button:active .state-icon-line {
   padding: var(--space-xs) var(--page-gutter) var(--space-m);
 }
 
-.write-line button {
+.write-line:empty {
+  display: none;
+}
+
+.write-line > button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1353,15 +1357,23 @@ button:active .state-icon-line {
   cursor: pointer;
 }
 
-.write-line svg {
+.write-line > button svg {
   color: var(--text);
 }
 
+/* هامش الشريط مشترك مع عمود الأدوات، حتى يقع العمود فوق السهم تماماً */
+.app-shell {
+  --bar-side: max(var(--space-s), calc(50% - 280px));
+  --dock-top: calc(52px + env(safe-area-inset-top));
+}
+
 .bottom-bar {
+  position: relative;
+  z-index: 10;
   display: grid;
   flex: none;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: var(--space-xs) max(var(--space-s), calc(50% - 280px)) calc(var(--space-xs) + env(safe-area-inset-bottom));
+  padding: var(--space-xs) var(--bar-side) calc(var(--space-xs) + env(safe-area-inset-bottom));
   border-top: var(--line-thin);
   background: var(--bg);
 }
@@ -1371,19 +1383,117 @@ button:active .state-icon-line {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 56px;
+  gap: 2px;
+  min-height: 60px;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-muted);
+  color: var(--text);
   font-size: var(--fs-bar);
 }
 
 .bar-button[aria-current='page'] {
-  color: var(--text);
+  font-weight: var(--fw-strong);
 }
 
-/* ===== صفحة أدواتي ===== */
+.bar-logo svg {
+  display: block;
+  margin-block: -4px;
+}
+
+/* السهم يصعد مع العمود إلى أعلاه وينقلب، واسم «أدواتي» تحته */
+.bar-arrow {
+  cursor: pointer;
+  transition: transform var(--dur-slide) var(--ease-out);
+}
+
+.bar-arrow .state-icon {
+  transition: transform var(--dur-slide) var(--ease-out);
+}
+
+.bar-arrow.is-open {
+  /* خلفية أضيق من حدّي العمود، حتى لا تظهر الأيقونات خلف السهم وهو يصعد */
+  border-inline: 4px solid transparent;
+  background: var(--bg);
+  background-clip: padding-box;
+  transform: translateY(calc(var(--dock-top) + 68px + env(safe-area-inset-bottom) - 100dvh));
+}
+
+.bar-arrow.is-open .state-icon {
+  transform: rotate(180deg);
+}
+
+/* ===== عمود الأدوات: يفتح فوق الصفحة من أسفل إلى أعلى ===== */
+.tools-dock {
+  position: absolute;
+  top: var(--dock-top);
+  right: calc(var(--bar-side) + (100% - 2 * var(--bar-side)) / 10 - 36px);
+  bottom: calc(77px + env(safe-area-inset-bottom));
+  z-index: 9;
+  width: 72px;
+  border: var(--line);
+  background: var(--bg);
+  visibility: hidden;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--dur-slide) var(--ease-out), visibility 0s linear var(--dur-slide);
+}
+
+.tools-dock.is-open {
+  visibility: visible;
+  clip-path: inset(0);
+  transition-delay: 0s;
+}
+
+.tools-dock:has(.tools-dock-empty) {
+  width: 200px;
+}
+
+.tools-dock-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-l);
+  height: 100%;
+  padding: 72px var(--space-m) var(--space-l);
+  text-align: center;
+}
+
+.tools-dock-empty p {
+  margin: 0;
+}
+
+.tools-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  margin-top: 70px;
+  max-height: calc(100% - 70px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-top: var(--line-thin);
+  scrollbar-width: none;
+}
+
+.tools-column::-webkit-scrollbar {
+  display: none;
+}
+
+.tools-column .grid-tool {
+  flex: none;
+  justify-content: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 0;
+}
+
+/* الأداة المفتوحة: خط خردلي على طرف العمود */
+.tools-column .grid-tool[aria-current='page'] {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* ===== صفحة أدواتي على اللابتوب ===== */
 .tools-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -1423,11 +1533,11 @@ button:active .state-icon-line {
   color: var(--text-muted);
 }
 
-.tools-grid.is-dragging .grid-tool {
+.is-dragging .grid-tool {
   transition: transform var(--dur-quick) ease;
 }
 
-.tools-grid.is-dragging .grid-tool.is-held {
+.is-dragging .grid-tool.is-held {
   z-index: 2;
   transition: none;
 }
@@ -1497,12 +1607,41 @@ button:active .state-icon-line {
   padding-top: 6px;
 }
 
-.mock-tools .is-swap-a {
+.mock-tools .is-swap-a,
+.mock-dock .is-swap-a {
   animation: tour-swap-a 2.8s ease-in-out infinite;
 }
 
-.mock-tools .is-swap-b {
+.mock-tools .is-swap-b,
+.mock-dock .is-swap-b {
   animation: tour-swap-b 2.8s ease-in-out infinite;
+}
+
+/* عمود الأدوات في رسم الجوال */
+.tour-screen.is-dock {
+  --swap-x: 0px;
+  --swap-y: 34px;
+}
+
+.mock-dock {
+  position: absolute;
+  top: 34px;
+  right: 10%;
+  bottom: 44px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 36px;
+  margin-right: -18px;
+  padding-top: 10px;
+  border: var(--line);
+  background: var(--bg);
+}
+
+.mock-dock-arrow {
+  transform: rotate(180deg);
 }
 
 .mock-foot {
@@ -1529,7 +1668,6 @@ button:active .state-icon-line {
   justify-items: center;
   padding: 8px 0;
   border-top: var(--line-thin);
-  color: var(--text-muted);
 }
 
 .mock-side {

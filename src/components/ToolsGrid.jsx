@@ -8,8 +8,9 @@ const MOVE_TOLERANCE = 8
 const EDGE_ZONE = 44
 const EDGE_SPEED = 6
 
-// شبكة أدوات المستخدم في صفحة «أدواتي». الضغط على أداة يفتحها، والضغط المطول ثم السحب يغيّر مكانها
-export default function ToolsGrid({ onSelect, onOpenStore }) {
+// أدوات المستخدم: شبكة بأسمائها في صفحة «أدواتي» على اللابتوب، أو عمود أيقونات (dock) في الجوال والتابلت.
+// الضغط على أداة يفتحها، والضغط المطول ثم السحب يغيّر مكانها
+export default function ToolsGrid({ dock = false, activeId, onSelect, onOpenStore }) {
   const { enabledTools, reorderTools } = useEnabledTools()
   const grid = useRef(null)
   const press = useRef(null)
@@ -19,7 +20,7 @@ export default function ToolsGrid({ onSelect, onOpenStore }) {
   const [drag, setDrag] = useState(null)
 
   const ids = enabledTools.map((tool) => tool.id)
-  // الصفحة نفسها هي التي تُمرَّر، لا الشبكة
+  // في الشبكة تُمرَّر الصفحة نفسها، وفي العمود يُمرَّر العمود
   const scroller = () => grid.current.closest('.app-main') ?? grid.current
 
   // يمنع الجوال من تمرير الصفحة أثناء سحب أداة
@@ -131,6 +132,8 @@ export default function ToolsGrid({ onSelect, onOpenStore }) {
       startY: event.clientY,
       lastX: event.clientX,
       lastY: event.clientY,
+      scrollStart: scroller().scrollTop,
+      mouse: event.pointerType === 'mouse',
       mode: 'press',
       timer: setTimeout(beginDrag, LONG_PRESS_MS),
     }
@@ -147,10 +150,12 @@ export default function ToolsGrid({ onSelect, onOpenStore }) {
       if (moved > MOVE_TOLERANCE) {
         clearTimeout(current.timer)
         ignoreClick.current = true
-        current.mode = 'none'
+        // في الجوال يتولى المتصفح التمرير، أما الفأرة فنمرّر لها العمود يدوياً
+        current.mode = dock && current.mouse ? 'scroll' : 'none'
       }
     }
 
+    if (current.mode === 'scroll') scroller().scrollTop = current.scrollStart - (event.clientY - current.startY)
     if (current.mode === 'drag') {
       dragGeometry.current.lastX = event.clientX
       dragGeometry.current.lastY = event.clientY
@@ -198,13 +203,15 @@ export default function ToolsGrid({ onSelect, onOpenStore }) {
   }
 
   return (
-    <div className={`tools-grid${drag ? ' is-dragging' : ''}`} ref={grid}>
+    <div className={`${dock ? 'tools-column' : 'tools-grid'}${drag ? ' is-dragging' : ''}`} ref={grid}>
       {enabledTools.map((tool, index) => (
         <button
           key={tool.id}
           type="button"
           className={`grid-tool${drag?.id === tool.id ? ' is-held' : ''}`}
           style={itemStyle(tool.id, index)}
+          aria-label={dock ? tool.name : undefined}
+          aria-current={dock && tool.id === activeId ? 'page' : undefined}
           onPointerDown={(event) => handlePointerDown(event, tool.id)}
           onPointerMove={handlePointerMove}
           onPointerUp={() => handlePointerEnd(true)}
@@ -213,16 +220,18 @@ export default function ToolsGrid({ onSelect, onOpenStore }) {
           onClick={(event) => handleClick(event, tool.id)}
           onKeyDown={(event) => handleKeyDown(event, tool.id)}
         >
-          <ToolTile tool={tool} size="large" />
-          {tool.name}
+          <ToolTile tool={tool} size={dock ? 'medium' : 'large'} />
+          {!dock && tool.name}
         </button>
       ))}
-      <button type="button" className="grid-tool is-add" onClick={onOpenStore}>
-        <span className="tool-tile is-large">
-          <PlusIcon size={32} />
-        </span>
-        أضف أداة
-      </button>
+      {!dock && (
+        <button type="button" className="grid-tool is-add" onClick={onOpenStore}>
+          <span className="tool-tile is-large">
+            <PlusIcon size={32} />
+          </span>
+          أضف أداة
+        </button>
+      )}
     </div>
   )
 }

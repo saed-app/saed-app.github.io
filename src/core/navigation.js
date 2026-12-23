@@ -16,7 +16,7 @@ export function useGoBack() {
   return () => (location.key === 'default' ? navigate('/', { replace: true }) : navigate(-1))
 }
 
-// ضبط الأداة وحصيلتها: الضغط مرة أخرى يعيد إلى الأداة نفسها
+// ضبط الأداة وتقريرها: الضغط مرة أخرى يعيد إلى الأداة نفسها
 export function useToolPages(tool) {
   const navigate = useNavigate()
   const { pathname } = useLocation()

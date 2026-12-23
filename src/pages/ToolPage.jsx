@@ -45,7 +45,7 @@ export function ToolSettingsPage() {
   )
 }
 
-// حصيلة الأداة: إحصائياتها وتتبع الإنجاز
+// تقرير الأداة: إحصائياتها وتتبع الإنجاز
 export function ToolStatsPage() {
   const tool = useOpenTool()
   const isLaptop = useIsLaptop()
@@ -54,7 +54,7 @@ export function ToolStatsPage() {
   return (
     <div className="page">
       <PageHeader
-        title={`حصيلة ${tool.name}`}
+        title={`تقرير ${tool.name}`}
         inner
         action={isLaptop ? <ToolActions tool={tool} /> : undefined}
       />

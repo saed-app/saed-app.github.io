@@ -85,7 +85,7 @@ export function Page() {
 
   return (
     <div className="tool-body stack">
-      <QuickAdd id="inbox" label="اكتب ما في بالك" button="ضعه" onAdd={(text) => update((state) => ({ items: [...state.items, { id: newId(), text, at: Date.now() }] }))} />
+      <QuickAdd docked id="inbox" label="اكتب ما في بالك" button="ضعه" onAdd={(text) => update((state) => ({ items: [...state.items, { id: newId(), text, at: Date.now() }] }))} />
       {data.items.length === 0 ? (
         <Empty title="أفرغ رأسك هنا" text="اكتب كل ما يشغلك دون ترتيب، ثم افرزه واحداً واحداً." />
       ) : (

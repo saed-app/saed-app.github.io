@@ -1,11 +1,11 @@
 import { useToolPages } from '../core/navigation.js'
 
-// على اللابتوب لا يوجد الشريط السفلي، فضبط الأداة وحصيلتها كلمتان في آخر عنوانها
+// على اللابتوب لا يوجد الشريط السفلي، فضبط الأداة وتقريرها كلمتان في آخر عنوانها
 export default function ToolActions({ tool }) {
   const { current, open } = useToolPages(tool)
   const pages = [
     ['settings', 'ضبط'],
-    ['stats', 'حصيلة'],
+    ['stats', 'تقرير'],
   ]
 
   return (

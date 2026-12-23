@@ -27,7 +27,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  addLabel: 'أضف مهمة',
+  addLabel: 'ما الذي يحتاجه مشروعك؟',
   today: true,
   wide: true,
   group: 'priority',

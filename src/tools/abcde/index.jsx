@@ -27,7 +27,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
-  addLabel: 'أضف مهمة',
+  addLabel: 'أضف مهمة وأعطها حرفاً',
   today: true,
   group: 'priority',
   order: 24,

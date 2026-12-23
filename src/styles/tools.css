@@ -588,7 +588,7 @@ textarea.field {
 .toast {
   position: fixed;
   right: 16px;
-  bottom: calc(148px + env(safe-area-inset-bottom));
+  bottom: calc(152px + env(safe-area-inset-bottom));
   left: 16px;
   z-index: 80;
   display: flex;

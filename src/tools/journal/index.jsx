@@ -25,6 +25,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'اكتب عن يومك',
   group: 'review',
   order: 17,
 }

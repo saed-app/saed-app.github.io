@@ -46,7 +46,7 @@ function useThree() {
 
 export function Page() {
   const { data, update, ready, today, rowsOf, change } = useThree()
-  useToolAdd(() => document.querySelector('.three-input:placeholder-shown')?.focus())
+  useToolAdd(() => (document.querySelector('.three-input:placeholder-shown') ?? [...document.querySelectorAll('.three-input')].at(-1))?.focus())
   if (!ready) return null
   const level = LEVELS.find((item) => item.value === data.focus)
   const above = LEVELS[LEVELS.indexOf(level) + 1]

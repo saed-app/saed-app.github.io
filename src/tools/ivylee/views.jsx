@@ -75,7 +75,7 @@ export function Page() {
           ))}
         </ol>
       )}
-      {full ? <p className="muted">اكتملت القائمة. أنجزها قبل أن تزيد عليها.</p> : <QuickAdd id="ivylee" label="أضف إلى القائمة" onAdd={(text) => state.add(text, { day: shown })} />}
+      {full ? <p className="muted">اكتملت القائمة. أنجزها قبل أن تزيد عليها.</p> : <QuickAdd docked id="ivylee" label="أضف إلى القائمة" onAdd={(text) => state.add(text, { day: shown })} />}
       {!full && <TaskTray title="تنتظر دورها" tasks={state.open.filter((task) => ![today, tomorrow].includes(data.place[task.id].day))} startOpen onPick={(task) => put(task.id, shown)} />}
       {!full && (
         <FillTemplate
