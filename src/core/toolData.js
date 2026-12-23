@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import { showToast } from '../components/Toast.jsx'
 import { storage } from '../data/storage.js'
+import { useScopedKey } from './profileContext.js'
 
 // بيانات الأدوات: لكل أداة مخزن واحد مشترك، فصفحتها وإعداداتها وإحصائياتها والرئيسية ترى البيانات نفسها.
 // كل تعديل يُحفظ فوراً عبر storage.js، فلا يضيع شيء عند إعادة تحميل التطبيق.
@@ -52,8 +53,17 @@ export function resetToolStores() {
   stores.clear()
 }
 
+// يحذف المخازن التي ينتهي مفتاحها بهذه النهاية، وما حُفظ منها
+export async function dropStores(ending) {
+  for (const key of [...stores.keys()]) if (key.endsWith(ending)) stores.delete(key)
+  await storage.removeEnding(ending)
+}
+
+// مخزن الأداة في الوضع المفتوح (انظر profiles.js)
+export const useToolStore = (key, defaults) => toolStore(useScopedKey(key), defaults)
+
 export function useToolData(key, defaults) {
-  const store = toolStore(key, defaults)
+  const store = useToolStore(key, defaults)
   const value = useSyncExternalStore(store.subscribe, () => store.value)
   const ready = useSyncExternalStore(store.subscribe, () => store.ready)
   return [value, store.update, ready]

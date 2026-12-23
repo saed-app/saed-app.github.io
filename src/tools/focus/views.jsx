@@ -5,8 +5,9 @@ import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Field, Section, Stats as StatTiles, Stepper } from '../../components/ui.jsx'
 import { ambient, AMBIENT_OPTIONS } from '../../core/ambient.js'
 import { clock, lastDays, minutesOn, shortWeekday, toDay, useDates, weekdayOf } from '../../core/dates.js'
+import { useStopOthers } from '../../core/profiles.js'
 import { useToolAdd } from '../../core/toolAdd.js'
-import { toolStore, useInterval, useToolData } from '../../core/toolData.js'
+import { useInterval, useToolData, useToolStore } from '../../core/toolData.js'
 import { countAfter, countOf, WORDS } from '../../core/words.js'
 import { DATA, elapsed, pause, play, stop, tick } from './logic.js'
 
@@ -14,11 +15,12 @@ const LENGTHS = [null, 15, 30, 45, 60, 90, 120]
 
 function useFocus() {
   const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
+  const store = useToolStore(DATA.key, DATA.defaults)
   const [now, setNow] = useState(() => Date.now())
   const running = Boolean(data.run?.startedAt)
   useInterval(() => {
     setNow(Date.now())
-    tick(toolStore(DATA.key, DATA.defaults), Date.now())
+    tick(store, Date.now())
   }, running ? 250 : null)
   return { data, update, ready, now, running }
 }
@@ -29,9 +31,9 @@ export function Background() {
   const playing = Boolean(run?.startedAt && sound)
   useEffect(() => {
     if (playing) ambient.play(sound, volume)
-    else ambient.stop()
   }, [playing, sound, volume])
-  useEffect(() => () => ambient.stop(), [])
+  // يوقف صوته هو فقط، فقد يكون وضع آخر من الأداة هو الذي يعمل
+  useEffect(() => (playing ? () => ambient.stop() : undefined), [playing])
   return null
 }
 
@@ -52,7 +54,11 @@ function SoundChoice({ data, update }) {
 export function Page() {
   const { data, update, ready, now, running } = useFocus()
   const { today } = useDates()
-  const start = () => update((state) => play(state, Date.now()))
+  const stopOthers = useStopOthers(DATA)
+  const start = () => {
+    stopOthers((state) => (state.run?.startedAt ? pause(state, Date.now()) : null))
+    update((state) => play(state, Date.now()))
+  }
   useToolAdd(start)
   useWakeLock(running)
   if (!ready) return null

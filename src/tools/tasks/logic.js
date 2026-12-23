@@ -1,5 +1,5 @@
 import { atTime, nextRepeat, weekOf } from '../../core/dates.js'
-import { placesOf } from '../../core/taskPlaces.js'
+import { isTasksPlace, placesOf } from '../../core/taskPlaces.js'
 import { newId } from '../../core/toolData.js'
 
 export const DATA = {
@@ -40,7 +40,7 @@ export function completeTask(items, id, today) {
   const after = task.day > today ? task.day : today
   const next = nextRepeat(task.repeatFrom ?? task.day, task.repeat, after)
   return [
-    ...items.map((item) => (item.id === id ? { ...item, day: next, setAt: now, in: { tasks: placesOf(task).tasks }, lastDone: { copy: `${id}-${now}`, day: task.day, in: task.in } } : item)),
+    ...items.map((item) => (item.id === id ? { ...item, day: next, setAt: now, in: Object.fromEntries(Object.entries(placesOf(task)).filter(([place]) => isTasksPlace(place))), lastDone: { copy: `${id}-${now}`, day: task.day, in: task.in } } : item)),
     { ...task, id: `${id}-${now}`, repeat: null, doneAt: now, lastDone: undefined },
   ]
 }
@@ -92,5 +92,5 @@ export function alerts({ items }, now) {
     .filter((item) => !item.doneAt && item.day && item.time)
     .map((item) => ({ item, at: atTime(item.day, item.time) }))
     .filter(({ item, at }) => at <= now && at >= item.setAt - 60000)
-    .map(({ item, at }) => ({ id: `task:${item.id}:${at}`, at, title: item.text, text: item.note || 'حان وقتها.' }))
+    .map(({ item, at }) => ({ id: `task:${item.id}:${at}`, at, title: item.text, text: item.note || 'حان وقتها.', profile: Object.keys(placesOf(item)).find(isTasksPlace)?.split('@')[1] ?? null }))
 }

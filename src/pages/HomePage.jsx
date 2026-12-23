@@ -1,7 +1,9 @@
 import { useNavigate } from 'react-router-dom'
 import { PlusIcon } from '../components/Icons.jsx'
+import { EachProfile } from '../components/Profiles.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
 import { fromDay, useToday } from '../core/dates.js'
+import { selectProfile } from '../core/profiles.js'
 import { useSettings } from '../core/settings.jsx'
 import ToolTile from '../components/ToolTile.jsx'
 
@@ -51,17 +53,28 @@ export default function HomePage() {
         {enabledTools
           .filter((tool) => tool.Home && tool.today)
           .map((tool) => (
-            <section className="home-section" key={tool.id} aria-label={tool.name}>
-              <h2>
-                <button type="button" className="home-section-head" onClick={() => navigate(`/tool/${tool.id}`)}>
-                  <ToolTile tool={tool} size="small" />
-                  {tool.name}
-                </button>
-              </h2>
-              <div className="home-section-body">
-                <tool.Home />
-              </div>
-            </section>
+            <EachProfile key={tool.id} tool={tool}>
+              {(profile, title) => (
+                <section className="home-section" aria-label={title}>
+                  <h2>
+                    <button
+                      type="button"
+                      className="home-section-head"
+                      onClick={() => {
+                        selectProfile(tool.id, profile.id)
+                        navigate(`/tool/${tool.id}`)
+                      }}
+                    >
+                      <ToolTile tool={tool} size="small" />
+                      {title}
+                    </button>
+                  </h2>
+                  <div className="home-section-body">
+                    <tool.Home />
+                  </div>
+                </section>
+              )}
+            </EachProfile>
           ))}
       </div>
       <p className="home-none">لا شيء عليك اليوم.</p>

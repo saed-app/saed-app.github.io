@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useEnabledTools } from '../core/enabledTools.jsx'
 import { notifier } from '../core/notifier.js'
+import { profileData, profilesOf, profileStore, selectProfile, useSavedProfiles } from '../core/profiles.js'
 import { useSettings } from '../core/settings.jsx'
 import { toolStore, useInterval } from '../core/toolData.js'
 import { countOf, WORDS } from '../core/words.js'
@@ -17,20 +18,29 @@ const NOTHING = { seen: {}, snoozed: {} }
 
 const alertStore = () => toolStore('alerts', NOTHING)
 
+// تذكيرات كل الأوضاع تصل، لا المفتوح وحده
+const alerting = (tools) =>
+  tools.flatMap((tool) => {
+    if (!tool.alerts) return []
+    const profiles = profilesOf(profileStore().value, tool.id)
+    return (tool.shared ? profiles.slice(0, 1) : profiles).map((profile) => ({ tool, profiles, profile: profile.id, store: profileData(tool, profile.id) }))
+  })
+
 // يجمع ما حان وقته من كل الأدوات المضافة. الأداة تعرّف alerts(data, now, store) وتعيد [{ id, at, title, text, kind }]
 export function collectDue(tools, now) {
   const state = alertStore()
-  if (!state.ready) return []
+  if (!state.ready || !profileStore().ready) return []
   const due = []
-  for (const tool of tools) {
-    if (!tool.alerts) continue
-    const store = toolStore(tool.data.key, tool.data.defaults)
+  for (const { tool, profiles, profile, store } of alerting(tools)) {
     if (!store.ready) continue
     tool.tick?.(store, now)
-    for (const alert of tool.alerts(store.value, now, store)) {
+    for (const found of tool.alerts(store.value, now, store)) {
+      const alert = { profile, ...found, tool }
+      if (profile) alert.id = `${profile}:${found.id}`
+      if (profiles.length > 1) alert.text = `${(profiles.find((item) => item.id === alert.profile) ?? profiles[0]).name}: ${found.text}`
       if (alert.at < now - MAX_AGE_MS) continue
       if (state.value.seen[alert.id] || (state.value.snoozed[alert.id] ?? alert.at) > now) continue
-      due.push({ ...alert, tool })
+      due.push(alert)
     }
   }
   return due.sort((a, b) => a.at - b.at)
@@ -57,6 +67,7 @@ export default function Reminders() {
   const { enabledTools } = useEnabledTools()
   const { sounds, notifications } = useSettings()
   const navigate = useNavigate()
+  const [savedProfiles] = useSavedProfiles()
   const [due, setDue] = useState([])
   const known = useRef(new Set())
 
@@ -72,7 +83,7 @@ export default function Reminders() {
   useInterval(check, 5000)
 
   useEffect(() => {
-    const stores = [alertStore(), ...enabledTools.filter((tool) => tool.alerts).map((tool) => toolStore(tool.data.key, tool.data.defaults))]
+    const stores = [alertStore(), profileStore(), ...alerting(enabledTools).map(({ store }) => store)]
     const stops = stores.map((store) => store.subscribe(check))
     document.addEventListener('visibilitychange', check)
     check()
@@ -80,7 +91,7 @@ export default function Reminders() {
       stops.forEach((stop) => stop())
       document.removeEventListener('visibilitychange', check)
     }
-  }, [check, enabledTools])
+  }, [check, enabledTools, savedProfiles])
 
   const alarm = due.find((alert) => alert.kind === 'alarm')
   const alarmId = alarm?.id
@@ -174,6 +185,7 @@ export default function Reminders() {
               kind="ghost"
               onClick={() => {
                 dismiss([single])
+                selectProfile(single.tool.id, single.profile)
                 navigate(`/tool/${single.tool.id}`)
               }}
             >

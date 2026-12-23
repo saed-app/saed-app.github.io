@@ -50,7 +50,7 @@ export function Page() {
       const ids = new Set(list.map((task) => task.id))
       tasks.setItems((all) => [...all.filter((item) => !ids.has(item.id)), ...before.filter((item) => ids.has(item.id))])
     })
-    tasks.setItems((all) => list.reduce((next, task) => takeOut(next, task.id, 'projects'), all))
+    tasks.setItems((all) => list.reduce((next, task) => takeOut(next, task.id, tasks.tool), all))
   }
 
   if (current) {

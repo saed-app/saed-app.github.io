@@ -23,6 +23,13 @@ export const storage = {
     localStorage.removeItem(PREFIX + key)
   },
 
+  // يمسح كل ما ينتهي مفتاحه بهذه النهاية، مثل بيانات وضع حُذف
+  async removeEnding(ending) {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(PREFIX) && key.endsWith(ending))
+      .forEach((key) => localStorage.removeItem(key))
+  },
+
   // يُبلّغ عندما تتغير البيانات من نافذة أخرى مفتوحة للتطبيق نفسه
   onExternalChange(listener) {
     window.addEventListener('storage', (event) => {

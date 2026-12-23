@@ -1,9 +1,11 @@
 import { Navigate, useParams } from 'react-router-dom'
 import ComingSoon from '../components/ComingSoon.jsx'
 import PageHeader from '../components/PageHeader.jsx'
+import { ProfileScope, ProfileSettings, ProfileTabs } from '../components/Profiles.jsx'
 import ToolActions from '../components/ToolActions.jsx'
 import { ToolSettingsPanel } from '../components/ToolSettings.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
+import { titleOf, useProfiles } from '../core/profiles.js'
 import { getTool } from '../tools/registry.js'
 import { useIsLaptop } from '../core/viewport.js'
 
@@ -17,6 +19,23 @@ function useOpenTool() {
   return tool && isEnabled(toolId) ? tool : null
 }
 
+// محتوى الصفحة في الوضع المفتوح من الأداة، وفوقه أسماء الأوضاع. والتنقل بينها يبدأ الصفحة من جديد
+function InProfile({ tool, children }) {
+  const { ready, active } = useProfiles(tool.id)
+  if (!ready) return null
+  return (
+    <>
+      <ProfileTabs tool={tool} />
+      <ProfileScope key={active.id ?? 'main'} tool={tool} profile={active.id}>{children}</ProfileScope>
+    </>
+  )
+}
+
+function SettingsOf({ tool }) {
+  const { profiles, active } = useProfiles(tool.id)
+  return tool.Settings ? <ToolSettingsPanel title={titleOf(tool, profiles, active)}><tool.Settings /></ToolSettingsPanel> : <ComingSoon {...UNAVAILABLE} />
+}
+
 // تعرض صفحة أي أداة من السجل المركزي
 export default function ToolPage() {
   const tool = useOpenTool()
@@ -26,7 +45,7 @@ export default function ToolPage() {
   return (
     <div className={`page${tool.wide ? ' is-wide' : ''}`}>
       <PageHeader title={tool.name} tool={tool} action={isLaptop ? <ToolActions tool={tool} /> : undefined} />
-      <tool.Page key={tool.id} />
+      <InProfile key={tool.id} tool={tool}><tool.Page /></InProfile>
     </div>
   )
 }
@@ -40,7 +59,8 @@ export function ToolSettingsPage() {
   return (
     <div className="page">
       <PageHeader title={tool.settingsTitle ?? `ضبط إعدادات ${tool.name}`} inner action={isLaptop ? <ToolActions tool={tool} /> : undefined} />
-      {tool.Settings ? <ToolSettingsPanel tool={tool}><tool.Settings /></ToolSettingsPanel> : <ComingSoon {...UNAVAILABLE} />}
+      <InProfile key={tool.id} tool={tool}><SettingsOf tool={tool} /></InProfile>
+      <ProfileSettings key={`profiles-${tool.id}`} tool={tool} />
     </div>
   )
 }
@@ -58,7 +78,7 @@ export function ToolStatsPage() {
         inner
         action={isLaptop ? <ToolActions tool={tool} /> : undefined}
       />
-      {tool.Stats ? <tool.Stats /> : <ComingSoon {...UNAVAILABLE} />}
+      <InProfile key={tool.id} tool={tool}>{tool.Stats ? <tool.Stats /> : <ComingSoon {...UNAVAILABLE} />}</InProfile>
     </div>
   )
 }

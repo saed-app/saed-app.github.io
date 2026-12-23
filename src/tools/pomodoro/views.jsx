@@ -5,18 +5,20 @@ import Toggle from '../../components/Toggle.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Section, Stats as StatTiles, Stepper } from '../../components/ui.jsx'
 import { clock, lastDays, minutesOn, shortWeekday, toDay, useDates, weekdayOf } from '../../core/dates.js'
+import { useStopOthers } from '../../core/profiles.js'
 import { useToolAdd } from '../../core/toolAdd.js'
-import { toolStore, useInterval, useToolData } from '../../core/toolData.js'
+import { useInterval, useToolData, useToolStore } from '../../core/toolData.js'
 import { countAfter, WORDS } from '../../core/words.js'
 import { DATA, lengthOf, MODES, pause, remaining, setMode, start, tick } from './logic.js'
 
 function usePomodoro() {
   const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
+  const store = useToolStore(DATA.key, DATA.defaults)
   const [now, setNow] = useState(() => Date.now())
   const running = Boolean(data.timer.endsAt)
   function refresh() {
     setNow(Date.now())
-    tick(toolStore(DATA.key, DATA.defaults), Date.now())
+    tick(store, Date.now())
   }
   useInterval(refresh, running ? 250 : null)
   return { data, update, ready, now, running }
@@ -26,7 +28,11 @@ export function Page() {
   const { data, update, ready, now, running } = usePomodoro()
   const { today } = useDates()
   const { timer } = data
-  const play = () => update((state) => (state.timer.endsAt ? null : start(state, Date.now())))
+  const stopOthers = useStopOthers(DATA)
+  const play = () => {
+    stopOthers((state) => (state.timer.endsAt ? pause(state, Date.now()) : null))
+    update((state) => (state.timer.endsAt ? null : start(state, Date.now())))
+  }
   useToolAdd(play)
 
   useWakeLock(running)

@@ -1,5 +1,6 @@
 import { useDates } from '../core/dates.js'
-import { useEnabledTools } from '../core/enabledToolsContext.js'
+import { usePlace } from '../core/profileContext.js'
+import { useTaskHolders } from '../core/profiles.js'
 import { distribute, placesOf, tasksFrom } from '../core/taskPlaces.js'
 import { useDraft, useToolData } from '../core/toolData.js'
 import { DATA as TASKS } from '../tools/tasks/logic.js'
@@ -15,13 +16,14 @@ const MODES = [{ value: 'auto', label: 'تلقائي' }, { value: 'hand', label:
 //   copies  true إذا أخذت الأداة أسماء المهام فقط
 //   onFill  تستقبل [{ task, spot }] بالترتيب
 export default function FillTemplate({ toolId, spots, room = {}, until, max, auto = true, copies = false, onFill }) {
-  const { enabledTools } = useEnabledTools()
+  const here = usePlace(toolId)
+  const holders = useTaskHolders()
   const [{ items }] = useToolData(TASKS.key, TASKS.defaults)
   const { draft, open, patch, close } = useDraft(`fill:${toolId}`)
   const { today, relativeDay } = useDates()
 
-  const listOf = (source) => (source ? tasksFrom(items, source, toolId, today).slice(0, 60) : [])
-  const sources = enabledTools.filter((tool) => tool.holdsTasks && tool.id !== toolId && listOf(tool).length > 0)
+  const listOf = (source) => (source ? tasksFrom(items, source, here, today).slice(0, 60) : [])
+  const sources = holders.filter((tool) => tool.id !== here && listOf(tool).length > 0)
   const source = sources.find((tool) => tool.id === draft?.source) ?? sources[0]
   const tasks = draft ? listOf(source) : []
   const suggest = (tool) => distribute(listOf(tool), spots, { room, until, max })
@@ -89,8 +91,7 @@ export default function FillTemplate({ toolId, spots, room = {}, until, max, aut
 
 // الأدوات التي تظهر فيها المهمة: إضافة أداة تشاركها، وإلغاء هذه ينقلها
 export function WhereField({ value, onChange }) {
-  const { enabledTools } = useEnabledTools()
-  const options = enabledTools.filter((tool) => tool.holdsTasks)
+  const options = useTaskHolders()
   if (options.length < 2) return null
   return (
     <Field label="أين تظهر؟" group hint={value.length ? 'اختر أكثر من أداة لتشاركها بينها.' : 'اختر أداة واحدة على الأقل.'}>

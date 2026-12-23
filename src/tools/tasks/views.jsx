@@ -6,16 +6,22 @@ import Toggle from '../../components/Toggle.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Check, DayPicker, Empty, Field, FormSheet, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
 import { addDays, formatTime, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
+import { usePlace } from '../../core/profileContext.js'
 import { setTools, takeOut, tasksIn } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useDraft, useToolData } from '../../core/toolData.js'
 import { countOf, WORDS } from '../../core/words.js'
 import { completeTask, DATA, emptyTask, groupTasks, moveTask, REPEATS, saveTask, taskStats, undoComplete } from './logic.js'
 
+// ضبط كل وضع وحده، والمهام نفسها في مخزن واحد
+const usePrefs = (place) => useToolData(`tool:${place}`, DATA.defaults)
+
 function useTasks() {
+  const place = usePlace('tasks')
+  const [{ remindTime, showDone }] = usePrefs(place)
   const [saved, update, ready] = useToolData(DATA.key, DATA.defaults)
   // ما كُتب في تقنية ولم يُشارك هنا يبقى فيها
-  const data = { ...saved, items: tasksIn(saved.items, 'tasks') }
+  const data = { remindTime, showDone, items: tasksIn(saved.items, place) }
   const dates = useDates()
   const setItems = (change) => update((state) => ({ items: change(state.items) }))
 
@@ -31,13 +37,13 @@ function useTasks() {
   function remove(id) {
     const removed = data.items.find((item) => item.id === id)
     const stays = whereOf(removed).length > 1
-    setItems((items) => takeOut(items, id, 'tasks'))
+    setItems((items) => takeOut(items, id, place))
     showToast(stays ? 'خرجت من هنا، وبقيت في أداتها الأخرى.' : 'تم حذف المهمة.', () =>
       setItems((items) => (stays ? items.map((item) => (item.id === id ? removed : item)) : [...items, removed])),
     )
   }
 
-  return { data, update, ready, dates, setItems, toggle, remove }
+  return { place, data, ready, dates, setItems, toggle, remove }
 }
 
 function TaskRow({ task, dates, onToggle, onOpen, showDay, drag }) {
@@ -90,7 +96,7 @@ function Tab({ label, count, selected, onSelect, onDropTask }) {
 // نافذة المهمة: سطر واحد ويومها، والبقية لمن يطلبها
 function TaskSheet({ tasks, onSaved }) {
   const { draft, patch, close } = useDraft('tasks')
-  return draft && tasks.ready ? <TaskForm draft={{ where: ['tasks'], ...draft }} patch={patch} close={close} tasks={tasks} onSaved={onSaved} /> : null
+  return draft && tasks.ready ? <TaskForm draft={{ where: [tasks.place], ...draft }} patch={patch} close={close} tasks={tasks} onSaved={onSaved} /> : null
 }
 
 function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove }, onSaved }) {
@@ -151,7 +157,7 @@ function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove 
 
 export function Page() {
   const tasks = useTasks()
-  const { data, ready, dates, setItems, toggle } = tasks
+  const { place, data, ready, dates, setItems, toggle } = tasks
   const { open } = useDraft('tasks')
   const [shown, setShown] = useState('today')
   const [doneOpen, setDoneOpen] = useState(false)
@@ -162,7 +168,7 @@ export function Page() {
     next: { label: 'القادمة', day: addDays(today, 1), list: groups.next, none: 'لا شيء قادم.' },
     someday: { label: 'بلا موعد', day: null, list: groups.someday, none: 'لا شيء هنا.' },
   }
-  useToolAdd(() => open({ ...emptyTask(), day: tabs[shown].day, where: ['tasks'] }))
+  useToolAdd(() => open({ ...emptyTask(), day: tabs[shown].day, where: [place] }))
   if (!ready) return null
 
   const isEmpty = Object.values(tabs).every((tab) => tab.list.length === 0)
@@ -216,7 +222,7 @@ export function Page() {
 }
 
 export function Settings() {
-  const [data, update] = useToolData(DATA.key, DATA.defaults)
+  const [data, update] = usePrefs(usePlace('tasks'))
   return (
     <>
       <ToolSetting label="وقت التذكير المعتاد" hint="يظهر جاهزاً عند تشغيل «ذكّرني»">

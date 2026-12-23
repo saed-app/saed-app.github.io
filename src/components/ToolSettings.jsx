@@ -9,11 +9,11 @@
 //     </>
 //   )
 
-export function ToolSettingsPanel({ tool, children }) {
+export function ToolSettingsPanel({ title, children }) {
   return (
     <section className="tool-settings">
       <header className="tool-settings-head">
-        <h3>إعدادات {tool.name}</h3>
+        <h3>إعدادات {title}</h3>
       </header>
       <div className="tool-settings-grid">{children}</div>
     </section>

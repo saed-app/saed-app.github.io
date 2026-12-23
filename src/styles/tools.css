@@ -1514,6 +1514,42 @@ button.item {
   gap: var(--space-m);
 }
 
+/* ===== أوضاع الأداة ===== */
+.profile-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin-bottom: var(--space-l);
+}
+
+.profile-tab {
+  min-height: 44px;
+  padding: 0 var(--space-l);
+  border: var(--line);
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  cursor: pointer;
+}
+
+.profile-tab[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--on-ink);
+}
+
+.profile-names li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.profile-settings {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-xl);
+  border-top: var(--line-thin);
+}
+
 /* ===== فرز صندوق الوارد ===== */
 .choices {
   display: grid;

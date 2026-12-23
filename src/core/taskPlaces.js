@@ -3,13 +3,17 @@ import { storage } from '../data/storage.js'
 // كل المهام في مخزن واحد، وكل مهمة تعرف الأدوات التي تظهر فيها ومكانها في كل أداة:
 //   in = { matrix: { spot, day, at }, tasks: {} }
 // المهمة المكتوبة في تقنية تظهر فيها وحدها، ولا تصل إلى غيرها إلا إذا شاركها المستخدم.
+// وإذا كان للأداة أكثر من وضع فلكل وضع مكانه، مثل matrix@k3x (انظر profileContext.js).
 // ومهمة ليس فيها in كُتبت في «المهام»، فهي هناك وحدها.
 export const placesOf = (item) => item.in ?? { tasks: {} }
 export const isIn = (item, tool) => tool in placesOf(item)
 export const tasksIn = (items, tool) => items.filter((item) => isIn(item, tool))
 
+// «المهام» بأي وضع من أوضاعها
+export const isTasksPlace = (place) => place === 'tasks' || place.startsWith('tasks@')
+
 // التذكير والتكرار يُضبطان في «المهام»، فإذا خرجت المهمة منها توقفا
-const withPlaces = (item, places) => ({ ...item, in: places, ...('tasks' in places ? {} : { time: null, repeat: null }) })
+const withPlaces = (item, places) => ({ ...item, in: places, ...(Object.keys(places).some(isTasksPlace) ? {} : { time: null, repeat: null }) })
 
 export const putIn = (items, id, tool, change = {}) =>
   items.map((item) => (item.id === id ? withPlaces(item, { ...placesOf(item), [tool]: { at: Date.now(), ...placesOf(item)[tool], ...change } }) : item))

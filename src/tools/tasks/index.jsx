@@ -22,6 +22,7 @@ export default {
   family: 'blue',
   Icon: TasksLine,
   data: DATA,
+  shared: true,
   holdsTasks: {},
   Page,
   Settings,

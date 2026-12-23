@@ -5,6 +5,7 @@ import { showToast } from '../../components/Toast.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
 import { Button, DayPicker, Empty, Field, FormSheet, Ranks, Section, Stats as StatTiles, Stepper, TextInput } from '../../components/ui.jsx'
 import { atTime, clock, lastDays, monthKey, toDay, useDates, weekOf } from '../../core/dates.js'
+import { useStopOthers } from '../../core/profiles.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { newId, patchItem, removeWithUndo, useDraft, useInterval, useToolData } from '../../core/toolData.js'
 import { formatNumber } from '../../core/words.js'
@@ -35,6 +36,7 @@ export function Page() {
   const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
   const { draft, open, patch, close } = useDraft('timelog')
   const { today, relativeDay } = useDates()
+  const stopOthers = useStopOthers(DATA)
   const [now, setNow] = useState(() => Date.now())
   useInterval(() => setNow(Date.now()), data.run ? 1000 : null)
   useToolAdd(() => (data.run ? open({ id: null, name: '', day: today, minutes: 30 }) : focusQuickAdd('timelog')))
@@ -43,6 +45,7 @@ export function Page() {
   // بدء عمل جديد يوقف الذي قبله ويسجله
   const start = (name) => {
     setNow(Date.now())
+    stopOthers((state) => stopRun(state, Date.now()))
     update((state) => ({ ...stopRun(state, Date.now()), run: { name, startedAt: Date.now() } }))
   }
   const recent = [...new Set([...data.items].sort((a, b) => b.at - a.at).map((item) => item.name))].filter((name) => name !== data.run?.name).slice(0, 6)

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import TopBar from './components/TopBar.jsx'
+import { EachProfile } from './components/Profiles.jsx'
 import BottomBar from './components/BottomBar.jsx'
 import AddLine, { useAddLabel } from './components/AddLine.jsx'
 import SettingsScreen from './components/SettingsScreen.jsx'
@@ -120,7 +121,7 @@ export default function App() {
         </button>
       )}
       {!tourOpen && <Reminders />}
-      {enabledTools.map((tool) => tool.Background && <tool.Background key={tool.id} />)}
+      {enabledTools.map((tool) => tool.Background && <EachProfile key={tool.id} tool={tool}>{() => <tool.Background />}</EachProfile>)}
       <ToastHost />
       {tourOpen && <Tour onClose={closeTour} />}
     </div>

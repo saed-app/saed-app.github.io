@@ -1,6 +1,7 @@
 import { completeTask, DATA as TASKS, emptyTask, groupTasks, saveTask, undoComplete } from '../tools/tasks/logic.js'
 import { showToast } from '../components/Toast.jsx'
 import { useDates } from './dates.js'
+import { usePlace } from './profileContext.js'
 import { putIn, setTools, takeOut, tasksIn } from './taskPlaces.js'
 import { toolStore, useToolData } from './toolData.js'
 
@@ -8,7 +9,7 @@ const tasksStore = () => toolStore(TASKS.key, TASKS.defaults)
 
 // مهام التقنية: ما كُتب فيها أو شاركه المستخدم معها فقط. انظر taskPlaces.js
 export function usePlacedTasks(DATA) {
-  const tool = DATA.key.replace('tool:', '')
+  const tool = usePlace(DATA.key.replace('tool:', ''))
   const [tasks, updateTasks, tasksReady] = useToolData(TASKS.key, TASKS.defaults)
   const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
   const dates = useDates()

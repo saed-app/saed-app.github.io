@@ -106,11 +106,11 @@ export function createBuckets({ id, DATA, spots: original, layout, daily = false
 
   function Page() {
     const board = useBuckets()
-    const { spots } = board
+    const { spots, tool: here } = board
     const { draft: saved, open, patch, close } = useDraft(id)
-    const draft = saved && { where: [id], ...saved }
+    const draft = saved && { where: [here], ...saved }
     const first = () => spots.find((spot) => spot.value !== doneSpot && !board.isFull(spot.value))?.value ?? spots[0].value
-    const create = (spot = first()) => open({ id: null, text: '', spot, where: [id] })
+    const create = (spot = first()) => open({ id: null, text: '', spot, where: [here] })
     useToolAdd(() => create())
     if (!board.ready) return null
 
@@ -125,7 +125,7 @@ export function createBuckets({ id, DATA, spots: original, layout, daily = false
       if (draft.id) {
         const task = board.items.find((item) => item.id === draft.id)
         board.write(draft)
-        if (draft.where.includes(id) && (!isPlaced || board.spotOf({ ...task, place: board.data.place[task.id] }) !== draft.spot)) board.move(task, draft.spot)
+        if (draft.where.includes(here) && (!isPlaced || board.spotOf({ ...task, place: board.data.place[task.id] }) !== draft.spot)) board.move(task, draft.spot)
       } else board.write(draft, { spot: draft.spot, ...today() })
       close()
     }
@@ -177,7 +177,7 @@ export function createBuckets({ id, DATA, spots: original, layout, daily = false
           <FormSheet
             title={draft.id ? 'المهمة' : 'مهمة جديدة'}
             draft={draft}
-            canSave={Boolean(draft.text.trim()) && draft.where.length > 0 && !(full && draft.where.includes(id))}
+            canSave={Boolean(draft.text.trim()) && draft.where.length > 0 && !(full && draft.where.includes(here))}
             onClose={close}
             onSave={save}
             onDelete={draft.id ? () => { board.remove(draft.id); close() } : undefined}
