@@ -16,6 +16,7 @@ export default {
   name: 'جهات العمل',
   description: 'من تعمل معهم، ومتى تواصلت معهم.',
   details: 'أرقام العملاء والموردين والزملاء، وما اتفقتم عليه، ومتى تواصلت مع كل واحد آخر مرة.',
+  statsTitle: 'تقرير التواصل مع جهات العمل',
   color: '#7B5C3E',
   family: 'clay',
   Icon: ContactsLine,

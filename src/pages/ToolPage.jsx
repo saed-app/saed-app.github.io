@@ -39,7 +39,7 @@ export function ToolSettingsPage() {
 
   return (
     <div className="page">
-      <PageHeader title={`ضبط ${tool.name}`} inner action={isLaptop ? <ToolActions tool={tool} /> : undefined} />
+      <PageHeader title={tool.settingsTitle ?? `ضبط إعدادات ${tool.name}`} inner action={isLaptop ? <ToolActions tool={tool} /> : undefined} />
       {tool.Settings ? <ToolSettingsPanel tool={tool}><tool.Settings /></ToolSettingsPanel> : <ComingSoon {...UNAVAILABLE} />}
     </div>
   )
@@ -54,7 +54,7 @@ export function ToolStatsPage() {
   return (
     <div className="page">
       <PageHeader
-        title={`تقرير ${tool.name}`}
+        title={tool.statsTitle ?? `تقرير ${tool.name}`}
         inner
         action={isLaptop ? <ToolActions tool={tool} /> : undefined}
       />

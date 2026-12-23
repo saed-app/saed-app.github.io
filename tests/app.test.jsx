@@ -142,6 +142,27 @@ describe('صفحة الأداة والشريط السفلي', () => {
     expect(await screen.findByText('محتوى إحصائيات الأداة')).toBeTruthy()
   })
 
+  it('عند الخروج من الأداة ينزل ضبط وتقرير ولا يُضغطان، ثم يختفيان', async () => {
+    await renderApp({ route: '/tool/ready', tools: ['ready'] })
+    expect(bottomBar().classList.contains('has-tool')).toBe(true)
+    clickButton('المتجر')
+    await waitFor(() => expect(bottomBar().classList.contains('has-tool')).toBe(false))
+    const leaving = [...bottomBar().querySelectorAll('.is-sinking')]
+    expect(leaving).toHaveLength(2)
+    for (const item of leaving) expect(item.hasAttribute('inert')).toBe(true)
+    // jsdom دون AnimationEvent، فيستمع React إلى الاسم القديم للحدث
+    for (const name of ['animationend', 'webkitAnimationEnd']) fireEvent(leaving[0], new Event(name, { bubbles: true }))
+    expect(bottomBar().querySelectorAll('button')).toHaveLength(3)
+  })
+
+  it('عنوان الضبط والتقرير يوضح لأي أداة', async () => {
+    await renderApp({ route: '/tool/ready', tools: ['ready'] })
+    clickButton('ضبط أداة جاهزة')
+    expect(await screen.findByRole('heading', { name: 'ضبط إعدادات أداة جاهزة' })).toBeTruthy()
+    clickButton('تقرير أداة جاهزة')
+    expect(await screen.findByRole('heading', { name: 'تقرير الاستخدام اليومي' })).toBeTruthy()
+  })
+
   it('زر المتجر يفتح المتجر', async () => {
     await renderApp({ tools: ['ready'] })
     clickButton('المتجر')

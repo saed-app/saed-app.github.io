@@ -16,6 +16,7 @@ export default {
   name: 'الأهداف',
   description: 'اكتب هدفك وتابع تقدمك فيه.',
   details: 'حدد ما تريد الوصول إليه، وقسّمه إلى خطوات، وتابع تقدمك فيها.',
+  statsTitle: 'تقرير التقدم في الأهداف',
   color: '#9B3D5C',
   family: 'berry',
   Icon: GoalsLine,

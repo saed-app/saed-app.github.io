@@ -16,6 +16,7 @@ export default {
   name: 'سجل الوقت',
   description: 'كم استغرق كل عمل؟',
   details: 'شغّل العداد باسم العمل أو العميل، وأوقفه عندما تنتهي، وستعرف أين ذهبت ساعاتك.',
+  statsTitle: 'تقرير ساعات العمل',
   color: '#5C6AA6',
   family: 'indigo',
   Icon: TimelogLine,

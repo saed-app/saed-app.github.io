@@ -9,12 +9,17 @@ import ToolsDock from './ToolsDock.jsx'
 export const MUSAID_SOON = '«مساعد» ليس جاهزاً بعد، نجهّزه لك.'
 
 // الشريط السفلي في الجوال والتابلت. من اليمين إلى اليسار: سهم أدواتي، ضبط، مساعد، تقرير، المتجر.
-// ضبط وتقرير للأداة المفتوحة، فلا يظهران في بقية الصفحات، ويبقى مكانهما فارغاً حتى لا تتحرك الأزرار الأخرى
+// خارج الأدوات: أدواتي ومساعد والمتجر متقاربة في الوسط. وعند فتح أداة يبتعد الطرفان، ويصعد ضبطها وتقريرها من تحت
 export default function BottomBar() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const tool = useActiveTool()
   const { current, open } = useToolPages(tool)
+  // زرا الأداة التي أُغلقت الآن: يبقيان حتى ينتهي نزولهما، ولا يُضغطان
+  const [lastTool, setLastTool] = useState(tool)
+  if (tool && tool !== lastTool) setLastTool(tool)
+  const pair = tool ?? lastTool
+  const pairState = tool ? { motion: 'is-rising' } : { motion: 'is-sinking', inert: true, onAnimationEnd: (event) => event.animationName !== 'bar-rise' && setLastTool(null) }
   const [dockOpen, setDockOpen] = useState(false)
 
   // يُغلق العمود عند الانتقال إلى أي صفحة
@@ -48,8 +53,8 @@ export default function BottomBar() {
 
   return (
     <>
-      <ToolsDock open={dockOpen} activeId={tool?.id} onSelect={selectTool} onOpenStore={() => navigate('/store')} />
-      <nav className="bottom-bar" aria-label="الشريط السفلي">
+      <ToolsDock open={dockOpen} activeId={tool?.id} onSelect={selectTool} onOpenStore={() => navigate('/store')} inTool={Boolean(tool)} />
+      <nav className={`bottom-bar${tool ? ' has-tool' : ''}`} aria-label="الشريط السفلي">
         <button
           type="button"
           className={`bar-button bar-arrow${dockOpen ? ' is-open' : ''}`}
@@ -61,18 +66,18 @@ export default function BottomBar() {
           <ArrowUpIcon size={26} />
           <span>أدواتي</span>
         </button>
-        {tool ? (
-          <BarButton word="ضبط" label={`ضبط ${tool.name}`} Icon={TuneIcon} on={current === 'settings'} onClick={() => open('settings')} />
+        {pair ? (
+          <BarButton {...pairState} word="ضبط" label={`ضبط ${pair.name}`} Icon={TuneIcon} on={current === 'settings'} onClick={() => open('settings')} />
         ) : (
           <span aria-hidden="true" />
         )}
         <BarButton word="مساعد" Icon={MusaidIcon} onClick={() => showToast(MUSAID_SOON)} />
-        {tool ? (
-          <BarButton word="تقرير" label={`تقرير ${tool.name}`} Icon={TallyIcon} on={current === 'stats'} onClick={() => open('stats')} />
+        {pair ? (
+          <BarButton {...pairState} word="تقرير" label={`تقرير ${pair.name}`} Icon={TallyIcon} on={current === 'stats'} onClick={() => open('stats')} />
         ) : (
           <span aria-hidden="true" />
         )}
-        <BarButton word="المتجر" Icon={ShopIcon} on={pathname.startsWith('/store')} onClick={() => go('/store')} />
+        <BarButton motion="bar-store" word="المتجر" Icon={ShopIcon} on={pathname.startsWith('/store')} onClick={() => go('/store')} />
       </nav>
     </>
   )
@@ -87,9 +92,9 @@ function MusaidIcon({ size }) {
   )
 }
 
-function BarButton({ word, label = word, Icon, on = false, onClick }) {
+function BarButton({ word, label = word, Icon, on = false, motion = '', ...props }) {
   return (
-    <button type="button" className="bar-button pressable" aria-label={label} aria-current={on ? 'page' : undefined} onClick={onClick}>
+    <button type="button" className={`bar-button pressable ${motion}`} aria-label={label} aria-current={on ? 'page' : undefined} {...props}>
       <Icon size={26} active={on} />
       <span>{word}</span>
     </button>

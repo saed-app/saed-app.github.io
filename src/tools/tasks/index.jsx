@@ -17,6 +17,7 @@ export default {
   name: 'المهام',
   description: 'مهام اليوم والأيام القادمة.',
   details: 'اكتب ما عليك فعله، وعلّم ما أنجزته، فيبقى يومك واضحاً أمامك.',
+  statsTitle: 'تقرير إنجاز المهام',
   color: '#3F6FB5',
   family: 'blue',
   Icon: TasksLine,

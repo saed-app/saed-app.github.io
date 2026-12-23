@@ -16,6 +16,7 @@ export default {
   name: 'العد التنازلي',
   description: 'كم بقي على الموعد المهم؟',
   details: 'اكتب موعد التسليم أو انتهاء العقد أو الإطلاق، وترى كم يوماً بقي عليه.',
+  statsTitle: 'تقرير المواعيد المهمة',
   color: '#94476F',
   family: 'berry',
   Icon: CountdownLine,

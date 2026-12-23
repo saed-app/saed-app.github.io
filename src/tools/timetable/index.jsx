@@ -16,6 +16,7 @@ export default {
   name: 'جدول الأسبوع',
   description: 'ما يتكرر كل أسبوع في مكانه.',
   details: 'دوامك واجتماعاتك الثابتة وكل ما يتكرر في الأسبوع نفسه، في جدول واحد.',
+  statsTitle: 'تقرير ساعات الأسبوع',
   color: '#3F7A6E',
   family: 'green',
   Icon: TimetableLine,

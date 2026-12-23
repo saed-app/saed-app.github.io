@@ -16,6 +16,7 @@ export default {
   name: 'العادات',
   description: 'تابع ما تريد المداومة عليه.',
   details: 'أضف عادة تريد الالتزام بها، وسجّل إنجازها كل يوم، وتابع استمرارك مع الوقت.',
+  statsTitle: 'تقرير الالتزام بالعادات',
   color: '#2F7D4F',
   family: 'green',
   Icon: HabitsLine,

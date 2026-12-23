@@ -19,6 +19,7 @@ export default {
   name: 'التركيز',
   description: 'مؤقت للتركيز مع صوت هادئ.',
   details: 'شغّل المؤقت متى تريد وأوقفه متى تنتهي، ومعه صوت مطر أو بحر في الخلفية إن أحببت.',
+  statsTitle: 'تقرير دقائق التركيز',
   color: '#6B4FA0',
   family: 'indigo',
   Icon: FocusLine,

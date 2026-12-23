@@ -17,6 +17,7 @@ export const tools = [
     name: 'أداة جاهزة',
     description: 'وصف الأداة الجاهزة',
     details: 'شرح مبسط للأداة الجاهزة',
+    statsTitle: 'تقرير الاستخدام اليومي',
     family: 'blue',
     Icon,
     Page: ReadyPage,

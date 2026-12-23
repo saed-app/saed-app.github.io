@@ -15,6 +15,7 @@ export default {
   name: 'التذكيرات',
   description: 'اكتب ما تريد تذكّره ووقته.',
   details: 'اكتب ما تريد أن تتذكره ووقته، بعد أيام أو كل أسبوع أو كل شهر، وسنذكّرك به.',
+  statsTitle: 'تقرير عدد التذكيرات',
   color: '#B0503F',
   family: 'clay',
   Icon: RemindersLine,

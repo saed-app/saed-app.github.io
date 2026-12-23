@@ -23,13 +23,13 @@ const STEPS = [
   },
   {
     screen: 'home',
-    hand: { x: 90, y: 95 },
+    hand: { x: 70, y: 95 },
     title: 'كل أدواتك هنا',
     text: 'اضغط السهم، فيرتفع عمود أدواتك.',
   },
   {
     screen: 'dock',
-    hand: { x: 90, y: 33 },
+    hand: { x: 70, y: 33 },
     drag: true,
     title: 'رتّب أدواتك',
     text: 'اضغط مطولاً على أداة واسحبها.',
@@ -159,6 +159,8 @@ function MockContent({ screen, drag }) {
 }
 
 function MockPhone({ screen, drag, on }) {
+  // خارج الأداة يقترب السهم والمتجر من الوسط، كما في الشريط السفلي
+  const inTool = screen === 'tool'
   return (
     <>
       <div className="mock-top">
@@ -176,10 +178,11 @@ function MockPhone({ screen, drag, on }) {
       <div className="mock-foot">
         {screen === 'tool' && <div className="mock-write">{tools[0]?.addLabel}<PlusIcon size={13} /></div>}
         <div className="mock-bar">
+          {!inTool && <span />}
           <span className={`mock-arrow${screen === 'dock' ? ' is-open' : ''}`}><ArrowUpIcon size={16} /></span>
-          <span>{screen === 'tool' && <TuneIcon size={16} active={on === 'settings'} />}</span>
+          {inTool && <TuneIcon size={16} active={on === 'settings'} />}
           <Logo size={18} />
-          <span>{screen === 'tool' && <TallyIcon size={16} />}</span>
+          {inTool && <TallyIcon size={16} />}
           <ShopIcon size={16} active={on === 'store'} />
         </div>
       </div>

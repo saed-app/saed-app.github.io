@@ -21,6 +21,7 @@ export default {
   name: 'الحاسبة',
   description: 'حساب سريع مع الضريبة والنسبة.',
   details: 'حاسبة تحفظ عملياتك السابقة، وتضيف ضريبة القيمة المضافة أو تستخرجها بضغطة.',
+  statsTitle: 'تقرير عمليات الحاسبة',
   color: '#56687A',
   family: 'blue',
   Icon: CalculatorLine,

@@ -1376,6 +1376,42 @@ button:active .state-icon-line {
   padding: var(--space-xs) var(--bar-side) calc(var(--space-xs) + env(safe-area-inset-bottom));
   border-top: var(--line-thin);
   background: var(--bg);
+  overflow: clip;
+}
+
+/* خارج الأدوات يقترب السهم والمتجر من الوسط بمقدار خانة، ويعودان إلى الطرفين عند فتح أداة */
+.bar-arrow,
+.bar-store {
+  transition: translate var(--dur-slide) var(--ease-out), transform var(--dur-release) var(--ease-spring);
+}
+
+.bottom-bar:not(.has-tool) .bar-arrow {
+  translate: -100% 0;
+}
+
+.bottom-bar:not(.has-tool) .bar-store {
+  translate: 100% 0;
+}
+
+/* ضبط وتقرير يصعدان من تحت الشريط وينزلان إليه. لكل حركة اسمها، لأن المتصفح لا يعيد تشغيل الاسم نفسه */
+.bar-button.is-rising {
+  animation: bar-rise var(--dur-slide) var(--ease-out);
+}
+
+.bar-button.is-sinking {
+  animation: bar-sink var(--dur-slide) var(--ease-out) forwards;
+}
+
+@keyframes bar-rise {
+  from {
+    translate: 0 120%;
+  }
+}
+
+@keyframes bar-sink {
+  to {
+    translate: 0 120%;
+  }
 }
 
 .bar-button {
@@ -1415,7 +1451,8 @@ button:active .state-icon-line {
   position: absolute;
   display: flex;
   flex-direction: column;
-  right: calc(var(--bar-side) + (100% - 2 * var(--bar-side)) / 10 - 36px);
+  /* فوق السهم: الخانة الثانية خارج الأدوات، والأولى داخلها */
+  right: calc(var(--bar-side) + (100% - 2 * var(--bar-side)) * 0.3 - 36px);
   bottom: calc(77px + env(safe-area-inset-bottom));
   z-index: 9;
   width: 72px;
@@ -1424,7 +1461,11 @@ button:active .state-icon-line {
   background: var(--bg);
   visibility: hidden;
   clip-path: inset(100% 0 0 0);
-  transition: clip-path var(--dur-slide) var(--ease-out), visibility 0s linear var(--dur-slide);
+  transition: clip-path var(--dur-slide) var(--ease-out), right var(--dur-slide) var(--ease-out), visibility 0s linear var(--dur-slide);
+}
+
+.tools-dock.in-tool {
+  right: calc(var(--bar-side) + (100% - 2 * var(--bar-side)) * 0.1 - 36px);
 }
 
 .tools-dock.is-open {
@@ -1610,7 +1651,7 @@ button:active .state-icon-line {
 
 .mock-dock {
   position: absolute;
-  right: 10%;
+  right: 30%;
   bottom: 44px;
   z-index: 1;
   display: flex;

@@ -17,6 +17,7 @@ export default {
   name: 'الملاحظات',
   description: 'اكتب فكرتك قبل أن تنساها.',
   details: 'اكتب فكرتك في لحظتها، وصنّف ملاحظاتك لتجدها حين تحتاجها.',
+  statsTitle: 'تقرير عدد الملاحظات',
   color: '#B5822A',
   family: 'paper',
   Icon: NotesLine,

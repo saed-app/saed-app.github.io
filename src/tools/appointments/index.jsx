@@ -22,6 +22,7 @@ export default {
   name: 'المواعيد',
   description: 'مواعيدك القادمة مرتبة أمامك.',
   details: 'احفظ مواعيدك بتواريخها وأوقاتها، فتراها كلها في مكان واحد.',
+  statsTitle: 'تقرير عدد المواعيد',
   color: '#C0623A',
   family: 'indigo',
   Icon: AppointmentsLine,

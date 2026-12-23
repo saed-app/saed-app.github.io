@@ -18,6 +18,7 @@ export default {
   name: 'المصروفات',
   description: 'ما صرفته وأين.',
   details: 'سجّل ما تصرفه أولاً بأول، واعرف كم صرفت كل شهر وعلى ماذا.',
+  statsTitle: 'تقرير مصروفات الشهر',
   color: '#A8552F',
   family: 'clay',
   Icon: ExpensesLine,

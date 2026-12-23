@@ -15,6 +15,7 @@ export default {
   name: 'الروابط',
   description: 'روابط عملك التي تعود إليها.',
   details: 'مواقع وملفات ونماذج تحتاجها دائماً، مرتبة بأسماء تعرفها.',
+  statsTitle: 'تقرير الروابط الأكثر فتحاً',
   color: '#2F7894',
   family: 'blue',
   Icon: LinksLine,
