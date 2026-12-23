@@ -127,7 +127,7 @@ describe('المنجزة تختفي وتبقى في التقرير', () => {
 })
 
 describe('زر «أرسلها إلى»', () => {
-  const dialog = () => within(screen.getByRole('dialog', { name: 'أرسلها إلى' }))
+  const dialog = () => within(screen.getByRole('dialog', { name: 'أرسلها إلى أداة أخرى' }))
 
   it.each([
     ['tasks', {}],

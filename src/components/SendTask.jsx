@@ -9,7 +9,7 @@ import { Button, Field, FormSheet, Sheet } from './ui.jsx'
 
 const STAY = [{ value: true, label: 'تبقى هنا أيضاً' }, { value: false, label: 'تنتقل' }]
 
-// زر «أرسلها إلى» في كل أدوات المهام: يشارك المهمة مع أداة أو وضع آخر، أو ينقلها إليه.
+// زر «أرسلها إلى أداة أخرى» في كل أدوات المهام: يشارك المهمة مع أداة أو وضع آخر، أو ينقلها إليه.
 //   state   فيه tool مكان الأداة، و items مهامها، و setItems
 //   onSend  يُعطى لسطر المهمة، وهو فارغ إذا لم يكن عند المستخدم مكان آخر يرسل إليه
 export function useSendTask({ tool, items, setItems }) {
@@ -37,7 +37,7 @@ export function useSendTask({ tool, items, setItems }) {
   return {
     onSend: holders.length ? (item) => open({ id: item.id, to: null, project: null, stay: true }) : undefined,
     sendSheet: task && (targets.length ? (
-      <FormSheet title="أرسلها إلى" draft={draft} canSave={Boolean(target)} saveLabel="أرسلها" onClose={close} onSave={send}>
+      <FormSheet title="أرسلها إلى أداة أخرى" draft={draft} canSave={Boolean(target)} saveLabel="أرسلها" onClose={close} onSave={send}>
         <p className="item-title">{task.text}</p>
         <Field label="إلى أين؟" group>
           <ToolChoice label="إلى أين؟" options={targets.map((place) => ({ value: place.id, label: place.name }))} value={target?.id ?? null} onChange={(to) => patch({ to, project: null })} />
@@ -48,7 +48,7 @@ export function useSendTask({ tool, items, setItems }) {
         </Field>
       </FormSheet>
     ) : (
-      <Sheet title="أرسلها إلى" onClose={close}>
+      <Sheet title="أرسلها إلى أداة أخرى" onClose={close}>
         <div className="sheet-body stack-s">
           <p>هذه المهمة في كل أدوات المهام عندك.</p>
           <Button onClick={close}>حسناً</Button>
