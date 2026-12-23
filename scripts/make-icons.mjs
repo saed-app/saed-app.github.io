@@ -1,17 +1,17 @@
-// يصنع أيقونات التطبيق (PNG وfavicon.svg) من شعار التطبيق «الصح المسنود». شغّله بعد أي تغيير في الشعار:
+// يصنع أيقونات التطبيق (PNG وfavicon.svg) من شعار التطبيق «الصح والنقطة». شغّله بعد أي تغيير في الشعار:
 //   node scripts/make-icons.mjs
 // شعار «مساعد» (الحلقة والنقطة) مستقل عنه، وهو في src/components/Logo.jsx
 import { mkdir, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
-// الشعار على شبكة 100: الجزء الخردلي واقف على الأرض، والجزء الكبير يستند عليه
-const SUPPORT = 'M5.5 43H32.5L53.78 81H26.78Z'
-const CHECK = 'M67.5 19H94.5L59.78 81L46.28 56.89Z'
+// الشعار على شبكة 100: خط مائل ونقطة خردلية قريبة منه دون أن تلمسه، ويُقرآن معاً علامة صح
+const DOT = 'cx="25" cy="53" r="14"'
+const STROKE = 'd="M47 74L78 26" stroke-width="22"'
 
 // scale: حجم الشعار نسبة إلى الأيقونة. الأيقونة القابلة للقص (maskable) تحتاج هامشاً أكبر
 function iconSvg(scale, radius = 0) {
   const offset = Number((50 - 50 * scale).toFixed(2))
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100"${radius ? ` rx="${radius}"` : ''} fill="#1D1B18"/><g transform="translate(${offset} ${offset}) scale(${scale})"><path fill="#DBA511" d="${SUPPORT}"/><path fill="#F8F5EE" d="${CHECK}"/></g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100"${radius ? ` rx="${radius}"` : ''} fill="#1D1B18"/><g transform="translate(${offset} ${offset}) scale(${scale})"><circle fill="#DBA511" ${DOT}/><path fill="none" stroke="#F8F5EE" stroke-linecap="round" ${STROKE}/></g></svg>`
 }
 
 const ICONS = [

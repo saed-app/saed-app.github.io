@@ -8,14 +8,26 @@ describe('أيقونة التطبيق', () => {
   const favicon = read('public/favicon.svg')
 
   it('أيقونة المتصفح من نفس رسم أيقونات التطبيق', () => {
-    const paths = [...script.matchAll(/^const (?:SUPPORT|CHECK) = '(.+)'$/gm)].map((match) => match[1])
-    expect(paths).toHaveLength(2)
-    for (const path of paths) expect(favicon).toContain(path)
+    const shapes = [...script.matchAll(/^const (?:DOT|STROKE) = '(.+)'$/gm)].map((match) => match[1])
+    expect(shapes).toHaveLength(2)
+    for (const shape of shapes) expect(favicon).toContain(shape)
+  })
+
+  it('النقطة قريبة من الخط ولا تلمسه', () => {
+    const [cx, cy, r] = favicon.match(/cx="(\d+)" cy="(\d+)" r="(\d+)"/).slice(1).map(Number)
+    const [x1, y1, x2, y2, width] = favicon
+      .match(/d="M(\d+) (\d+)L(\d+) (\d+)" stroke-width="(\d+)"/)
+      .slice(1)
+      .map(Number)
+    const toLine = Math.abs((cx - x1) * (y2 - y1) - (cy - y1) * (x2 - x1)) / Math.hypot(x2 - x1, y2 - y1)
+    const gap = toLine - r - width / 2
+    expect(gap).toBeGreaterThan(4)
+    expect(gap).toBeLessThan(6)
   })
 
   it('ألوانها من ألوان التطبيق', () => {
     const theme = read('src/styles/theme.css').toLowerCase()
-    const colors = [...favicon.matchAll(/fill="(#\w{6})"/g)].map((match) => match[1].toLowerCase())
+    const colors = [...favicon.matchAll(/(?:fill|stroke)="(#\w{6})"/g)].map((match) => match[1].toLowerCase())
     expect(colors).toHaveLength(3)
     for (const color of colors) expect(theme).toContain(color)
   })
