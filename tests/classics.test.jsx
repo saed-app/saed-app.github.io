@@ -1,15 +1,13 @@
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { addDays, atTime, toDay } from '../src/core/dates.js'
-import { distribute, moveOldPlaces, putIn, takeOut } from '../src/core/taskPlaces.js'
+import { distribute, leaveRemovedTools, moveOldPlaces, putIn, takeOut } from '../src/core/taskPlaces.js'
 import { calculate } from '../src/tools/calculator/views.jsx'
 import { phoneLink, quietOnes } from '../src/tools/contacts/views.jsx'
 import * as countdown from '../src/tools/countdown/views.jsx'
-import { writtenStreak } from '../src/tools/journal/views.jsx'
 import { readUrl } from '../src/tools/links/views.jsx'
 import * as reminders from '../src/tools/reminders/views.jsx'
 import { byName, length, stopRun } from '../src/tools/timelog/views.jsx'
-import * as timer from '../src/tools/timer/views.jsx'
 import { minutesOf } from '../src/tools/timetable/views.jsx'
 import { completeTask, undoComplete } from '../src/tools/tasks/logic.js'
 import { clickButton, readSaved, renderApp, save } from './helpers.jsx'
@@ -46,6 +44,39 @@ describe('أماكن المهام', () => {
     await moveOldPlaces()
     expect(readSaved('tool:tasks')).toMatchObject({ remindTime: '08:00', items: [{ id: 'a', in: { tasks: {}, matrix: { spot: 'do', at: 1 } } }] })
     expect(readSaved('tool:matrix')).toEqual({ showDone: false })
+  })
+
+  it('مهام الأدوات المحذوفة تنتقل إلى المهام، والمشتركة تبقى في أداتها الأخرى', async () => {
+    const at = { spot: 'a', at: 1 }
+    save('enabledTools', ['notes', 'abcde', 'matrix'])
+    save('tool:tasks', {
+      items: [
+        { id: 'a', text: 'أ', doneAt: null, in: { abcde: at, moscow: at } },
+        { id: 'b', text: 'ب', doneAt: null, in: { ivylee: at, matrix: { spot: 'do', at: 1 } } },
+        { id: 'c', text: 'ج', doneAt: 5, in: { batch: at } },
+        { id: 'd', text: 'د', doneAt: null, time: '09:00' },
+      ],
+      remindTime: '08:00',
+    })
+    await leaveRemovedTools()
+    const { items, remindTime } = readSaved('tool:tasks')
+    expect(remindTime).toBe('08:00')
+    expect(items.map((item) => item.in)).toEqual([{ tasks: {} }, { matrix: { spot: 'do', at: 1 } }, { tasks: {} }, undefined])
+    expect(items[2].doneAt).toBe(5)
+    expect(items[3].time).toBe('09:00')
+    // «المهام» تأخذ مكان الأداة المحذوفة، والفتح مرة أخرى لا يغيّر شيئاً
+    expect(readSaved('enabledTools')).toEqual(['notes', 'tasks', 'abcde', 'matrix'])
+    save('enabledTools', ['notes', 'matrix'])
+    await leaveRemovedTools()
+    expect(readSaved('enabledTools')).toEqual(['notes', 'matrix'])
+  })
+
+  it('من لم تنتقل له مهمة مفتوحة لا تُضاف له «المهام»', async () => {
+    save('enabledTools', ['moscow'])
+    save('tool:tasks', { items: [{ id: 'a', text: 'أ', doneAt: 5, in: { moscow: { at: 1 } } }] })
+    await leaveRemovedTools()
+    expect(readSaved('enabledTools')).toEqual(['moscow'])
+    expect(readSaved('tool:tasks').items[0].in).toEqual({ tasks: {} })
   })
 })
 
@@ -86,11 +117,7 @@ describe('منطق الأدوات الكلاسيكية', () => {
     expect(byName([{ name: 'أ', minutes: 5 }, { name: 'ب', minutes: 9 }, { name: 'أ', minutes: 6 }]).map((row) => row.value)).toEqual([11, 9])
   })
 
-  it('المؤقت ينتهي في وقته ولو أُغلق التطبيق، والعد التنازلي يذكّر قبله', () => {
-    const state = { ...timer.DATA.defaults, run: { startedAt: 1000, before: 0, length: 60000 } }
-    let patch
-    timer.tick({ value: state, update: (change) => { patch = change(state) } }, 999999)
-    expect(patch).toMatchObject({ run: null, ended: 61000 })
+  it('العد التنازلي يذكّر قبل الموعد', () => {
     const items = [{ id: 'a', title: 'أ', day: '2026-12-29', before: 7, setAt: 0 }]
     expect(countdown.alerts({ items }, atTime(TODAY, '09:00'))).toHaveLength(1)
     expect(countdown.alerts({ items }, atTime('2026-12-30', '09:00'))).toHaveLength(0)
@@ -104,9 +131,8 @@ describe('منطق الأدوات الكلاسيكية', () => {
     expect(quietOnes([{ last: '2026-11-01' }, { last: TODAY }, { last: null }], TODAY, 30)).toHaveLength(1)
   })
 
-  it('جدول الأسبوع واليوميات', () => {
+  it('جدول الأسبوع', () => {
     expect(minutesOf([{ days: [0, 2], from: '09:00', to: '10:30' }], 2)).toBe(90)
-    expect(writtenStreak({ '2026-12-20': 'أ', '2026-12-21': 'ب', [TODAY]: ' ' }, TODAY)).toBe(2)
   })
 })
 

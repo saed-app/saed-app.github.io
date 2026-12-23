@@ -77,3 +77,27 @@ export async function moveOldPlaces() {
     await storage.set(`tool:${tool}`, rest)
   }
 }
+
+// أدوات حُذفت من التطبيق في 0.8.0 وكانت فيها مهام
+const REMOVED = ['abcde', 'moscow', 'ivylee', 'batch']
+
+// مهام الأدوات المحذوفة تنتقل إلى «المهام»، إلا إذا كانت في أداة أخرى باقية فتبقى فيها وحدها.
+// وإذا انتقلت مهمة مفتوحة ولم تكن «المهام» مضافة، تأخذ مكان الأداة المحذوفة حتى يجد المستخدم مهامه
+export async function leaveRemovedTools() {
+  const tasks = await storage.get('tool:tasks')
+  if (!tasks?.items?.some((item) => REMOVED.some((tool) => isIn(item, tool)))) return
+  let moved = false
+  const items = tasks.items.map((item) => {
+    if (!REMOVED.some((tool) => isIn(item, tool))) return item
+    const rest = Object.fromEntries(Object.entries(placesOf(item)).filter(([tool]) => !REMOVED.includes(tool)))
+    if (Object.keys(rest).length) return { ...item, in: rest }
+    if (!item.doneAt) moved = true
+    return { ...item, in: { tasks: {} } }
+  })
+  const enabled = await storage.get('enabledTools', [])
+  if (moved && Array.isArray(enabled) && !enabled.includes('tasks')) {
+    const at = enabled.findIndex((tool) => REMOVED.includes(tool))
+    await storage.set('enabledTools', at < 0 ? [...enabled, 'tasks'] : [...enabled.slice(0, at), 'tasks', ...enabled.slice(at)])
+  }
+  await storage.set('tool:tasks', { ...tasks, items })
+}

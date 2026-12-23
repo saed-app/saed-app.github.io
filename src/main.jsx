@@ -8,7 +8,7 @@ import { SettingsProvider, applyFontSize, applyTheme, loadSettings } from './cor
 import { LockProvider, loadLock } from './core/lock.jsx'
 import { EnabledToolsProvider, loadEnabledTools } from './core/enabledTools.jsx'
 import { registerOffline } from './core/offline.js'
-import { moveOldPlaces } from './core/taskPlaces.js'
+import { leaveRemovedTools, moveOldPlaces } from './core/taskPlaces.js'
 import './styles/fonts.css'
 import './styles/theme.css'
 import './styles/app.css'
@@ -20,6 +20,7 @@ document.addEventListener('touchstart', () => {}, { passive: true })
 // نقرأ المحفوظ قبل أول رسم حتى لا تومض الشاشة بحجم خط خطأ
 async function start() {
   await moveOldPlaces()
+  await leaveRemovedTools()
   const [settings, lock, enabledToolIds] = await Promise.all([
     loadSettings(),
     loadLock(),

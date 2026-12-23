@@ -1426,23 +1426,6 @@ button.item {
   color: var(--text);
 }
 
-/* ===== قاعدة 80/20 ===== */
-.pareto-bar {
-  display: block;
-  height: 8px;
-  background: var(--track);
-}
-
-.pareto-bar span {
-  display: block;
-  height: 100%;
-  background: var(--text);
-}
-
-.pareto .is-vital .pareto-bar span {
-  background: var(--accent);
-}
-
 /* ===== تقسيم اليوم ===== */
 .day-grid {
   position: relative;
@@ -1531,35 +1514,6 @@ button.item {
   gap: var(--space-m);
 }
 
-/* ===== ساعات نشاطك ===== */
-.energy {
-  display: grid;
-  gap: var(--space-s);
-}
-
-.energy li {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) 72px;
-  align-items: center;
-  gap: var(--space-s);
-  font-size: var(--fs-small);
-}
-
-.energy-track {
-  height: 16px;
-  background: var(--track);
-}
-
-.energy-track span {
-  display: block;
-  height: 100%;
-  background: var(--text);
-}
-
-.energy .is-best .energy-track span {
-  background: var(--accent);
-}
-
 /* ===== فرز صندوق الوارد ===== */
 .choices {
   display: grid;
@@ -1590,78 +1544,13 @@ button.item {
   font-size: var(--fs-small);
 }
 
-/* ===== ثلاث نتائج ===== */
-.three {
-  display: grid;
-  gap: var(--space-m);
-  margin-top: var(--space-m);
-}
-
-.three li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-m);
-}
-
-.three-number {
-  width: 32px;
-  font-family: var(--font-heading);
-  font-size: var(--fs-display);
-  line-height: var(--lh-heading);
-  text-align: center;
-}
-
-.three .check {
-  margin: 0;
-}
-
-.three-input {
-  flex: 1;
-  min-height: 56px;
-}
-
-.three .is-done .three-input {
-  color: var(--text-muted);
-  text-decoration: line-through var(--accent) 2px;
-}
-
-/* ===== القرارات ولماذا ===== */
+/* ===== القرارات ===== */
 .score-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-s) var(--space-m);
-}
-
-/* كل «لماذا» تبتعد قليلاً عما قبلها لتبدو سلسلة */
-.whys {
-  display: grid;
-  gap: var(--space-l);
-}
-
-.whys li {
-  padding-inline-start: var(--space-m);
-  border-inline-start: var(--line-ink);
-}
-
-.whys li:last-child {
-  border-color: var(--accent);
-}
-
-.if-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-m);
-}
-
-.if-card .item-main {
-  gap: var(--space-xs);
-  overflow-wrap: anywhere;
-}
-
-.if-card .row {
-  margin-top: auto;
 }
 
 /* ===== تصفية المتجر وخطوات الأداة ===== */

@@ -36,7 +36,7 @@ describe('مهام كل تقنية لها وحدها', () => {
 
   it('مهام الأدوات الأخرى لا تظهر في التقنية قبل أن يطلبها المستخدم', async () => {
     save('tool:tasks', { items: [task('a', 'مراجعة العقد')] })
-    await renderApp({ tools: ['tasks', 'abcde'], route: '/tool/abcde' })
+    await renderApp({ tools: ['tasks', 'effort'], route: '/tool/effort' })
     await screen.findByRole('button', { name: 'عبّئ القالب' })
     expect(screen.queryByText('مراجعة العقد')).toBeNull()
   })
@@ -59,14 +59,14 @@ describe('مهام كل تقنية لها وحدها', () => {
 
   it('تقنية تُعبأ من تقنية أخرى، وما يُنجز هنا يُنجز هناك', async () => {
     save('tool:tasks', { items: [placed('a', 'العقد', { matrix: { spot: 'do', at: 1 } }), placed('b', 'الأرشيف', { matrix: { spot: 'drop', at: 2 } })] })
-    const { unmount } = await renderApp({ tools: ['matrix', 'abcde'], route: '/tool/abcde' })
+    const { unmount } = await renderApp({ tools: ['matrix', 'effort'], route: '/tool/effort' })
     fireEvent.click(await screen.findByRole('button', { name: 'عبّئ القالب' }))
-    expect(screen.getByLabelText('مكان العقد').value).toBe('a')
-    expect(screen.getByLabelText('مكان الأرشيف').value).toBe('e')
+    expect(screen.getByLabelText('مكان العقد').value).toBe('quick')
+    expect(screen.getByLabelText('مكان الأرشيف').value).toBe('waste')
     clickButton('حفظ')
     fireEvent.click(await screen.findByRole('checkbox', { name: 'إنجاز العقد' }))
     unmount()
-    await renderApp({ tools: ['matrix', 'abcde'], route: '/tool/matrix' })
+    await renderApp({ tools: ['matrix', 'effort'], route: '/tool/matrix' })
     expect((await screen.findByRole('checkbox', { name: 'إنجاز العقد' })).getAttribute('aria-checked')).toBe('true')
   })
 
@@ -85,12 +85,12 @@ describe('مهام كل تقنية لها وحدها', () => {
   })
 
   it('المشاركة تظهر المهمة في أداة أخرى، وإلغاء الأداة ينقلها، والحذف لا يمس الأخرى', async () => {
-    save('tool:tasks', { items: [placed('a', 'العقد', { abcde: { spot: 'a', at: 1 } })] })
-    await renderApp({ tools: ['tasks', 'abcde'], route: '/tool/abcde' })
+    save('tool:tasks', { items: [placed('a', 'العقد', { effort: { spot: 'quick', at: 1 } })] })
+    await renderApp({ tools: ['tasks', 'effort'], route: '/tool/effort' })
     fireEvent.click(await screen.findByText('العقد'))
     fireEvent.click(screen.getByRole('button', { name: 'المهام', pressed: false }))
     clickButton('حفظ')
-    expect(Object.keys(saved('a').in)).toEqual(['abcde', 'tasks'])
+    expect(Object.keys(saved('a').in)).toEqual(['effort', 'tasks'])
     fireEvent.click(await screen.findByText('العقد'))
     clickButton('حذف')
     expect(Object.keys(saved('a').in)).toEqual(['tasks'])
@@ -98,12 +98,12 @@ describe('مهام كل تقنية لها وحدها', () => {
   })
 
   it('المهمة التي وصلت من أداة أخرى تنتظر اختيار مكانها', async () => {
-    save('tool:tasks', { items: [placed('a', 'العقد', { tasks: {}, moscow: { at: 1 } })] })
-    await renderApp({ tools: ['tasks', 'moscow'], route: '/tool/moscow' })
+    save('tool:tasks', { items: [placed('a', 'العقد', { tasks: {}, effort: { at: 1 } })] })
+    await renderApp({ tools: ['tasks', 'effort'], route: '/tool/effort' })
     fireEvent.click(await screen.findByText('العقد'))
-    fireEvent.click(screen.getByRole('radio', { name: 'يمكن' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'لا تستحق' }))
     clickButton('حفظ')
-    expect(saved('a').in.moscow.spot).toBe('could')
+    expect(saved('a').in.effort.spot).toBe('waste')
   })
 
   it('خطة 1-3-5 لا تقبل أكثر من العدد، والعدد يتغير من الإعدادات', async () => {
@@ -256,21 +256,9 @@ describe('سطر الكتابة أسفل الشاشة', () => {
     expect(await screen.findByRole('button', { name: 'اكتب ملاحظة' })).toBeTruthy()
   })
 
-  it('سطر «ثلاث نتائج» و«اليوميات» ينقل إلى خانة الكتابة', async () => {
-    const { unmount } = await renderApp({ tools: ['three'], route: '/tool/three' })
-    fireEvent.click(await screen.findByRole('button', { name: 'اكتب نتيجة' }))
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('النتيجة 1')))
-    unmount()
-    await renderApp({ tools: ['journal'], route: '/tool/journal' })
-    fireEvent.click(await screen.findByRole('button', { name: 'اكتب عن يومك' }))
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('يومياتك')))
-  })
-
   it.each([
     ['inbox', 'اكتب ما في بالك'],
-    ['batch', 'مهمة سريعة'],
     ['frog', 'أصعب مهمة اليوم'],
-    ['ivylee', 'أضف إلى القائمة'],
     ['timelog', 'على ماذا تعمل؟'],
     ['dayplan', 'أضف إلى اليوم'],
   ])('%s: خانته نفسها في الأسفل ولا تتكرر في الصفحة', async (id, label) => {
