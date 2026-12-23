@@ -32,6 +32,7 @@ export function EnabledToolsProvider({ initialIds, children }) {
       addTool: (id) => {
         if (!ids.includes(id)) update([...ids, id])
       },
+      addTools: (added) => update([...new Set([...ids, ...added])]),
       // الإزالة تخفي الأداة فقط، أما بياناتها فتبقى محفوظة إن أعادها المستخدم
       removeTool: (id) => update(ids.filter((other) => other !== id)),
       reorderTools: update,

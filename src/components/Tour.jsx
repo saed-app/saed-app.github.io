@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { tools } from '../tools/registry.js'
+import { JOBS } from '../tools/starters.js'
 import BrandName from './BrandName.jsx'
 import { ArrowUpIcon, DayIcon, GearIcon, HandIcon, MineIcon, PlusIcon, ShopIcon, SidebarIcon, TallyIcon, TuneIcon } from './Icons.jsx'
 import Logo from './Logo.jsx'
@@ -10,9 +11,9 @@ import { useIsLaptop } from '../core/viewport.js'
 const STEPS = [
   {
     screen: 'empty',
-    hand: { x: 76, y: 31 },
+    hand: { x: 40, y: 26 },
     title: 'أضف أدواتك',
-    text: 'ابدأ من هنا، واختر ما تحتاجه.',
+    text: 'اختر شغلك، ونقترح لك أدوات تناسبه.',
   },
   {
     screen: 'store',
@@ -59,9 +60,9 @@ const STEPS = [
 const LAPTOP_STEPS = [
   {
     screen: 'empty',
-    hand: { x: 64, y: 30 },
+    hand: { x: 36, y: 23 },
     title: 'أضف أدواتك',
-    text: 'ابدأ من هنا، واختر ما تحتاجه.',
+    text: 'اختر شغلك، ونقترح لك أدوات تناسبه.',
   },
   {
     screen: 'store',
@@ -141,7 +142,7 @@ function MockContent({ screen, drag }) {
     return (
       <>
         <span className="mock-title">أهلاً بك</span>
-        <span className="mock-add">أضف أداة</span>
+        {JOBS.map((job) => <span className="mock-job" key={job.id}>{job.label}</span>)}
       </>
     )
   }

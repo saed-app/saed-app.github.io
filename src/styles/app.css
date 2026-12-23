@@ -125,6 +125,42 @@ h3 {
   font-weight: var(--fw-strong);
 }
 
+/* تحت سؤال الشغل: اختيار ثانٍ، فلا يأخذ اللون الخردلي */
+.add-tools.is-second {
+  margin-top: var(--space-s);
+  border: var(--line);
+  background: none;
+  color: var(--text);
+  font-weight: var(--fw-label);
+}
+
+/* أول استخدام: سؤال الشغل، ثم الأدوات المقترحة */
+.starter-jobs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-m);
+  width: 100%;
+  margin-block: var(--space-xl);
+}
+
+.starter-tools {
+  width: 100%;
+  margin-top: var(--space-l);
+}
+
+.starter-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+  width: 100%;
+  margin-top: var(--space-xl);
+}
+
+.store-action:disabled {
+  opacity: 0.45;
+}
+
 .today-date {
   font-size:var(--fs-label);
 }
@@ -1600,13 +1636,11 @@ button:active .state-icon-line {
   text-align: start;
 }
 
-.mock-add {
-  align-self: flex-start;
-  padding: 4px 12px;
-  background: var(--accent);
-  color: var(--on-accent);
+.mock-job {
+  padding: 6px 10px;
+  border: var(--line);
   font-size: var(--fs-mock);
-  font-weight: var(--fw-strong);
+  text-align: start;
 }
 
 .mock-row {

@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PlusIcon } from '../components/Icons.jsx'
 import { EachProfile } from '../components/Profiles.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
 import { fromDay, useToday } from '../core/dates.js'
 import { HomeOnce } from '../core/homeOnce.jsx'
 import { selectProfile } from '../core/profiles.js'
 import { useSettings } from '../core/settings.jsx'
+import Starter from '../components/Starter.jsx'
 import ToolTile from '../components/ToolTile.jsx'
 
 const HIJRI = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
@@ -36,12 +36,7 @@ export default function HomePage() {
   if (isEmpty) {
     return (
       <div className="page home">
-        <h1>{greeting}</h1>
-        <p>اختر ما تحتاجه، ودع الباقي.</p>
-        <button type="button" className="add-tools pressable" onClick={() => navigate('/store')}>
-          <PlusIcon size={20} />
-          أضف أداة
-        </button>
+        <Starter greeting={greeting} />
       </div>
     )
   }
