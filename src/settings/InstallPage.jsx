@@ -1,4 +1,3 @@
-import Logo from '../components/Logo.jsx'
 import { useInstall } from '../core/install.js'
 
 // كلمة إنجليزية داخل نص عربي: اتجاهها معزول وحجمها متناسق
@@ -15,7 +14,7 @@ export default function InstallPage() {
 
   return (
     <div className="install-page">
-      <Logo size={84} />
+      <img src="./favicon.svg" width="84" height="84" alt="" />
       {installed && <p>ساعد مثبّت على جهازك.</p>}
 
       {canPrompt && (
