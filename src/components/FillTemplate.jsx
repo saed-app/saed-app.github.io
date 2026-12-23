@@ -38,9 +38,9 @@ export default function FillTemplate({ toolId, spots, room = {}, until, max, aut
 
   return (
     <>
-      <Button kind="ghost" className="fill-button" onClick={() => open(start(sources[0], auto ? 'auto' : 'hand'))}>عبّئ القالب</Button>
+      <Button kind="ghost" className="fill-button" onClick={() => open(start(sources[0], auto ? 'auto' : 'hand'))}>خذ من مهامك الأخرى</Button>
       {draft && !source && (
-        <Sheet title="عبّئ القالب" onClose={close}>
+        <Sheet title="خذ من مهامك الأخرى" onClose={close}>
           <div className="sheet-body">
             <p>لا مهام في أدواتك الأخرى الآن. اكتب مهامك هنا مباشرة، أو ارجع بعد أن تكتبها في أداة أخرى.</p>
             <Button onClick={close}>حسناً</Button>
@@ -49,7 +49,7 @@ export default function FillTemplate({ toolId, spots, room = {}, until, max, aut
       )}
       {draft && source && (
         <FormSheet
-          title="عبّئ القالب"
+          title="خذ من مهامك الأخرى"
           draft={draft}
           canSave={picked.length > 0 && !over}
           onClose={close}
@@ -100,8 +100,8 @@ function WhereField({ value, onChange }) {
   const options = projects.length ? holders.filter((place) => !isProjectsPlace(place.id)) : holders
   if (holders.length < 2 || options.length === 0) return null
   return (
-    <Field label="أين تظهر؟" group hint={value.length ? (options.length > 1 ? 'اختر أكثر من أداة لتشاركها بينها.' : undefined) : 'اختر أداة واحدة على الأقل.'}>
-      <div className="tool-choice" role="group" aria-label="أين تظهر؟">
+    <Field label="في أي أداة تظهر؟" group hint={value.length ? (options.length > 1 ? 'اختر أكثر من أداة لتشاركها بينها.' : undefined) : 'اختر أداة واحدة على الأقل.'}>
+      <div className="tool-choice" role="group" aria-label="في أي أداة تظهر؟">
         {options.map((tool) => {
           const on = value.includes(tool.id)
           return (

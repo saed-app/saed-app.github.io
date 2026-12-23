@@ -6,6 +6,7 @@ import Toggle from '../../components/Toggle.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Section, Stats as StatTiles } from '../../components/ui.jsx'
 import { addDays, atTime, lastDays, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
+import { useHomeOnce } from '../../core/homeOnce.jsx'
 import { usePlacedTasks } from '../../core/placedTasks.js'
 import { isResting } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
@@ -151,7 +152,9 @@ export function Stats() {
 
 export function Home() {
   const { frog, ready } = useFrog()
+  const { shown } = useHomeOnce(ready && frog ? [frog] : [])
   if (!ready) return null
   if (!frog) return <p className="muted">لم تختر أصعب مهمة اليوم بعد.</p>
+  if (!shown.length) return <p className="muted">أصعب مهمة اليوم</p>
   return <div className="home-line"><span>{frog.text}</span>{frog.doneAt && <span className="chip is-accent">أنجزتها</span>}</div>
 }

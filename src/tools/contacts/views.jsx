@@ -100,7 +100,7 @@ export function Page() {
         >
           <Field label="الاسم"><TextInput data-autofocus={draft.id ? undefined : true} maxLength={80} value={draft.name} onChange={(event) => patch({ name: event.target.value })} /></Field>
           <Field label="الشركة أو العمل"><TextInput placeholder="اختياري" maxLength={80} value={draft.company} onChange={(event) => patch({ company: event.target.value })} /></Field>
-          <Field label="إلى أين وصلتما؟" group><ToolChoice label="المرحلة" options={[{ value: null, label: 'بلا مرحلة' }, ...STAGES]} value={draft.stage} onChange={(value) => patch({ stage: value })} /></Field>
+          <Field label="المرحلة" group><ToolChoice label="المرحلة" options={[{ value: null, label: 'بلا مرحلة' }, ...STAGES]} value={draft.stage} onChange={(value) => patch({ stage: value })} /></Field>
           <DayPicker allowNone label="المتابعة القادمة" value={draft.next} onChange={(next) => patch({ next })} />
           <Field label="الجوال"><TextInput type="tel" dir="ltr" maxLength={24} value={draft.phone} onChange={(event) => patch({ phone: event.target.value })} /></Field>
           <Field label="البريد"><TextInput type="email" dir="ltr" maxLength={120} value={draft.email} onChange={(event) => patch({ email: event.target.value })} /></Field>
@@ -113,7 +113,7 @@ export function Page() {
 
 export function Settings() {
   const [data, update] = useToolData(DATA.key, DATA.defaults)
-  return <ToolSetting label="متى يطول الانقطاع؟" hint="بعدها يظهر الاسم في الرئيسية"><Stepper label="متى يطول الانقطاع؟" min={7} max={180} step={1} format={(value) => countOf(value, WORDS.day)} value={data.quiet} onChange={(quiet) => update({ quiet })} /></ToolSetting>
+  return <ToolSetting label="أظهر من لم أتواصل معه منذ" hint="بعدها يظهر الاسم في الرئيسية"><Stepper label="أظهر من لم أتواصل معه منذ" min={7} max={180} step={1} format={(value) => countOf(value, WORDS.day)} value={data.quiet} onChange={(quiet) => update({ quiet })} /></ToolSetting>
 }
 
 export function Stats() {

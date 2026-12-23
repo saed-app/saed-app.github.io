@@ -42,7 +42,7 @@ export function Page() {
     }, before)
     const count = items.length - before.length
     update({ items })
-    showToast(count === rows.length ? 'تمت تعبئة القالب.' : `اتسع اليوم لـ ${countAfter(count, WORDS.block)} فقط.`, () => update({ items: before }))
+    showToast(count === rows.length ? 'تمت إضافة المهام.' : `اتسع اليوم لـ ${countAfter(count, WORDS.block)} فقط.`, () => update({ items: before }))
   }
 
   return (

@@ -1,8 +1,10 @@
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PlusIcon } from '../components/Icons.jsx'
 import { EachProfile } from '../components/Profiles.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
 import { fromDay, useToday } from '../core/dates.js'
+import { HomeOnce } from '../core/homeOnce.jsx'
 import { selectProfile } from '../core/profiles.js'
 import { useSettings } from '../core/settings.jsx'
 import ToolTile from '../components/ToolTile.jsx'
@@ -24,6 +26,9 @@ export default function HomePage() {
   const { enabledTools } = useEnabledTools()
   const { name, homeDate } = useSettings()
   const today = fromDay(useToday())
+  // ما عرضه كل قسم من المهام، حتى لا تتكرر المهمة في قسم بعده
+  const [shown, setShown] = useState({})
+  const onShow = useCallback((order, ids) => setShown((old) => ((old[order] ?? '') === ids ? old : { ...old, [order]: ids })), [])
   const isEmpty = enabledTools.length === 0
   const trimmedName = name.trim()
   const greeting = trimmedName ? `أهلاً يا ${trimmedName}` : 'أهلاً بك'
@@ -52,9 +57,9 @@ export default function HomePage() {
       <div className="home-sections">
         {enabledTools
           .filter((tool) => tool.Home && tool.today)
-          .map((tool) => (
+          .map((tool, toolIndex) => (
             <EachProfile key={tool.id} tool={tool}>
-              {(profile, title) => (
+              {(profile, title, profileIndex) => (
                 <section className="home-section" aria-label={title}>
                   <h2>
                     <button
@@ -70,7 +75,9 @@ export default function HomePage() {
                     </button>
                   </h2>
                   <div className="home-section-body">
-                    <tool.Home />
+                    <HomeOnce order={toolIndex * 1000 + profileIndex} shown={shown} onShow={onShow}>
+                      <tool.Home />
+                    </HomeOnce>
                   </div>
                 </section>
               )}

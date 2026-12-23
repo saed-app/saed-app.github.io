@@ -94,7 +94,7 @@ describe('المهام بين الأوضاع', () => {
     two('matrix', 'k1')
     save('tool:tasks', { items: [task('a', 'العقد', { matrix: { spot: 'plan', at: 1 } })] })
     await renderApp({ tools: ['matrix'], route: '/tool/matrix' })
-    fireEvent.click(await screen.findByRole('button', { name: 'عبّئ القالب' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'خذ من مهامك الأخرى' }))
     expect(screen.getByLabelText('مكان العقد').value).toBe('plan')
     clickButton('حفظ')
     expect(saved('a').in).toMatchObject({ matrix: { spot: 'plan' }, 'matrix@k1': { spot: 'plan' } })

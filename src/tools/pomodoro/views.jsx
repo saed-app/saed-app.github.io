@@ -77,8 +77,8 @@ export function Settings() {
       <ToolSetting label="عدد الدورات" hint="بعدها تأتي الراحة الطويلة">
         <Stepper label="عدد الدورات" min={1} max={12} value={data.rounds} onChange={(rounds) => update({ rounds })} />
       </ToolSetting>
-      <ToolSetting label="ابدأ التالي وحده" hint="ينتقل بين العمل والراحة دون أن تضغط">
-        <Toggle label="ابدأ التالي وحده" checked={data.auto} onChange={(auto) => update({ auto })} />
+      <ToolSetting label="ابدأ الجلسة التالية تلقائياً" hint="ينتقل بين العمل والراحة دون أن تضغط">
+        <Toggle label="ابدأ الجلسة التالية تلقائياً" checked={data.auto} onChange={(auto) => update({ auto })} />
       </ToolSetting>
     </>
   )

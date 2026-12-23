@@ -12,14 +12,14 @@ export function ProfileScope({ tool, profile, children }) {
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>
 }
 
-// يعرض جزءاً من الأداة مرة لكل وضع، مثل ملخصها في الرئيسية. children دالة تستقبل الوضع واسمه الكامل
+// يعرض جزءاً من الأداة مرة لكل وضع، مثل ملخصها في الرئيسية. children دالة تستقبل الوضع واسمه الكامل وترتيبه
 export function EachProfile({ tool, children }) {
   const [saved, , ready] = useSavedProfiles()
   if (!ready) return null
   const profiles = profilesOf(saved, tool.id)
-  return profiles.map((profile) => (
+  return profiles.map((profile, index) => (
     <ProfileScope key={profile.id ?? 'main'} tool={tool} profile={profile.id}>
-      {children(profile, titleOf(tool, profiles, profile))}
+      {children(profile, titleOf(tool, profiles, profile), index)}
     </ProfileScope>
   ))
 }

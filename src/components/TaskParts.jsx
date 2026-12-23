@@ -18,7 +18,8 @@ export const SendButton = ({ task, onSend }) =>
     </IconAction>
   ) : null
 
-export const FixedMark = () => <span><RepeatIcon size={15} /> ثابتة</span>
+export const FIXED_LABEL = 'كل يوم بلا موعد'
+export const FixedMark = () => <span><RepeatIcon size={15} /> {FIXED_LABEL}</span>
 
 // سطر مهمة: علامة الإنجاز، ثم نصها، ثم أي إضافة في آخره
 export function TaskLine({ task, onToggle, onOpen, onSend, start, end, meta, drag, active }) {
@@ -68,7 +69,7 @@ export function DoneSection({ items, onToggle }) {
   )
 }
 
-const KINDS = [{ value: false, label: 'مرة واحدة' }, { value: true, label: 'ثابتة' }]
+const KINDS = [{ value: false, label: 'مرة واحدة' }, { value: true, label: FIXED_LABEL }]
 export const FIXED_HINT = 'ترجع كل يوم من جديد، ولا تُحسب متأخرة إن فاتتك.'
 
 // في نافذة المهمة. المتكررة بموعد تُضبط من «المهام»، فلا يظهر لها هذا الاختيار

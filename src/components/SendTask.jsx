@@ -7,7 +7,7 @@ import { showToast } from './Toast.jsx'
 import { ToolChoice } from './ToolSettings.jsx'
 import { Button, Field, FormSheet, Sheet } from './ui.jsx'
 
-const STAY = [{ value: true, label: 'تبقى هنا أيضاً' }, { value: false, label: 'تنتقل' }]
+const STAY = [{ value: true, label: 'تبقى فيها أيضاً' }, { value: false, label: 'تخرج منها' }]
 
 // زر «أرسلها إلى أداة أخرى» في كل أدوات المهام: يشارك المهمة مع أداة أو وضع آخر، أو ينقلها إليه.
 //   state   فيه tool مكان الأداة، و items مهامها، و setItems
@@ -43,8 +43,8 @@ export function useSendTask({ tool, items, setItems }) {
           <ToolChoice label="إلى أين؟" options={targets.map((place) => ({ value: place.id, label: place.name }))} value={target?.id ?? null} onChange={(to) => patch({ to, project: null })} />
         </Field>
         {project && <Field label="أي مشروع؟"><ProjectSelect label="أي مشروع؟" none="أختاره لاحقاً" only={target.id} value={draft.project} onChange={(item) => patch({ project: item?.id ?? null })} /></Field>}
-        <Field label="وهنا؟" group hint={stops ? 'سيتوقف تذكيرها وتكرارها، فهما في «المهام» فقط.' : draft.stay ? 'يكفي أن تنجزها في مكان واحد.' : undefined}>
-          <ToolChoice label="وهنا؟" options={STAY} value={draft.stay} onChange={(stay) => patch({ stay })} />
+        <Field label="وماذا عن هذه الأداة؟" group hint={stops ? 'سيتوقف تذكيرها وتكرارها، فهما في «المهام» فقط.' : draft.stay ? 'يكفي أن تنجزها في مكان واحد.' : undefined}>
+          <ToolChoice label="وماذا عن هذه الأداة؟" options={STAY} value={draft.stay} onChange={(stay) => patch({ stay })} />
         </Field>
       </FormSheet>
     ) : (

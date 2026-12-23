@@ -37,14 +37,14 @@ describe('مهام كل تقنية لها وحدها', () => {
   it('مهام الأدوات الأخرى لا تظهر في التقنية قبل أن يطلبها المستخدم', async () => {
     save('tool:tasks', { items: [task('a', 'مراجعة العقد')] })
     await renderApp({ tools: ['tasks', 'effort'], route: '/tool/effort' })
-    await screen.findByRole('button', { name: 'عبّئ القالب' })
+    await screen.findByRole('button', { name: 'خذ من مهامك الأخرى' })
     expect(screen.queryByText('مراجعة العقد')).toBeNull()
   })
 
   it('التعبئة التلقائية توزع المهام، والمستخدم يعدّل قبل الحفظ، والتراجع يعيد كل شيء', async () => {
     save('tool:tasks', { items: [task('a', 'متأخرة', { day: addDays(toDay(), -2) }), task('b', 'قادمة', { day: addDays(toDay(), 5) }), task('c', 'لا أريدها')] })
     await renderApp({ tools: ['tasks', 'matrix'], route: '/tool/matrix' })
-    fireEvent.click(await screen.findByRole('button', { name: 'عبّئ القالب' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'خذ من مهامك الأخرى' }))
     expect(screen.getByLabelText('مكان متأخرة').value).toBe('do')
     expect(screen.getByLabelText('مكان قادمة').value).toBe('plan')
     fireEvent.change(screen.getByLabelText('مكان قادمة'), { target: { value: 'delegate' } })
@@ -60,7 +60,7 @@ describe('مهام كل تقنية لها وحدها', () => {
   it('تقنية تُعبأ من تقنية أخرى، وما يُنجز هنا يُنجز هناك', async () => {
     save('tool:tasks', { items: [placed('a', 'العقد', { matrix: { spot: 'do', at: 1 } }), placed('b', 'الأرشيف', { matrix: { spot: 'drop', at: 2 } })] })
     const { unmount } = await renderApp({ tools: ['matrix', 'effort'], route: '/tool/effort' })
-    fireEvent.click(await screen.findByRole('button', { name: 'عبّئ القالب' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'خذ من مهامك الأخرى' }))
     expect(screen.getByLabelText('مكان العقد').value).toBe('quick')
     expect(screen.getByLabelText('مكان الأرشيف').value).toBe('waste')
     clickButton('حفظ')
@@ -73,14 +73,14 @@ describe('مهام كل تقنية لها وحدها', () => {
   it('«بنفسي» يبدأ فارغاً، ومن دون مهام أخرى تظهر رسالة', async () => {
     save('tool:tasks', { items: [task('a', 'العقد')] })
     const { unmount } = await renderApp({ tools: ['tasks', 'matrix'], route: '/tool/matrix' })
-    fireEvent.click(await screen.findByRole('button', { name: 'عبّئ القالب' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'خذ من مهامك الأخرى' }))
     fireEvent.click(screen.getByRole('radio', { name: 'بنفسي' }))
     expect(screen.getByLabelText('مكان العقد').value).toBe('')
     expect(screen.getByRole('button', { name: 'حفظ' }).disabled).toBe(true)
     clickButton('إلغاء')
     unmount()
     await renderApp({ tools: ['matrix'], route: '/tool/matrix' })
-    fireEvent.click(await screen.findByRole('button', { name: 'عبّئ القالب' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'خذ من مهامك الأخرى' }))
     expect(screen.getByText(/لا مهام في أدواتك الأخرى/)).toBeTruthy()
   })
 
@@ -155,7 +155,7 @@ describe('مهام كل تقنية لها وحدها', () => {
     save('tool:tasks', { items: [task('a', 'العقد', { day: addDays(toDay(), 1) }), task('b', 'التقرير')] })
     await renderApp({ tools: ['tasks', 'timeblock'], route: '/tool/timeblock' })
     fireEvent.click(await screen.findByRole('button', { name: 'اليوم التالي' }))
-    clickButton('عبّئ القالب')
+    clickButton('خذ من مهامك الأخرى')
     clickButton('حفظ')
     expect(readSaved('tool:timeblock').items.map((item) => [item.title, item.from])).toEqual([['العقد', '08:00'], ['التقرير', '09:00']])
     expect(saved('a').in).toBeUndefined()

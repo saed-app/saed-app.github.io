@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { PlaceFields, whereOf } from '../../components/FillTemplate.jsx'
 import { ChevronStartIcon, RepeatIcon, AlarmIcon } from '../../components/Icons.jsx'
 import { useSendTask } from '../../components/SendTask.jsx'
-import { DoneSection, FIXED_HINT, FixedMark, SendButton } from '../../components/TaskParts.jsx'
-import { ProjectMark } from '../../components/ProjectField.jsx'
+import { DoneSection, FIXED_HINT, FIXED_LABEL, FixedMark, SendButton } from '../../components/TaskParts.jsx'
+import { ProjectMark, ProjectName } from '../../components/ProjectField.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Check, DayPicker, Empty, Field, FormSheet, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
 import { addDays, formatTime, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
+import { useHomeOnce } from '../../core/homeOnce.jsx'
 import { usePlace } from '../../core/profileContext.js'
 import { isResting, projectOf, setPlaces, takeOut, tasksIn } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
@@ -49,9 +50,12 @@ function useTasks() {
   return { place, tool: place, items: data.items, data, ready, dates, setItems, toggle, remove }
 }
 
+// الثابتة ترجع كل يوم دون موعد، والبقية ترجع في موعدها، فنفرّق بين اليوميتين بالاسم
+const KINDS = [REPEATS[0], { value: 'fixed', label: FIXED_LABEL }, ...REPEATS.slice(1).map((option) => (option.value === 'daily' ? { ...option, label: 'كل يوم بموعد' } : option))]
+
 function TaskRow({ task, dates, onToggle, onOpen, onSend, showDay, drag }) {
   const late = !task.doneAt && task.day && task.day < dates.today
-  const repeat = REPEATS.find((option) => option.value && option.value === task.repeat)
+  const repeat = KINDS.find((option) => option.value && option.value === task.repeat)
   return (
     <li
       className={`item${task.doneAt ? ' is-done' : ''}${late ? ' is-late' : ''}`}
@@ -99,10 +103,7 @@ function Tab({ label, count, selected, onSelect, onDropTask }) {
   )
 }
 
-// الثابتة ترجع كل يوم دون موعد، والبقية ترجع في موعدها
-const KINDS = [REPEATS[0], { value: 'fixed', label: 'ثابتة' }, ...REPEATS.slice(1)]
-
-// نافذة المهمة: سطر واحد ويومها، والبقية لمن يطلبها
+// نافذة المهمة: سطر واحد ويومها وتذكيرها، والبقية تحت «خيارات أكثر»
 function TaskSheet({ tasks, onSaved }) {
   const { draft, patch, close } = useDraft('tasks')
   return draft && tasks.ready ? <TaskForm draft={{ where: [tasks.place], ...draft }} patch={patch} close={close} tasks={tasks} onSaved={onSaved} /> : null
@@ -116,6 +117,11 @@ function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove 
     { value: null, label: 'بلا موعد' },
   ]
   const [more, setMore] = useState(() => Boolean(draft.id || draft.time || draft.repeat || draft.fixed || draft.note || !days.some(({ value }) => value === draft.day)))
+  // الجديدة إذا بقي فيها شيء من «خيارات أكثر» بعد إعادة التحميل تُفتح عليه
+  const [extraOpen, setExtraOpen] = useState(() => !draft.id && Boolean(draft.repeat || draft.fixed || draft.note))
+  // لا حفظ دون أداة تظهر فيها المهمة، فلا نخفي السبب
+  const extra = extraOpen || draft.where.length === 0
+  const kind = KINDS.find(({ value }) => value && value === (draft.fixed ? 'fixed' : draft.repeat))
   const setDay = (day) => patch(day ? { day, fixed: false } : { day, time: null, repeat: null })
 
   return (
@@ -146,18 +152,35 @@ function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove 
               <Toggle label="ذكّرني" checked={Boolean(draft.time)} onChange={(on) => patch({ time: on ? data.remindTime : null, ...(on ? { day: draft.day ?? today, fixed: false } : {}) })} />
             </div>
           </div>
-          <Field label="التكرار" group hint={draft.fixed ? FIXED_HINT : undefined}>
-            <ToolChoice label="التكرار" options={KINDS} value={draft.fixed ? 'fixed' : draft.repeat} onChange={(repeat) => patch(repeat === 'fixed' ? FIXED : { fixed: false, repeat, day: draft.day ?? (repeat ? today : null) })} />
-          </Field>
-          <Field label="تفاصيل">
-            <TextArea placeholder="اختياري" value={draft.note} onChange={(event) => patch({ note: event.target.value })} />
-          </Field>
-          <PlaceFields draft={draft} patch={patch} />
+          <div className="form-field">
+            <button type="button" className="fold" aria-expanded={extra} onClick={() => setExtraOpen(!extra)}>
+              خيارات أكثر
+              <ChevronStartIcon size={20} />
+            </button>
+            {!extra && (kind || draft.note.trim() || draft.project) && (
+              <p className="item-meta">
+                {kind && <span>{kind.label}</span>}
+                <ProjectName id={draft.project} />
+                {draft.note.trim() && <span>{draft.note}</span>}
+              </p>
+            )}
+          </div>
+          {extra && (
+            <>
+              <Field label="التكرار" group hint={draft.fixed ? FIXED_HINT : undefined}>
+                <ToolChoice label="التكرار" options={KINDS} value={draft.fixed ? 'fixed' : draft.repeat} onChange={(repeat) => patch(repeat === 'fixed' ? FIXED : { fixed: false, repeat, day: draft.day ?? (repeat ? today : null) })} />
+              </Field>
+              <Field label="تفاصيل">
+                <TextArea placeholder="اختياري" value={draft.note} onChange={(event) => patch({ note: event.target.value })} />
+              </Field>
+              <PlaceFields draft={draft} patch={patch} />
+            </>
+          )}
         </>
       ) : (
         <div className="quick-day">
           <ToolChoice label="الموعد" options={days} value={draft.day} onChange={setDay} />
-          <button type="button" className="word-link" onClick={() => setMore(true)}>موعد آخر أو تذكير أو تكرار</button>
+          <button type="button" className="word-link" onClick={() => { setMore(true); setExtraOpen(true) }}>موعد آخر أو تذكير أو تكرار</button>
         </div>
       )}
     </FormSheet>
@@ -271,18 +294,18 @@ export function Stats() {
 
 export function Home() {
   const { data, dates, toggle, ready } = useTasks()
-  if (!ready) return null
   const groups = groupTasks(data.items, dates.today)
-  const now = [...groups.late, ...groups.today]
-  if (now.length === 0) return <p className="muted">لا شيء عليك اليوم.</p>
+  const { shown, more } = useHomeOnce([...groups.late, ...groups.today], 4)
+  if (!ready) return null
+  if (shown.length === 0) return <p className="muted">لا شيء عليك اليوم.</p>
   return (
     <>
       <ul>
-        {now.slice(0, 4).map((task) => (
+        {shown.map((task) => (
           <TaskRow key={task.id} task={task} dates={dates} onToggle={toggle} showDay={task.day < dates.today} />
         ))}
       </ul>
-      {now.length > 4 && <p className="muted">ومعها {countOf(now.length - 4, WORDS.task)}</p>}
+      {more > 0 && <p className="muted">ومعها {countOf(more, WORDS.task)}</p>}
     </>
   )
 }

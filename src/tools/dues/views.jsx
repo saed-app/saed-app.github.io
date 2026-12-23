@@ -61,7 +61,7 @@ export function Page() {
           </span>
         </button>
         <span className="item-end">{formatNumber(left || item.amount)}</span>
-        {left > 0 && <Button kind="ghost" aria-label={`سجّل دفعة: ${item.who}`} onClick={() => open({ pay: item.id, who: item.who, amount: String(left), day: today })}>دفعة</Button>}
+        {left > 0 && <Button kind="ghost" aria-label={`سجّل دفعة: ${item.who}`} onClick={() => open({ pay: item.id, who: item.who, amount: String(left), day: today })}>سجّل دفعة</Button>}
       </li>
     )
   }

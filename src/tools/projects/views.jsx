@@ -5,6 +5,7 @@ import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { DayPicker, Empty, Field, Progress, Ranks, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
 import { daysBetween, useDates } from '../../core/dates.js'
+import { useHomeOnce } from '../../core/homeOnce.jsx'
 import { usePlacedTasks } from '../../core/placedTasks.js'
 import { useLinked } from '../../core/projects.js'
 import { useRecords } from '../../core/records.js'
@@ -175,8 +176,9 @@ export function Stats() {
 
 export function Home() {
   const tasks = usePlacedTasks(DATA)
+  const next = tasks.data.items.filter((item) => item.state === 'active').map((item) => ({ project: item, task: projectTasks(tasks.items, tasks.data.place, item.id).next })).filter((row) => row.task)
+  const { shown } = useHomeOnce(next.map((row) => ({ id: row.task.id, ...row })), 3)
   if (!tasks.ready) return null
-  const next = tasks.data.items.filter((item) => item.state === 'active').map((item) => ({ project: item, task: projectTasks(tasks.items, tasks.data.place, item.id).next })).filter((row) => row.task).slice(0, 3)
-  if (!next.length) return <p className="muted">لا خطوات في مشاريعك الآن.</p>
-  return <ul>{next.map(({ project, task }) => <TaskLine key={task.id} task={task} onToggle={tasks.toggle} meta={project.title} />)}</ul>
+  if (!shown.length) return <p className="muted">لا خطوات في مشاريعك الآن.</p>
+  return <ul>{shown.map(({ project, task }) => <TaskLine key={task.id} task={task} onToggle={tasks.toggle} meta={project.title} />)}</ul>
 }

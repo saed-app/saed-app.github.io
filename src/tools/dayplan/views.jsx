@@ -6,6 +6,7 @@ import { DoneSection, focusQuickAdd, QuickAdd, TaskLine } from '../../components
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Field, IconAction, Section, Stats as StatTiles, Stepper, TextArea } from '../../components/ui.jsx'
 import { addDays, atTime, lastDays, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
+import { useHomeOnce } from '../../core/homeOnce.jsx'
 import { usePlacedTasks } from '../../core/placedTasks.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useToolData } from '../../core/toolData.js'
@@ -171,11 +172,13 @@ export function Stats() {
 
 export function Home() {
   const state = useDayPlan()
+  const top = state.ready ? state.items.filter(state.isTop) : []
+  const open = top.filter((task) => !task.doneAt)
+  const { shown } = useHomeOnce(state.ready && !state.plan.closedAt ? open : [])
   if (!state.ready) return null
-  const top = state.items.filter(state.isTop)
   if (state.plan.closedAt) return <p className="muted">أنهيت يومك.</p>
   if (!top.length) return <p className="muted">لم تختر أهم مهام اليوم بعد.</p>
-  const open = top.filter((task) => !task.doneAt)
   if (!open.length) return <p className="muted">أنجزت أهم مهام اليوم.</p>
-  return <ul>{open.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} />)}</ul>
+  if (!shown.length) return <p className="muted">أهم مهام اليوم</p>
+  return <ul>{shown.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} />)}</ul>
 }

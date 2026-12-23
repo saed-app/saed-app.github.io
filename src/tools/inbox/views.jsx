@@ -17,7 +17,7 @@ import { DATA as WAITING, saveWaiting } from '../waiting/logic.js'
 // sorted: كم مرة اختار المستخدم كل قرار
 export const DATA = { key: 'tool:inbox', defaults: { items: [], sorted: {}, hints: true } }
 
-const DECISIONS = { done: 'أنجزتها فوراً', today: 'لليوم', later: 'بموعد', waiting: 'كلّفت بها', someday: 'يوماً ما', note: 'ملاحظات', trash: 'حذفتها' }
+const DECISIONS = { done: 'أنجزتها فوراً', today: 'لليوم', later: 'بموعد', waiting: 'كلّفت بها', someday: 'لاحقاً بلا موعد', note: 'ملاحظات', trash: 'حذفتها' }
 
 export function Page() {
   const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
@@ -68,7 +68,7 @@ export function Page() {
           <button type="button" className="choice pressable" onClick={() => toTasks('today', today)}><strong>لليوم</strong>{hint('تنتقل إلى مهام اليوم')}</button>
           <button type="button" className="choice pressable" onClick={() => open({ kind: 'later', day: addDays(today, 1), who: '' })}><strong>لها موعد</strong>{hint('تختار اليوم')}</button>
           <button type="button" className="choice pressable" onClick={() => open({ kind: 'waiting', day: addDays(today, 3), who: '' })}><strong>كلّفت بها غيري</strong>{hint('وتتابعها لاحقاً')}</button>
-          <button type="button" className="choice pressable" onClick={() => toTasks('someday', null)}><strong>يوماً ما</strong>{hint('مهمة بلا موعد')}</button>
+          <button type="button" className="choice pressable" onClick={() => toTasks('someday', null)}><strong>لاحقاً بلا موعد</strong>{hint('تنتقل إلى المهام')}</button>
           <button type="button" className="choice pressable" onClick={toNotes}><strong>معلومة أحتفظ بها</strong>{hint('تنتقل إلى الملاحظات')}</button>
           <button type="button" className="choice pressable" onClick={() => decide('trash')}><strong>لا أحتاجها</strong>{hint('تُحذف')}</button>
         </div>

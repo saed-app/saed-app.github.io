@@ -138,7 +138,7 @@ export function DayPicker({ value, onChange, allowNone = false, past = false, la
         {!past && (
           <label className="day-after">
             بعد
-            <input className="field" inputMode="numeric" aria-label="بعد كم يوم" placeholder="37" value={after} onChange={handleAfter} />
+            <input className="field" inputMode="numeric" aria-label="بعد كم يوم" value={after} onChange={handleAfter} />
             يوماً
           </label>
         )}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { atTime, lastDays, shortWeekday, useDates, weekdayOf } from '../core/dates.js'
+import { useHomeOnce } from '../core/homeOnce.jsx'
 import { inToday, placedIn, usePlacedTasks } from '../core/placedTasks.js'
 import { useToolAdd } from '../core/toolAdd.js'
 import { useDraft, useToolData } from '../core/toolData.js'
@@ -254,15 +255,16 @@ export function createBuckets({ id, DATA, spots: original, layout, daily = false
   function Home() {
     const board = useBuckets()
     const { spots } = board
-    if (!board.ready) return null
-    const next = board.placed.filter((task) => !task.doneAt)
+    const next = board.ready ? board.placed.filter((task) => !task.doneAt) : []
     // الأهم أولاً: بترتيب الأجزاء، إلا لوحة العمل فالجاري قبل غيره
     const order = doneSpot ? ['doing', 'todo'] : spots.map((spot) => spot.value)
     next.sort((a, b) => order.indexOf(board.spotOf(a)) - order.indexOf(board.spotOf(b)))
-    if (next.length === 0) return <p className="muted">لا شيء هنا الآن.</p>
+    const { shown } = useHomeOnce(next, 3)
+    if (!board.ready) return null
+    if (shown.length === 0) return <p className="muted">لا شيء هنا الآن.</p>
     return (
       <ul>
-        {next.slice(0, 3).map((task) => (
+        {shown.map((task) => (
           <TaskLine key={task.id} task={task} onToggle={board.toggle} meta={spots.find((spot) => spot.value === board.spotOf(task)).label} />
         ))}
       </ul>

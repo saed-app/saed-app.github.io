@@ -36,7 +36,7 @@ export function usePlacedTasks(DATA) {
     const before = new Map(tasksStore().value.items.map((item) => [item.id, item.in]))
     const now = Date.now()
     setItems((all) => rows.reduce((list, [id, change], index) => putIn(list, id, tool, { at: now + index, ...change }), all))
-    showToast('تمت تعبئة القالب.', () => {
+    showToast('تمت إضافة المهام.', () => {
       const ids = new Set(rows.map(([id]) => id))
       setItems((all) => all.map((item) => (ids.has(item.id) ? { ...item, in: before.get(item.id) } : item)))
       onUndo?.()
