@@ -66,7 +66,7 @@ export function Page() {
             const checked = week.steps.includes(step.id)
             return (
               <li className={`item${checked ? ' is-done' : ''}`} key={step.id}>
-                <Check round={false} checked={checked} label={step.text} onChange={() => change({ steps: checked ? week.steps.filter((id) => id !== step.id) : [...week.steps, step.id] })} />
+                <Check checked={checked} label={step.text} onChange={() => change({ steps: checked ? week.steps.filter((id) => id !== step.id) : [...week.steps, step.id] })} />
                 <span className="item-title">{step.text}</span>
               </li>
             )

@@ -1,13 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA } from './logic.js'
 import { Home, Page, Settings, Stats } from './views.jsx'
 
 function HabitsLine(props) {
   return (
-    <Svg {...props}>
-      <circle cx="12" cy="12" r="8.500" />
-      <path d="M8.300 12.300l2.500 2.500 4.900-5.200" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink-line" d="M4.3 11.2a7.8 7.8 0 0 1 13.5-4.3l1.2 1.3M19.3 3.8v4.6h-4.6M19.7 12.8a7.8 7.8 0 0 1-13.5 4.3L5 15.8M4.7 20.2v-4.6h4.6" strokeWidth="2.4" />
+      <circle className="mark" cx="12" cy="12" r="2.7" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +25,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'عادة جديدة',
+  today: true,
   alerts,
   wide: true,
   group: 'basics',

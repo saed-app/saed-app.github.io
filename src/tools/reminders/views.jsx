@@ -86,7 +86,7 @@ export function Page() {
 
   return (
     <div className="tool-body stack">
-      {all.length === 0 && <Empty title="بماذا نذكّرك؟" text="اكتبه واختر وقته، ولو بعد 37 يوماً أو كل شهر." action="تذكير جديد" onAction={create} />}
+      {all.length === 0 && <Empty title="بماذا نذكّرك؟" text="اكتبه واختر وقته، ولو بعد 37 يوماً أو كل شهر." />}
       {missed.length > 0 && <Section title="حان وقتها" count={missed.length} className="is-late">{rows(missed)}</Section>}
       {coming.length > 0 && <Section title="القادمة" count={coming.length}>{rows(coming)}</Section>}
       {draft && (
@@ -122,9 +122,9 @@ export function Stats() {
 
 export function Home() {
   const [data, , ready] = useToolData(DATA.key, DATA.defaults)
-  const { relativeDay } = useDates()
+  const { today } = useDates()
   if (!ready) return null
-  const next = sorted(data.items, Date.now()).slice(0, 3)
-  if (!next.length) return <p className="muted">لا تذكيرات قادمة.</p>
-  return <ul className="stack-s">{next.map((item) => <li key={item.id}><span className="item-title">{item.text}</span><span className="item-meta">{relativeDay(item.next)}، {formatTime(item.time)}</span></li>)}</ul>
+  const next = sorted(data.items, Date.now()).filter((item) => item.next <= today)
+  if (!next.length) return <p className="muted">لا تذكيرات اليوم.</p>
+  return <ul className="stack-s">{next.map((item) => <li key={item.id}><span className="item-title">{item.text}</span><span className="item-meta">{formatTime(item.time)}</span></li>)}</ul>
 }

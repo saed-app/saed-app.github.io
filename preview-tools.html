@@ -157,7 +157,7 @@
 
       window.addEventListener('pagehide', restore)
 
-      function addFrame(parent, { width, height, scale, route, openBar, caption }) {
+      function addFrame(parent, { width, height, scale, route, caption }) {
         const wrap = document.createElement('div')
         const box = document.createElement('div')
         box.className = 'frame-box'
@@ -179,7 +179,6 @@
             const style = doc.createElement('style')
             style.textContent = '.splash { display: none !important; }'
             doc.head.append(style)
-            if (openBar) doc.querySelector('.bar-arrow')?.click()
             pending -= 1
             if (pending === 0) restore()
           }, 200)
@@ -195,7 +194,7 @@
       const phones = document.getElementById('phones')
       const laptops = document.getElementById('laptops')
       for (const [parent, size] of [[phones, { width: 390, height: 844, scale: 0.62 }], [laptops, { width: 1440, height: 900, scale: 0.42 }]]) {
-        addFrame(parent, { ...size, route: '/', openBar: true, caption: 'شريط الأدوات' })
+        addFrame(parent, { ...size, route: '/tools', caption: 'أدواتي' })
         addFrame(parent, { ...size, route: '/store', caption: 'المتجر' })
         addFrame(parent, { ...size, route: `/tool/${tools[0].id}`, caption: 'عنوان الأداة' })
       }

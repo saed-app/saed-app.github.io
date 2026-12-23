@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function ContactsLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.5 20.5c0-4 3.2-6 7.5-6s7.5 2 7.5 6" />
-    </Svg>
+    <SolidSvg {...props}>
+      <circle className="ink" cx="12" cy="7.6" r="4.6" />
+      <path className="ink" d="M3.8 20.5c0-4 3.6-6.6 8.2-6.6s8.2 2.6 8.2 6.6a1 1 0 0 1-1 1H4.8a1 1 0 0 1-1-1z" />
+      <path className="mark" d="M12 14.4l1.7 1.8-1.7 5-1.7-5z" />
+    </SolidSvg>
   )
 }
 
@@ -23,6 +25,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف شخصاً',
   wide: true,
   group: 'flow',
   order: 15,

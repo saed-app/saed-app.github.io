@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function ChecklistsLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M9 4.5H5.5v16h13v-16H15M9 3h6v3.5H9zM8.5 13.5l2.3 2.3 4.7-4.8" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="ink" x="4" y="2.5" width="16" height="19" rx="3" />
+      <path className="mark-line" d="M14.2 8.1l1.3 1.3 2.1-2.5M14.2 14.9l1.3 1.3 2.1-2.5" strokeWidth="1.9" />
+      <path className="cut-line" d="M7 8.3h4.3M7 15.1h4.3" strokeWidth="1.9" />
+    </SolidSvg>
   )
 }
 
@@ -24,6 +26,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'إجراء جديد',
+  today: true,
   group: 'flow',
   order: 45,
 }

@@ -1,12 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA, tick } from './logic.js'
 import { Home, Page, Settings, Stats } from './views.jsx'
 
 function PomodoroLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M12 7c-5 0-8 2.6-8 6.8C4 18 7.4 21 12 21s8-3 8-7.2C20 9.6 17 7 12 7zM12 7c0-2 .8-3.4 2.6-4M8.5 5.2 12 7l3.8-1.2" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink" d="M12 6.9c-5.2-1.6-9 1.5-9 6.6 0 4.8 4 8 9 8s9-3.2 9-8c0-5.1-3.8-8.2-9-6.6z" />
+      <path className="mark halo" d="M12 8.6c-2 0-3.9-1-4.9-3 1.4-.5 2.7-.4 3.9.2.1-1.5.8-2.8 2.3-3.5.4 1.2.3 2.3-.1 3.3 1.2-.5 2.5-.4 3.7.1-1 1.9-2.9 2.9-4.9 2.9z" strokeWidth="1" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +26,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  today: true,
   alerts,
   tick,
   group: 'time',

@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function AbcdeLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 7h5M4 12h9M4 17h13M18 4v9M15 10l3 3 3-3" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="ink" x="3" y="3" width="18" height="18" rx="3.5" />
+      <path className="cut-line" d="M12 11v6.7" strokeWidth="2.5" />
+      <path className="mark-line" d="M13.5 5.6c-1.7-.9-3.3.1-2.9 1.5.3.9 1.5 1 2.7.6l-3 1.2" strokeWidth="1.5" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +27,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف مهمة',
+  today: true,
   group: 'priority',
   order: 24,
 }

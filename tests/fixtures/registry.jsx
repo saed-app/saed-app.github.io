@@ -23,6 +23,9 @@ export const tools = [
     Settings: () => <p>محتوى إعدادات الأداة</p>,
     Stats: () => <p>محتوى إحصائيات الأداة</p>,
     supportsAdd: true,
+    addLabel: 'عنصر جديد',
+    today: true,
+    Home: () => <p>ملخص الأداة الجاهزة</p>,
     order: 1,
   },
   {
@@ -32,6 +35,7 @@ export const tools = [
     family: 'clay',
     Icon,
     Page: () => <p>صفحة غير جاهزة</p>,
+    Home: () => <p>ملخص لا يخص اليوم</p>,
     order: 2,
   },
 ]

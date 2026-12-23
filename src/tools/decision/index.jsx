@@ -1,11 +1,14 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function DecisionLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink-line" d="M12 3.5v16.5M7.5 20.5h9M5 6.3h14" strokeWidth="2.4" />
+      <path className="ink-line" d="M5 6.3L2.8 13M5 6.3L7.2 13M19 6.3L16.8 13M19 6.3l2.2 6.7" strokeWidth="1.4" />
+      <path className="ink" d="M1.5 12.7h7a3.5 3.5 0 0 1-7 0z" />
+      <path className="mark" d="M15.5 12.7h7a3.5 3.5 0 0 1-7 0z" />
+    </SolidSvg>
   )
 }
 
@@ -24,6 +27,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'قرار جديد',
   group: 'think',
   order: 60,
 }

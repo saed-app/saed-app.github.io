@@ -40,7 +40,7 @@ export function Page() {
           <ul className="list">
             {rows.map((row) => (
               <li className={`item${row.done ? ' is-done' : ''}`} key={row.id}>
-                <Check round={false} checked={row.done} label={row.text} onChange={(on) => change((item) => ({ rows: patchItem(item.rows, row.id, { done: on }) }))} />
+                <Check checked={row.done} label={row.text} onChange={(on) => change((item) => ({ rows: patchItem(item.rows, row.id, { done: on }) }))} />
                 <span className="item-title grow">{row.text}</span>
                 <IconAction label={`حذف ${row.text}`} onClick={() => drop([row], 'تم الحذف.')}><CloseIcon size={18} /></IconAction>
               </li>
@@ -61,7 +61,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {records.items.length === 0 ? (
-        <Empty title="قائمة لكل شيء" text="ما تجهزه للعرض، أو ما تشتريه للمكتب، أو من تتصل بهم." action="قائمة جديدة" onAction={create} />
+        <Empty title="قائمة لكل شيء" text="ما تجهزه للعرض، أو ما تشتريه للمكتب، أو من تتصل بهم." />
       ) : (
         <div className="note-grid">
           {records.items.map((item) => {

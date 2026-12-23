@@ -145,7 +145,7 @@ export function createBuckets({ id, DATA, spots: original, layout, daily = false
 
     return (
       <div className="tool-body stack">
-        {board.placed.length === 0 && <Empty {...empty} action="أضف مهمة" onAction={() => create()} />}
+        {board.placed.length === 0 && <Empty {...empty} />}
         {board.leftover.length > 0 && (
           <div className="notice">
             <p className="grow">بقي من خطة سابقة {countOf(board.leftover.length, WORDS.task)}.</p>

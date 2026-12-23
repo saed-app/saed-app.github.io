@@ -33,7 +33,7 @@ export function Page() {
 
   return (
     <div className="tool-body stack">
-      {data.items.length === 0 && <Empty title="أسبوعك الثابت" text="أضف ما يتكرر كل أسبوع مرة واحدة، واختر أيامه." action="أضف إلى الجدول" onAction={create} />}
+      {data.items.length === 0 && <Empty title="أسبوعك الثابت" text="أضف ما يتكرر كل أسبوع مرة واحدة، واختر أيامه." />}
       <div className="week-days"><ToolChoice label="اليوم" options={days.map((day) => ({ value: day, label: weekdayName(day) }))} value={selected} onChange={setPicked} /></div>
       <div className="week-grid" style={{ '--count': days.length }}>
         {days.map((day) => {

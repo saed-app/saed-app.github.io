@@ -1,11 +1,12 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function LinksLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L11.6 6.700M14 10a4 4 0 0 0-5.7 0l-3.100 3.100a4 4 0 0 0 5.700 5.700l1.500-1.500" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink-line" d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.2 1.2" strokeWidth="2.9" />
+      <path className="mark-line" d="M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.2-1.2" strokeWidth="2.9" />
+    </SolidSvg>
   )
 }
 
@@ -23,6 +24,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف رابطاً',
   wide: true,
   group: 'basics',
   order: 16,

@@ -1,13 +1,14 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA } from './logic.js'
 import { Home, Page, Settings, Stats } from './views.jsx'
 
 function NotesLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M7 3.800h7.500L19 8.300V18a2.200 2.200 0 0 1-2.200 2.200H7A2.200 2.200 0 0 1 4.800 18V6A2.200 2.200 0 0 1 7 3.800z" />
-      <path d="M14.200 4v4.500H19M8.500 12.500h7M8.500 16h4.500" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink" d="M7 2.5h7.2L20 8.3v10.2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3z" />
+      <path className="mark halo" d="M14.2 2.5L20 8.3h-4.3a1.5 1.5 0 0 1-1.5-1.5z" strokeWidth="1.2" />
+      <path className="cut-line" d="M8 12.7h8M8 16.7h5" strokeWidth="1.8" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +26,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'اكتب ملاحظة',
   wide: true,
   group: 'basics',
   order: 2,

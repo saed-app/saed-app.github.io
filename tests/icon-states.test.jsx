@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { clickButton, renderApp } from './helpers.jsx'
 
 vi.mock('../src/tools/registry.js', () => import('./fixtures/registry.jsx'))
@@ -22,9 +22,9 @@ const toolIconIsPlain = (element) => {
 }
 
 describe('أيقونات الأدوات بلا امتلاء', () => {
-  it('شريط الأدوات: الأداة المفتوحة وغيرها برسم واحد', async () => {
+  it('«أدواتي»: كل الأدوات برسم واحد', async () => {
     useScreen(375)
-    await renderApp({ route: '/tool/ready', tools: ['ready', 'soon'] })
+    await renderApp({ route: '/tools', tools: ['ready', 'soon'] })
     expect(toolIconIsPlain(button('أداة جاهزة'))).toBe(true)
     expect(toolIconIsPlain(button('أداة غير جاهزة'))).toBe(true)
   })
@@ -35,7 +35,7 @@ describe('أيقونات الأدوات بلا امتلاء', () => {
     expect(toolIconIsPlain(document.querySelector('.page-header'))).toBe(true)
     first.unmount()
     const second = await renderApp({ route: '/store', tools: ['ready'] })
-    expect(toolIconIsPlain(document.querySelector('.store-card'))).toBe(true)
+    expect(toolIconIsPlain(document.querySelector('.store-row'))).toBe(true)
     second.unmount()
     await renderApp({ route: '/store/ready', tools: ['ready'] })
     expect(toolIconIsPlain(document.querySelector('.store-hero'))).toBe(true)
@@ -43,48 +43,28 @@ describe('أيقونات الأدوات بلا امتلاء', () => {
 })
 
 describe('حالتا أيقونات الواجهة', () => {
-
-  it('لا يُحذف مؤشر الأداة المفتوحة', async () => {
+  it('الزر المضاء هو المكان المفتوح وحده', async () => {
     useScreen(375)
     await renderApp({ route: '/tool/ready', tools: ['ready'] })
-    expect(button('أداة جاهزة').classList.contains('is-active')).toBe(true)
+    expect(stateOf(button('أدواتي'))).toBe('true')
+    expect(stateOf(button('ضبط أداة جاهزة'))).toBe('false')
+    clickButton('ضبط أداة جاهزة')
+    await waitFor(() => expect(stateOf(button('ضبط أداة جاهزة'))).toBe('true'))
+    expect(stateOf(button('أدواتي'))).toBe('false')
+    expect(stateOf(button('حصيلة أداة جاهزة'))).toBe('false')
   })
 
-  it('زر الإعدادات Fill في صفحة الإعدادات فقط', async () => {
-    useScreen(375)
-    await renderApp({ route: '/tool/ready', tools: ['ready'] })
-    expect(stateOf(button('إعدادات الأداة'))).toBe('false')
-    clickButton('إعدادات الأداة')
-    await waitFor(() => expect(stateOf(button('إعدادات الأداة'))).toBe('true'))
-    expect(stateOf(button('إحصائيات الأداة'))).toBe('false')
-  })
-
-  it('زر الإحصائيات Fill في صفحة الإحصائيات', async () => {
+  it('«حصيلة» مضاءة في صفحتها', async () => {
     useScreen(375)
     await renderApp({ route: '/tool/ready/stats', tools: ['ready'] })
-    expect(stateOf(button('إحصائيات الأداة'))).toBe('true')
+    expect(stateOf(button('حصيلة أداة جاهزة'))).toBe('true')
   })
 
-  it('اللابتوب: زر الإحصائيات في العنوان Fill عند فتحها', async () => {
+  it('اللابتوب: المكان المفتوح معلَّم في العمود وفي عنوان الأداة', async () => {
     useScreen(1440)
     await renderApp({ route: '/tool/ready/stats', tools: ['ready'] })
-    expect(stateOf(button('إحصائيات الأداة'))).toBe('true')
-  })
-
-  it('اللابتوب: الصفحة المفتوحة في عمود الإعدادات Fill', async () => {
-    useScreen(1440)
-    await renderApp()
-    expect(stateOf(button('الدعم'))).toBe('false')
-    fireEvent.click(button('الدعم'))
-    await screen.findByRole('heading', { name: 'الدعم' })
-    clickButton('رجوع')
-    await screen.findByRole('heading', { name: 'الإعدادات' })
-    expect(stateOf(button('الدعم'))).toBe('false')
-  })
-
-  it('اللابتوب: سطر المتجر Fill عندما يكون المتجر مفتوحاً', async () => {
-    useScreen(1440)
-    await renderApp({ route: '/store' })
-    expect(stateOf(button('المتجر'))).toBe('true')
+    expect(button('أداة جاهزة').getAttribute('aria-current')).toBe('page')
+    expect(button('حصيلة أداة جاهزة').getAttribute('aria-current')).toBe('page')
+    expect(button('ضبط أداة جاهزة').getAttribute('aria-current')).toBeNull()
   })
 })

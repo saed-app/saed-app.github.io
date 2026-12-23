@@ -1,11 +1,14 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function ProjectsLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M3.5 6.5h6l2 2.5h9V19h-17zM8 14h8" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink-line" d="M8.4 7V5.6a2.1 2.1 0 0 1 2.1-2.1h3a2.1 2.1 0 0 1 2.1 2.1V7" strokeWidth="2" />
+      <rect className="ink" x="2.5" y="7" width="19" height="13.5" rx="3" />
+      <path className="cut-line" d="M2.5 13.3h19" strokeWidth="1.5" />
+      <rect className="mark halo" x="9.9" y="11.3" width="4.2" height="4" rx="1.2" strokeWidth="1.2" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +28,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'مشروع جديد',
+  today: true,
   wide: true,
   group: 'flow',
   order: 42,

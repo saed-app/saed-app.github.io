@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function JournalLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M6 3.500h12.500v17H6a1.500 1.500 0 0 1-1.500-1.500V5A1.500 1.500 0 0 1 6 3.500zM8.500 3.500v17M11.500 8h4M11.500 12h4" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="ink" x="4" y="2.5" width="16" height="19" rx="2.6" />
+      <path className="cut-line" d="M16.6 2.5v19" strokeWidth="1.4" />
+      <path className="mark" d="M7 2.5h4.4v7.6l-2.2-1.8L7 10.1z" />
+    </SolidSvg>
   )
 }
 

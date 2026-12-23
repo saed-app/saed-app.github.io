@@ -42,7 +42,7 @@ export function Page() {
         <TextInput placeholder="مثل: دخل العملاء، أو سبب التأخير" maxLength={80} value={data.question} onChange={(event) => update({ question: event.target.value })} />
       </Field>
       {rows.length === 0 ? (
-        <Empty title="القليل يصنع الكثير" text="اكتب الأسباب أو العملاء أو المنتجات، ومع كل واحد رقمه، لتعرف أين تركز." action="أضف رقماً" onAction={create} />
+        <Empty title="القليل يصنع الكثير" text="اكتب الأسباب أو العملاء أو المنتجات، ومع كل واحد رقمه، لتعرف أين تركز." />
       ) : (
         <>
           <div className="hero-card is-accent">

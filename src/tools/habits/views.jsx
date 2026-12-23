@@ -95,7 +95,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {data.habits.length === 0 ? (
-        <Empty title="ابدأ بعادة صغيرة" text="اسم وأيام ووقت، ثم علّمها كل يوم." action="عادة جديدة" onAction={() => open(emptyHabit())} />
+        <Empty title="ابدأ بعادة صغيرة" text="اسم وأيام ووقت، ثم علّمها كل يوم." />
       ) : (
         <>
           <Section title="اليوم"><TodayList data={data} update={update} today={today} onOpen={edit} /></Section>

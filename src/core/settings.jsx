@@ -12,6 +12,7 @@ const DEFAULTS = {
   notifications: false,
   tourSeen: false,
   homeDate: 'hijri',
+  theme: 'light',
 }
 
 const FONT_SIZES = ['small', 'medium', 'large']
@@ -28,6 +29,14 @@ export function applyFontSize(fontSize) {
   document.documentElement.dataset.fontSize = fontSize
 }
 
+export function applyTheme(theme) {
+  const root = document.documentElement
+  root.dataset.theme = theme
+  // شريط المتصفح في الجوال بلون خلفية التطبيق
+  const background = getComputedStyle(root).getPropertyValue('--bg').trim()
+  if (background) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)
+}
+
 // الإعدادات العامة للتطبيق كله. أما إعدادات كل أداة فتبقى في صفحتها
 export function SettingsProvider({ initialSettings, children }) {
   const [settings, setSettings] = useState(initialSettings)
@@ -40,6 +49,7 @@ export function SettingsProvider({ initialSettings, children }) {
       latest.current = next
       setSettings(next)
       if (patch.fontSize) applyFontSize(patch.fontSize)
+      if (patch.theme) applyTheme(patch.theme)
       storage.set(STORAGE_KEY, next).catch((error) => {
         console.warn('تعذر حفظ الإعدادات', error)
       })

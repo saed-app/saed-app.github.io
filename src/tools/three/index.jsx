@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function ThreeLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M12 3.5 15 9H9zM6 14l3 5.5H3zM18 14l3 5.5h-6z" />
-    </Svg>
+    <SolidSvg {...props}>
+      <circle className="mark" cx="12" cy="7" r="4.5" />
+      <circle className="ink" cx="6.5" cy="16.8" r="4.5" />
+      <circle className="ink" cx="17.5" cy="16.8" r="4.5" />
+    </SolidSvg>
   )
 }
 
@@ -24,6 +26,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  today: true,
   group: 'review',
   order: 52,
 }

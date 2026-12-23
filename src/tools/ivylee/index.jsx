@@ -1,11 +1,16 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function IvyleeLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M10 6h10M10 12h10M10 18h10M4 4.5 5.5 4v4M4 16.5c0-1 2.5-1 2.5.3 0 1-2.5 1.7-2.5 3.2h2.6" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="mark" x="12.7" y="3" width="8.3" height="4.9" rx="1.5" />
+      <rect className="ink" x="3" y="3" width="8.3" height="4.9" rx="1.5" />
+      <rect className="ink" x="12.7" y="9.55" width="8.3" height="4.9" rx="1.5" />
+      <rect className="ink" x="3" y="9.55" width="8.3" height="4.9" rx="1.5" />
+      <rect className="ink" x="12.7" y="16.1" width="8.3" height="4.9" rx="1.5" />
+      <rect className="ink" x="3" y="16.1" width="8.3" height="4.9" rx="1.5" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +30,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  today: true,
   group: 'priority',
   order: 23,
 }

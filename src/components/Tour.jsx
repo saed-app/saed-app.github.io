@@ -1,69 +1,60 @@
 import { useEffect, useRef, useState } from 'react'
 import { tools } from '../tools/registry.js'
-import {
-  ChartIcon,
-  ChevronUpIcon,
-  GearIcon,
-  HandIcon,
-  PlusIcon,
-  SidebarIcon,
-  SlidersIcon,
-  StoreIcon,
-} from './Icons.jsx'
-import ToolTile, { tileStyle } from './ToolTile.jsx'
+import BrandName from './BrandName.jsx'
+import { DayIcon, HandIcon, MineIcon, PlusIcon, ShopIcon, SidebarIcon, TallyIcon, TuneIcon } from './Icons.jsx'
+import Logo from './Logo.jsx'
 import { useIsLaptop } from '../core/viewport.js'
 
-// الدليل التعريفي: شاشات متتالية، في كل منها جوال يعرض نسخة مبسطة من التطبيق ويد تشير إلى المكان المقصود.
-// المواضع x وy نسبة مئوية داخل شاشة الجوال.
+// الدليل التعريفي: شاشات متتالية، في كل منها جهاز يعرض نسخة مبسطة من التطبيق ويد تشير إلى المكان المقصود.
+// المواضع x وy نسبة مئوية داخل الشاشة. وon الزر المضاء في الشريط السفلي أو العمود.
 const STEPS = [
   {
     screen: 'empty',
-    hand: { x: 50, y: 53 },
+    hand: { x: 76, y: 31 },
     title: 'أضف أدواتك',
     text: 'ابدأ من هنا، واختر ما تحتاجه.',
   },
   {
     screen: 'store',
-    hand: { x: 50, y: 19 },
+    on: 'store',
+    hand: { x: 60, y: 25 },
     title: 'المتجر',
     text: 'اضغط أي أداة، ثم أضفها إلى أدواتك.',
   },
   {
-    screen: 'home',
-    hand: { x: 13, y: 92 },
-    title: 'المتجر دائماً قريب',
-    text: 'تصل إليه من هذا الزر متى شئت.',
-  },
-  {
-    screen: 'sheet',
-    hand: { x: 85, y: 16 },
+    screen: 'tools',
+    on: 'tools',
+    hand: { x: 90, y: 95 },
     title: 'كل أدواتك هنا',
-    text: 'اضغط السهم ليظهر شريطها، ثم اختر ما تريد.',
+    text: 'افتح «أدواتي»، ثم اختر ما تريد.',
   },
   {
-    screen: 'sheet',
-    hand: { x: 85, y: 23 },
+    screen: 'tools',
+    on: 'tools',
+    hand: { x: 82, y: 25 },
     drag: true,
     title: 'رتّب أدواتك',
     text: 'اضغط مطولاً على أداة واسحبها.',
   },
   {
-    screen: 'home',
-    hand: { x: 50, y: 92 },
-    title: 'صفحة الأداة',
-    text: 'زر + هو صفحتها الأساسية: تكتب ملاحظة، أو تبدأ مهامك.',
+    screen: 'tool',
+    on: 'tools',
+    hand: { x: 60, y: 83 },
+    title: 'اكتب بسرعة',
+    text: 'اضغط هذا السطر أسفل الأداة وابدأ الكتابة.',
+  },
+  {
+    screen: 'tool',
+    on: 'settings',
+    hand: { x: 70, y: 95 },
+    title: 'ضبط وحصيلة',
+    text: '«ضبط» يغيّر خيارات الأداة، و«حصيلة» تعرض ما أنجزته.',
   },
   {
     screen: 'home',
-    hand: { x: 68, y: 92 },
-    title: 'إعدادات الأداة وإحصائياتها',
-    text: 'إعداداتها على يمين +، وإحصائياتها على يساره.',
-  },
-  {
-    screen: 'home',
-    hand: { x: 87, y: 7 },
+    hand: { x: 70, y: 95 },
     title: 'إعدادات التطبيق',
-    text: 'المظهر والقفل والدعم، تجدها كلها هنا.',
+    text: 'وأنت في الرئيسية، يفتح «ضبط» المظهر والقفل والدعم.',
   },
 ]
 
@@ -71,236 +62,139 @@ const STEPS = [
 const LAPTOP_STEPS = [
   {
     screen: 'empty',
-    hand: { x: 50, y: 51 },
+    hand: { x: 64, y: 30 },
     title: 'أضف أدواتك',
     text: 'ابدأ من هنا، واختر ما تحتاجه.',
   },
   {
     screen: 'store',
-    hand: { x: 82, y: 25 },
+    on: 'store',
+    hand: { x: 58, y: 28 },
     title: 'المتجر',
     text: 'اضغط أي أداة، ثم أضفها إلى أدواتك.',
   },
   {
-    screen: 'panel',
-    hand: { x: 95, y: 8 },
-    title: 'إعدادات التطبيق',
-    text: 'في العمود على اليمين، وهذا الزر يغلقه ويفتحه.',
-  },
-  {
-    screen: 'panel',
-    hand: { x: 84, y: 28 },
-    title: 'المتجر دائماً قريب',
-    text: 'تجده في عمود الإعدادات.',
-  },
-  {
-    screen: 'strip',
-    hand: { x: 50, y: 95 },
+    screen: 'home',
+    hand: { x: 86, y: 50 },
     title: 'كل أدواتك هنا',
-    text: 'اضغط السهم ليرتفع شريطها، ومرة أخرى ليعود.',
+    text: 'في العمود على اليمين، وتفتح أي أداة بضغطة.',
   },
   {
-    screen: 'strip',
-    hand: { x: 73, y: 83 },
+    screen: 'tools',
+    on: 'tools',
+    hand: { x: 62, y: 27 },
     drag: true,
     title: 'رتّب أدواتك',
-    text: 'اضغط مطولاً على أداة واسحبها.',
+    text: 'من صفحة «أدواتي»: اضغط مطولاً على أداة واسحبها.',
   },
   {
     screen: 'tool',
-    hand: { x: 5, y: 21 },
-    title: 'صفحة الأداة',
-    text: 'صفحتها في الوسط، وزر إحصائياتها في أعلاها.',
+    hand: { x: 9, y: 9 },
+    title: 'ضبط وحصيلة',
+    text: '«ضبط» يغيّر خيارات الأداة، و«حصيلة» تعرض ما أنجزته.',
   },
   {
-    screen: 'tool',
-    hand: { x: 87, y: 38 },
-    title: 'إعدادات الأداة',
-    text: 'تجدها في البطاقة بجانب الأداة.',
+    screen: 'home',
+    hand: { x: 88, y: 94 },
+    title: 'إعدادات التطبيق',
+    text: 'المظهر والقفل والدعم، تجدها كلها هنا.',
+  },
+  {
+    screen: 'home',
+    hand: { x: 96, y: 6 },
+    title: 'مساحة أوسع',
+    text: 'هذا الزر يغلق العمود ويفتحه.',
   },
 ]
 
-const STORE_TOOLS = tools.slice(0, 3)
-const SHEET_TOOLS = tools.slice(0, 8)
-const LAPTOP_STORE_TOOLS = tools.slice(0, 6)
+const GRID_TOOLS = tools.slice(0, 9)
+const LIST_TOOLS = tools.slice(0, 4)
 
-function MockTopBar({ isLaptop }) {
-  return (
-    <div className="mock-topbar">
-      <span />
-      <span className="mock-title">ساعد</span>
-      <span className="mock-icon">
-        {isLaptop ? <SidebarIcon size={14} /> : <GearIcon size={14} />}
-      </span>
-    </div>
-  )
-}
+const MockLine = ({ short }) => <span className={`mock-line${short ? ' is-short' : ''}`} />
 
-function MockBottomBar({ arrowUp }) {
-  return (
-    <div className="mock-bar">
-      <span style={arrowUp ? { visibility: 'hidden' } : undefined}>
-        <ChevronUpIcon size={15} />
-      </span>
-      <span>
-        <SlidersIcon size={15} />
-      </span>
-      <span className="mock-bar-add">
-        <PlusIcon size={15} />
-      </span>
-      <span>
-        <ChartIcon size={15} />
-      </span>
-      <span>
-        <StoreIcon size={15} />
-      </span>
-    </div>
-  )
-}
-
-function MockArrow() {
-  return (
-    <span className="mock-arrow">
-      <ChevronUpIcon size={13} />
-    </span>
-  )
-}
-
-function MockLaptopScreen({ screen, drag }) {
+function MockContent({ screen, drag }) {
   if (screen === 'store') {
     return (
-      <div className="mock-store is-grid">
-        {LAPTOP_STORE_TOOLS.map((tool) => (
-          <div className="mock-card" key={tool.id}>
-            <ToolTile tool={tool} />
-            <span className="mock-card-text">
-              <span className="mock-line" />
-              <span className="mock-line is-short" />
-            </span>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  if (screen === 'tool') {
-    return (
       <>
-        <div className="mock-tool-head">
-          {tools[0] && <ToolTile tool={tools[0]} />}
-          <span className="mock-line is-short" />
-          <span className="mock-tool-actions">
-            <span className="mock-icon">
-              <ChartIcon size={13} />
-            </span>
+        <span className="mock-title">المتجر</span>
+        {LIST_TOOLS.map((tool) => (
+          <span className="mock-row" key={tool.id}>
+            <tool.Icon size={18} />
+            <MockLine short />
           </span>
-        </div>
-        <div className="mock-tool-body">
-          <div className="mock-tool-side">
-            <span className="mock-line" />
-            <span className="mock-line is-short" />
-            <span className="mock-line" />
-          </div>
-          <div className="mock-tool-main">
-            <span className="mock-line" />
-            <span className="mock-line" />
-            <span className="mock-line is-short" />
-          </div>
-        </div>
-        <MockArrow />
+        ))}
       </>
     )
   }
-
+  if (screen === 'tools') {
+    return (
+      <>
+        <span className="mock-title">أدواتي</span>
+        <span className="mock-tools">
+          {GRID_TOOLS.map((tool, index) => (
+            <span key={tool.id} className={drag && index < 2 ? `is-swap-${'ab'[index]}` : undefined}>
+              <tool.Icon size={24} />
+            </span>
+          ))}
+        </span>
+      </>
+    )
+  }
+  if (screen === 'empty') {
+    return (
+      <>
+        <span className="mock-title">أهلاً بك</span>
+        <span className="mock-add">أضف أداة</span>
+      </>
+    )
+  }
   return (
     <>
-      <div className="mock-home">
-        <span className="mock-line" />
-        <span className="mock-line is-short" />
-        {screen === 'empty' && (
-          <>
-            <span className="mock-plus">
-              <PlusIcon size={30} />
-            </span>
-            <span className="mock-label">أضف أداة</span>
-          </>
-        )}
-      </div>
-      {screen === 'strip' && (
-        <div className="mock-sheet is-laptop">
-          {LAPTOP_STORE_TOOLS.map((tool, index) => {
-            const swap = drag && index === 0 ? ' is-swap-a' : drag && index === 1 ? ' is-swap-b' : ''
-            return (
-              <span key={tool.id} className={`tool-tile${swap}`} data-family={tool.family} style={tileStyle(tool)}>
-                <tool.Icon size={17} />
-              </span>
-            )
-          })}
-        </div>
-      )}
-      <MockArrow />
-      {screen === 'panel' && (
-        <>
-          <div className="mock-panel">
-            {['ملفي', 'المتجر', 'المظهر', 'الدعم', 'عن ساعد'].map((label) => (
-              <span className="mock-panel-row" key={label}>
-                {label}
-              </span>
-            ))}
-          </div>
-        </>
-      )}
+      <span className="mock-title">{screen === 'tool' ? tools[0]?.name : 'اليوم'}</span>
+      {[0, 1, 2].map((row) => (
+        <span className="mock-row" key={row}>
+          <span className="mock-box" />
+          <MockLine short={row === 1} />
+        </span>
+      ))}
     </>
   )
 }
 
-function MockScreen({ screen, drag }) {
-  if (screen === 'store') {
-    return (
-      <div className="mock-store">
-        {STORE_TOOLS.map((tool) => (
-          <div className="mock-card" key={tool.id}>
-            <ToolTile tool={tool} />
-            <span className="mock-card-text">
-              <span className="mock-line" />
-              <span className="mock-line is-short" />
-            </span>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
+function MockPhone({ screen, drag, on }) {
   return (
     <>
-      <div className="mock-home">
-        <span className="mock-line" />
-        <span className="mock-line is-short" />
-        {screen === 'empty' && (
-          <>
-            <span className="mock-plus">
-              <PlusIcon size={30} />
-            </span>
-            <span className="mock-label">أضف أداة</span>
-          </>
-        )}
-      </div>
-      {screen === 'sheet' && (
-        <div className="mock-sheet">
-          <span className="mock-sheet-arrow" style={{ transform: 'rotate(180deg)' }}>
-            <ChevronUpIcon size={15} />
-          </span>
-          {SHEET_TOOLS.map((tool, index) => {
-            const swap = drag && index === 0 ? ' is-swap-a' : drag && index === 1 ? ' is-swap-b' : ''
-            return (
-              <span key={tool.id} className={`tool-tile${swap}`} data-family={tool.family} style={tileStyle(tool)}>
-                <tool.Icon size={17} />
-              </span>
-            )
-          })}
+      <div className="mock-top"><BrandName /></div>
+      <div className="mock-page"><MockContent screen={screen} drag={drag} /></div>
+      <div className="mock-foot">
+        {screen === 'tool' && <div className="mock-write">{tools[0]?.addLabel}<PlusIcon size={13} /></div>}
+        <div className="mock-bar">
+          <MineIcon size={16} active={on === 'tools'} />
+          <TuneIcon size={16} active={on === 'settings'} />
+          <Logo size={18} />
+          <TallyIcon size={16} />
+          <ShopIcon size={16} active={on === 'store'} />
         </div>
-      )}
-      <MockBottomBar arrowUp={screen === 'sheet'} />
+      </div>
+    </>
+  )
+}
+
+function MockLaptop({ screen, drag, on }) {
+  return (
+    <>
+      <div className="mock-side">
+        <BrandName />
+        <span className="mock-side-row"><DayIcon size={13} active={screen === 'home'} />اليوم</span>
+        <span className="mock-side-row"><MineIcon size={13} active={on === 'tools'} />أدواتي</span>
+        {screen !== 'empty' && LIST_TOOLS.map((tool) => <span className="mock-side-row" key={tool.id}><tool.Icon size={13} />{tool.name}</span>)}
+        <span className="mock-side-row"><TuneIcon size={13} />الإعدادات</span>
+      </div>
+      <span className="mock-toggle"><SidebarIcon size={14} /></span>
+      <div className="mock-main mock-page">
+        {screen === 'tool' && <span className="mock-actions"><span>ضبط</span><span>حصيلة</span></span>}
+        <MockContent screen={screen} drag={drag} />
+      </div>
     </>
   )
 }
@@ -338,14 +232,9 @@ export default function Tour({ onClose }) {
       <div className={`tour-stage${isLaptop ? ' is-laptop' : ''}`}>
         <div className={`tour-phone${isLaptop ? ' is-laptop' : ''}`} aria-hidden="true">
           <div className="tour-screen" key={index}>
-            <MockTopBar isLaptop={isLaptop} />
-            {isLaptop ? (
-              <MockLaptopScreen screen={step.screen} drag={step.drag} />
-            ) : (
-              <MockScreen screen={step.screen} drag={step.drag} />
-            )}
+            {isLaptop ? <MockLaptop {...step} /> : <MockPhone {...step} />}
             <span className="tour-ripple" style={position} />
-            <span className={`tour-hand${step.drag ? (isLaptop ? ' is-drag' : ' is-drag-y') : ''}`} style={position}>
+            <span className={`tour-hand${step.drag ? ' is-drag' : ''}`} style={position}>
               <HandIcon />
             </span>
           </div>

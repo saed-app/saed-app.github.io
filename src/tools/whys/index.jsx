@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function WhysLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.100-1.5 2.3M12 18h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" />
-    </Svg>
+    <SolidSvg {...props}>
+      <circle className="ink" cx="12" cy="12" r="9.5" />
+      <path className="cut-line" d="M14.8 9.5a2.9 2.9 0 1 0-4.3 2.6c1 .6 1.5 1.1 1.5 2.1" strokeWidth="2.3" />
+      <circle className="mark" cx="12" cy="17.4" r="1.5" />
+    </SolidSvg>
   )
 }
 
@@ -24,6 +26,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'مشكلة جديدة',
   group: 'think',
   order: 61,
 }

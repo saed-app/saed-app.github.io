@@ -1,12 +1,14 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA } from './logic.js'
 import { Home, Page, Settings, Stats } from './views.jsx'
 
 function WaitingLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M7 3.5h10M7 20.5h10M8 3.5c0 5 8 5 8 8.5s-8 3.5-8 8.5M16 3.5c0 5-8 5-8 8.5s8 3.5 8 8.5" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink" d="M7.2 3.2h9.6v3.1c0 2.6-2.8 3.7-2.8 5.7s2.8 3.1 2.8 5.7v3.1H7.2v-3.1c0-2.6 2.8-3.7 2.8-5.7S7.2 8.9 7.2 6.3z" />
+      <path className="ink-line" d="M5.8 3.2h12.4M5.8 20.8h12.4" strokeWidth="2.6" />
+      <path className="mark" d="M9.2 18.7c.2-1.6 1.6-2.3 2.8-3.4 1.2 1.1 2.6 1.8 2.8 3.4z" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +27,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف طلباً',
+  today: true,
   alerts,
   group: 'flow',
   order: 43,

@@ -23,14 +23,14 @@ export function IconAction({ label, children, className = '', ...props }) {
   )
 }
 
-export function Check({ checked, onChange, label, round = true }) {
+export function Check({ checked, onChange, label }) {
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={checked}
       aria-label={label}
-      className={`check pressable${round ? ' is-round' : ''}${checked ? ' is-checked' : ''}`}
+      className={`check pressable${checked ? ' is-checked' : ''}`}
       onClick={(event) => {
         event.stopPropagation()
         onChange(!checked)
@@ -54,17 +54,12 @@ export function Section({ title, count, action, children, className = '' }) {
   )
 }
 
-export function Empty({ title, text, action, onAction }) {
+// الصفحة قبل أول عنصر. الإضافة من سطر الكتابة أسفلها أو من خانتها
+export function Empty({ title, text }) {
   return (
     <div className="empty">
       <h2>{title}</h2>
       {text && <p>{text}</p>}
-      {action && (
-        <Button onClick={onAction}>
-          <PlusIcon size={20} />
-          {action}
-        </Button>
-      )}
     </div>
   )
 }

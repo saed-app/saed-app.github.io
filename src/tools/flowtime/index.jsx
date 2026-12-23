@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function FlowtimeLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M3 8c3-3 6-3 9 0s6 3 9 0M3 14c3-3 6-3 9 0s6 3 9 0M3 20c3-3 6-3 9 0s6 3 9 0" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink-line" d="M3 6.5c3-2.8 6-2.8 9 0s6 2.8 9 0" strokeWidth="2.9" />
+      <path className="mark-line" d="M3 12.3c3-2.8 6-2.8 9 0s6 2.8 9 0" strokeWidth="2.9" />
+      <path className="ink-line" d="M3 18.1c3-2.8 6-2.8 9 0s6 2.8 9 0" strokeWidth="2.9" />
+    </SolidSvg>
   )
 }
 
@@ -24,6 +26,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  today: true,
   alerts,
   group: 'time',
   order: 31,

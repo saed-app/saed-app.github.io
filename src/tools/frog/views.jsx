@@ -102,7 +102,7 @@ export function Page() {
       </div>
       {state.data.showRest && rest.length > 0 && (
         <Section title={frog.doneAt ? 'بقية يومك' : 'بعدها'} count={rest.length}>
-          <ul className={`list${frog.doneAt ? '' : ' is-quiet'}`}>
+          <ul className="list">
             {rest.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} onOpen={openTask} />)}
           </ul>
         </Section>

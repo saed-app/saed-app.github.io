@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function MoscowLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 5h3v14H4zM10.5 5h3v10h-3zM17 5h3v6h-3z" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="mark" x="3" y="3.5" width="18" height="4.8" rx="1.6" />
+      <rect className="ink" x="8" y="9.9" width="13" height="4.8" rx="1.6" />
+      <rect className="ink" x="13" y="16.3" width="8" height="4.8" rx="1.6" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +27,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف مهمة',
+  today: true,
   wide: true,
   group: 'priority',
   order: 25,

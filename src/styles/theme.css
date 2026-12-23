@@ -1,58 +1,62 @@
 /* نظام تصميم ساعد: كل الألوان والأحجام والحركات هنا، وباقي التطبيق يقرأ منها فقط.
-   الشكل من «قهوة اليوم»: خلفية كريمية، وحبر كحلي للكتابة والحدود، وبرتقالي للتمييز، وزوايا حادة بظل صلب. */
+   شكل «قلم التظليل»: ورقة سكرية وكتابة بالحبر، وفواصل رفيعة بدل البطاقات، والخردلي للمهم فقط. */
 
 :root {
   color-scheme: light;
 
   /* الألوان */
-  --bg: #f3ebdd;
-  --surface: #ffffff;
-  --surface-2: color-mix(in srgb, var(--accent) 24%, var(--surface));
-  --text: #14213d;
-  --text-muted: color-mix(in srgb, var(--text) 75%, var(--bg));
-  --accent: #f08a5d;
-  --on-accent: #14213d;
-  --on-ink: #ffffff;
-  --danger: #a8362c;
+  --bg: #f8f5ee;
+  --surface: var(--bg);
+  --surface-2: color-mix(in srgb, var(--text) 5%, var(--bg));
+  --text: #1d1b18;
+  --text-muted: #645f56;
+  --accent: #dba511;
+  --on-accent: #1d1b18;
+  --highlight: #efca5c; /* قلم التظليل خلف الكتابة */
+  --on-ink: var(--bg);
+  --danger: #a32a20;
   --good: #1f7a4a;
-  --water: #7cc4d6;
   --hour: 64px;
-  --divider: color-mix(in srgb, var(--text) 18%, transparent);
-  --track: color-mix(in srgb, var(--text) 12%, var(--surface));
-  --overlay: color-mix(in srgb, var(--text) 50%, transparent);
+  --divider: #e0dacb;
+  --edge: color-mix(in srgb, var(--text) 55%, var(--bg));
+  --track: color-mix(in srgb, var(--text) 10%, var(--bg));
+  --overlay: rgb(0 0 0 / 0.38);
 
-  /* الحدود والظلال الصلبة دون تمويه */
-  --line: 2px solid var(--text);
-  --line-thick: 3px solid var(--text);
+  /* الحدود: حد رفيع لما يُضغط أو يُكتب فيه، وفاصل خفيف بين العناصر، وسطر بالحبر تحت الكتابة. ولا ظلال */
+  --line: 1px solid var(--edge);
+  --line-thick: 1px solid var(--edge);
   --line-thin: 1px solid var(--divider);
-  --shadow-s: 3px 3px 0 var(--text);
-  --shadow-m: 4px 4px 0 var(--text);
-  --shadow-l: 5px 5px 0 var(--text);
-  --shadow-accent: 4px 4px 0 var(--accent);
-  --shadow-pressed: 1px 1px 0 var(--text);
-  --shadow-accent-pressed: 2px 2px 0 var(--accent);
+  --line-ink: 2px solid var(--text);
+  --line-mark: 2px solid var(--accent);
+  --line-check: 1.5px solid var(--text); /* مربع الإنجاز */
 
-  /* الخطوط: العناوين والأزرار، والنصوص */
-  --font-heading: 'Lalezar', sans-serif;
-  --font-body: 'Rubik', sans-serif;
+  /* أيقونات الأدوات المصمتة: الحبر، ولمسة خردلية، وما يُقص من الشكل بلون الورقة */
+  --icon-ink: var(--text);
+  --icon-mark: var(--accent);
+  --icon-cut: var(--bg);
+
+  /* الخط */
+  --font-heading: 'Samim', sans-serif;
+  --font-body: 'Samim', sans-serif;
+  --font-brand: 'Reem Kufi', 'Samim', sans-serif;
   --fw-label: 400;
-  --fw-title: 400;
+  --fw-title: 700;
   --fw-strong: 700;
 
-  --fs-display: 2.25rem; /* التحية والأرقام الكبيرة */
-  --fs-title: 1.625rem; /* عنوان الصفحة */
-  --fs-section: 1.375rem; /* عنوان القسم */
-  --fs-label: 1.125rem; /* الأزرار وأسماء العناصر */
+  --fs-brand: 1.5625rem; /* اسم «ساعد» */
+  --fs-display: 1.875rem; /* اسم اليوم والأرقام الكبيرة */
+  --fs-title: 1.5625rem; /* عنوان الصفحة */
+  --fs-section: 1.1875rem; /* عنوان القسم */
+  --fs-label: 1.0625rem; /* الأزرار وأسماء العناصر */
   --fs-body: 1rem; /* النص والتفاصيل */
   --fs-input: max(16px, 1rem); /* أقل من 16 يجعل iPhone يكبّر الصفحة عند الكتابة */
-  --fs-small: max(13px, 0.8125rem); /* التواريخ والوسوم الصغيرة */
-  --fs-dhikr: 1.5rem;
+  --fs-small: max(13px, 0.875rem); /* التواريخ والوسوم الصغيرة */
+  --fs-bar: max(12px, 0.75rem); /* كلمات الشريط السفلي */
   --fs-mock: 11px; /* نصوص رسوم الدليل التعريفي */
 
   /* العربية تحتاج ارتفاع سطر أكبر: النصوص لا تقل عن 1.7، والعناوين حوالي 1.25 */
   --lh-body: 1.8;
   --lh-heading: 1.25;
-  --lh-dhikr: 2;
 
   /* الكلمة الإنجليزية داخل نص عربي تصغر قليلاً لتتناسق معه بصرياً */
   --fs-latin: 0.94em;
@@ -66,27 +70,18 @@
   --space-2xl: 40px;
   --page-gutter: 20px;
 
-  /* كل الزوايا حادة، إلا الدوائر وعلامة الزر الحالي في الشريط السفلي */
-  --radius: 0;
-  --radius-active: 13px;
+  /* كل الزوايا حادة، إلا الدوائر ومربع الإنجاز */
+  --radius-check: 3px;
 
   /* مفتاح التشغيل */
   --switch-on: #1f7a4a;
-  --switch-off: #ffffff;
+  --switch-off: var(--bg);
+  --switch-thumb-off: var(--edge);
+  --switch-thumb-on: #fbf9f4;
 
-  /* الشعار: حلقة بلون الحبر، والنقطة برتقالية */
-  --logo-ring: var(--text);
-  --logo-dot: var(--accent);
-
-  /* سماكة خط أيقونات الأدوات */
-  --tool-stroke: 1.9;
-  --on-tool: #ffffff;
-
-  /* مربع الأداة التي ليس لها لون خاص */
-  --tile-l: 0.92;
-  --tile-c: 0.03;
-  --tool-icon-l: 0.45;
-  --tool-icon-c: 0.085;
+  /* شعار «مساعد»: حلقة خردلية ونقطة بالحبر */
+  --logo-ring: var(--accent);
+  --logo-dot: var(--text);
 
   /* الحركة: ضغطة سريعة ثم عودة نابضة */
   --press-scale: 0.94;
@@ -101,6 +96,18 @@
     1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%,
     0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
   );
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #191714;
+  --text: #f1ecdf;
+  --text-muted: #aaa294;
+  --highlight: #73560a;
+  --danger: #f29a8c;
+  --good: #7fcf9f;
+  --divider: #37332b;
+  --overlay: rgb(0 0 0 / 0.6);
 }
 
 @media (min-width: 768px) {

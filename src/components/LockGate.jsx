@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLock } from '../core/lock.jsx'
+import BrandName from './BrandName.jsx'
 import PinPad from './PinPad.jsx'
 import WipeData from './WipeData.jsx'
 
@@ -15,7 +16,7 @@ function LockScreen() {
 
   return (
     <div className="lock-screen">
-      <div className="topbar-title">ساعد</div>
+      <BrandName />
       {forgot ? (
         <div className="lock-forgot">
           <WipeData onCancel={() => setForgot(false)} />

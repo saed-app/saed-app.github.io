@@ -52,7 +52,7 @@ export function Page() {
               const locked = data.inOrder && !checked && index > 0 && !current.checked.includes(current.steps[index - 1].id)
               return (
                 <li className={`item${checked && !edit ? ' is-done' : ''}${locked && !edit ? ' is-locked' : ''}`} key={step.id}>
-                  {edit ? <span className="rank-number">{index + 1}</span> : <Check round={false} checked={checked} label={step.text} onChange={() => !locked && change((list) => tickStep(list, step.id))} />}
+                  {edit ? <span className="rank-number">{index + 1}</span> : <Check checked={checked} label={step.text} onChange={() => !locked && change((list) => tickStep(list, step.id))} />}
                   <span className="item-title grow">{step.text}</span>
                   {edit && (
                     <span className="rank-tools">
@@ -79,7 +79,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {records.items.length === 0 ? (
-        <Empty title="لا تنسَ خطوة مرة أخرى" text="اكتب خطوات العمل الذي تكرره مرة واحدة، ثم اتبعها كل مرة." action="إجراء جديد" onAction={create} />
+        <Empty title="لا تنسَ خطوة مرة أخرى" text="اكتب خطوات العمل الذي تكرره مرة واحدة، ثم اتبعها كل مرة." />
       ) : (
         <div className="note-grid">
           {records.items.map((list) => (

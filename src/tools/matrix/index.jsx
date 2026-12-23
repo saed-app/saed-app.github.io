@@ -1,11 +1,14 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function MatrixLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 4h16v16H4zM12 4v16M4 12h16" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="mark" x="12.7" y="3" width="8.3" height="8.3" rx="2" />
+      <rect className="ink" x="3" y="3" width="8.3" height="8.3" rx="2" />
+      <rect className="ink" x="3" y="12.7" width="8.3" height="8.3" rx="2" />
+      <rect className="ink" x="12.7" y="12.7" width="8.3" height="8.3" rx="2" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +28,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف مهمة',
+  today: true,
   wide: true,
   group: 'priority',
   order: 20,

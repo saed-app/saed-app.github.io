@@ -1,12 +1,19 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA } from './logic.js'
 import { Home, Page, Settings, Stats } from './views.jsx'
 
 function AppointmentsLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-10A2.5 2.5 0 0 1 6.5 5zM8 3v4M16 3v4M4 10h16" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="ink" x="3" y="4" width="18" height="17.5" rx="3.2" />
+      <path className="mark" d="M4.7 9V7.7a2 2 0 0 1 2-2h10.6a2 2 0 0 1 2 2V9z" />
+      <path className="ink-line" d="M8 2.7v3.6M16 2.7v3.6" strokeWidth="2.2" />
+      <circle className="cut" cx="8" cy="13" r="1.2" />
+      <circle className="cut" cx="12" cy="13" r="1.2" />
+      <circle className="cut" cx="16" cy="13" r="1.2" />
+      <circle className="cut" cx="8" cy="17.2" r="1.2" />
+      <circle className="cut" cx="12" cy="17.2" r="1.2" />
+    </SolidSvg>
   )
 }
 
@@ -24,6 +31,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'موعد جديد',
+  today: true,
   alerts,
   wide: true,
   group: 'basics',

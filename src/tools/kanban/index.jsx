@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function KanbanLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 4h4.5v16H4zM9.8 4h4.5v10H9.8zM15.6 4H20v7h-4.4z" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="ink" x="15.8" y="3" width="5.2" height="18" rx="1.6" />
+      <rect className="mark" x="9.4" y="3" width="5.2" height="11.5" rx="1.6" />
+      <rect className="ink" x="3" y="3" width="5.2" height="15" rx="1.6" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +27,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف مهمة',
+  today: true,
   wide: true,
   group: 'flow',
   order: 41,

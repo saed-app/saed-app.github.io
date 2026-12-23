@@ -63,7 +63,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {records.items.length === 0 ? (
-        <Empty title="عالج السبب، لا العرض" text="اكتب المشكلة، واسأل «لماذا؟» مرة بعد مرة حتى تصل إلى أصلها." action="مشكلة جديدة" onAction={create} />
+        <Empty title="عالج السبب، لا العرض" text="اكتب المشكلة، واسأل «لماذا؟» مرة بعد مرة حتى تصل إلى أصلها." />
       ) : (
         <div className="note-grid">{records.items.map((item) => <RecordCard key={item.id} title={item.title || 'مشكلة بلا عنوان'} meta={relativeDay(toDay(new Date(item.createdAt)))} badge={item.fix.trim() ? 'لها حل' : undefined} onOpen={() => records.open(item.id)}>{rootOf(item) && <span className="muted">السبب: {rootOf(item)}</span>}</RecordCard>)}</div>
       )}

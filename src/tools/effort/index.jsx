@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function EffortLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 4v16h16M8 15l3.5-4 3 2.5L20 7M16 7h4v4" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink-line" d="M4 3.5V17a3 3 0 0 0 3 3h13.5" strokeWidth="2.7" />
+      <path className="mark-line" d="M8.5 14.5l3.7-4.2 2.8 2.3 4-5.3" strokeWidth="2.7" />
+      <circle className="mark" cx="19.2" cy="6.6" r="2" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +27,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف مهمة',
+  today: true,
   wide: true,
   group: 'priority',
   order: 26,

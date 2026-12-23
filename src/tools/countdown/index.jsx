@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function CountdownLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 6h16v14H4zM8 3.5V8M16 3.5V8M4 10.5h16M12 13v4M10 15.2l2 2 2-2" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="ink" x="3" y="4" width="18" height="17.5" rx="3.2" />
+      <path className="ink-line" d="M8 2.7v3.6M16 2.7v3.6" strokeWidth="2.2" />
+      <path className="mark-line" d="M12 9.7v7.4M8.7 14l3.3 3.3 3.3-3.3" strokeWidth="2.3" />
+    </SolidSvg>
   )
 }
 
@@ -23,6 +25,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف موعداً مهماً',
+  today: true,
   alerts,
   wide: true,
   group: 'time',

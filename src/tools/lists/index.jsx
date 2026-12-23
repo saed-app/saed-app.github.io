@@ -1,11 +1,16 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function ListsLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10M4 6.5l1 1 2-2.2M4 12l1 1 2-2.2M4 17.5l1 1 2-2.2" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="mark" x="17.2" y="3.4" width="3.8" height="3.8" rx="1.2" />
+      <rect className="ink" x="17.2" y="10.1" width="3.8" height="3.8" rx="1.2" />
+      <rect className="ink" x="17.2" y="16.8" width="3.8" height="3.8" rx="1.2" />
+      <rect className="ink" x="3" y="3.4" width="12" height="3.8" rx="1.4" />
+      <rect className="ink" x="3" y="10.1" width="12" height="3.8" rx="1.4" />
+      <rect className="ink" x="3" y="16.8" width="12" height="3.8" rx="1.4" />
+    </SolidSvg>
   )
 }
 
@@ -23,6 +28,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'قائمة جديدة',
   wide: true,
   group: 'basics',
   order: 8,

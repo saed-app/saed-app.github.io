@@ -22,11 +22,11 @@ function walkTour() {
 }
 
 describe('الدليل التعريفي للابتوب', () => {
-  it('يشرح الإعدادات والمتجر وزر + بطريقة اللابتوب', async () => {
+  it('يشرح العمود والإعدادات والمتجر بطريقة اللابتوب', async () => {
     useScreen(1440)
     await renderApp({ settings: { tourSeen: false } })
     expect(document.querySelector('.tour-phone.is-laptop')).toBeTruthy()
-    expect(walkTour()).toContain('إعدادات الأداة')
+    expect(walkTour()).toContain('مساحة أوسع')
     clickButton('ابدأ')
     expect(readSaved('settings').tourSeen).toBe(true)
   })
@@ -35,6 +35,6 @@ describe('الدليل التعريفي للابتوب', () => {
     useScreen(375)
     await renderApp({ settings: { tourSeen: false } })
     expect(document.querySelector('.tour-phone.is-laptop')).toBeNull()
-    expect(walkTour()).toContain('إعدادات الأداة وإحصائياتها')
+    expect(walkTour()).toContain('اكتب بسرعة')
   })
 })

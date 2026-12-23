@@ -120,9 +120,8 @@ export function TimerDial({ ratio, time, caption }) {
   return (
     <div className="timer">
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="45" fill="var(--surface)" stroke="var(--text)" strokeWidth="8" />
-        <circle cx="50" cy="50" r="45" fill="none" stroke="var(--surface)" strokeWidth="6" />
-        <circle cx="50" cy="50" r="45" fill="none" stroke="var(--accent)" strokeWidth="6" strokeDasharray={RING} strokeDashoffset={RING * (1 - Math.min(1, Math.max(0, ratio)))} />
+        <circle cx="50" cy="50" r="45" fill="none" stroke="var(--track)" strokeWidth="4" />
+        <circle cx="50" cy="50" r="45" fill="none" stroke="var(--accent)" strokeWidth="4" strokeDasharray={RING} strokeDashoffset={RING * (1 - Math.min(1, Math.max(0, ratio)))} />
       </svg>
       <div className="timer-inner">
         <span className="timer-time" role="timer">{time}</span>

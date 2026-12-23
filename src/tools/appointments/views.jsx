@@ -80,7 +80,7 @@ export function Page() {
         <Calendar items={data.items} month={month} setMonth={setMonth} selected={selected} onSelect={setSelected} today={today} weekStart={weekStart} formatDay={formatDay} />
         <div className="stack">
           {data.items.length === 0 ? (
-            <Empty title="لا مواعيد بعد" text="أضف الموعد ومكانه، ونذكّرك قبله." action="موعد جديد" onAction={create} />
+            <Empty title="لا مواعيد بعد" text="أضف الموعد ومكانه، ونذكّرك قبله." />
           ) : (
             <>
               <Section title={relativeDay(selected)} action={<IconAction label="موعد جديد في هذا اليوم" onClick={create}><PlusIcon size={22} /></IconAction>}>
@@ -154,16 +154,16 @@ export function Stats() {
 
 export function Home() {
   const [data, , ready] = useAppointments()
-  const { relativeDay } = useDates()
+  const { today } = useDates()
   if (!ready) return null
-  const next = upcoming(data.items, Date.now()).slice(0, 2)
-  if (next.length === 0) return <p className="muted">لا مواعيد قادمة.</p>
+  const next = upcoming(data.items, Date.now()).filter((item) => item.day === today)
+  if (next.length === 0) return <p className="muted">لا مواعيد اليوم.</p>
   return (
     <ul className="stack-s">
       {next.map((item) => (
         <li key={item.id}>
           <span className="item-title">{item.title}</span>
-          <span className="item-meta">{relativeDay(item.day)}، {formatTime(item.time)}{item.place && `، ${item.place}`}</span>
+          <span className="item-meta">{formatTime(item.time)}{item.place && `، ${item.place}`}</span>
         </li>
       ))}
     </ul>

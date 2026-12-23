@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import Logo from './Logo.jsx'
+import BrandName from './BrandName.jsx'
 
 const SHOW_MS = 900
 const FADE_MS = 350
 
-// شاشة البداية: الشعار واسم التطبيق لحظة فتحه، ثم تختفي بهدوء
+// شاشة البداية: اسم التطبيق لحظة فتحه، ثم تختفي بهدوء
 export default function Splash() {
   const [phase, setPhase] = useState('shown')
 
@@ -22,10 +22,7 @@ export default function Splash() {
 
   return (
     <div className={`splash${phase === 'fading' ? ' is-fading' : ''}`} aria-hidden="true">
-      <div className="splash-mark">
-        <Logo size={108} />
-      </div>
-      <div className="splash-name">ساعد</div>
+      <BrandName />
     </div>
   )
 }

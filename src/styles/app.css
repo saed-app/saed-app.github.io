@@ -53,15 +53,6 @@ h3 {
   transition: transform var(--dur-release) var(--ease-spring), background-color var(--dur-quick) ease;
 }
 
-/* الزر البارز ينزل نحو ظله عند الضغط */
-.add-tools:active,
-.store-action:active,
-.copy-button:active,
-.tour-next:active,
-.btn:active {
-  box-shadow: var(--shadow-accent-pressed);
-}
-
 .pressable:active {
   transform: scale(var(--press-scale));
   transition-duration: var(--dur-press), var(--dur-quick);
@@ -75,12 +66,10 @@ h3 {
 }
 
 .app-shell {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  /* الشريط المغلق يختبئ تحت الشاشة، فلا يجعل الصفحة كلها قابلة للتمرير */
-  overflow-y: clip;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
 }
 
 .app-main {
@@ -89,7 +78,7 @@ h3 {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: var(--text) transparent;
+  scrollbar-color: var(--edge) transparent;
 }
 
 .route-view {
@@ -98,28 +87,18 @@ h3 {
 
 .page {
   width: 100%;
-  max-width: 720px;
+  max-width: 640px;
   margin-inline: auto;
-  padding: var(--space-s) var(--page-gutter) calc(24px + env(safe-area-inset-bottom));
-}
-
-/* نترك مساحة حتى لا يغطي الشريط العائم آخر المحتوى */
-.has-dock .page {
-  padding-bottom: calc(120px + env(safe-area-inset-bottom));
+  padding: var(--space-s) var(--page-gutter) var(--space-2xl);
 }
 
 /* الصفحة الرئيسية: شاشة الترحيب */
 .page.home {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 100%;
-  padding-top: clamp(var(--space-2xl), 10vh, 96px);
-}
-
-/* مع ملخصات الأدوات تبدأ الصفحة أعلى */
-.page.home:has(.home-card) {
-  padding-top: var(--space-xl);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-height:100%;
+  padding-top:var(--space-l);
 }
 
 .home h1 {
@@ -127,8 +106,8 @@ h3 {
 }
 
 .home > p {
-  margin: var(--space-s) 0 0;
-  color: var(--text-muted);
+  margin:0;
+  color:var(--text-muted);
 }
 
 .add-tools {
@@ -137,34 +116,17 @@ h3 {
   gap: var(--space-s);
   min-height: 48px;
   margin-top: var(--space-xl);
-  padding: 0 var(--space-l);
-  border: var(--line);
-  background: var(--text);
-  color: var(--on-ink);
-  box-shadow: var(--shadow-accent);
+  padding: 0 var(--space-xl);
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
   font-family: var(--font-heading);
   font-size: var(--fs-label);
-  font-weight: var(--fw-label);
-}
-
-/* تاريخ اليوم في الرئيسية */
-.today-card {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-s);
-  margin-top: var(--space-s);
-  color: var(--text-muted);
-}
-
-.today-weekday {
-  font-family: var(--font-heading);
-  font-size: var(--fs-label);
-  font-weight: var(--fw-label);
-  color: var(--text);
+  font-weight: var(--fw-strong);
 }
 
 .today-date {
-  font-size: var(--fs-body);
+  font-size:var(--fs-label);
 }
 
 /* صفحة الأداة التي لم تُبنَ بعد */
@@ -175,7 +137,7 @@ h3 {
   padding-block: var(--space-2xl);
 }
 
-/* إعدادات الأداة: لوحة بلون الأداة، وكل إعداد بطاقة مستقلة */
+/* إعدادات الأداة: خيارات تُكتب كلمات، والمختار تحته خط خردلي */
 .tool-settings-head {
   margin-bottom: var(--space-s);
 }
@@ -194,9 +156,9 @@ h3 {
   flex-direction: column;
   gap: var(--space-xs);
   padding-block: var(--space-m);
-  }
-  
-  .tool-setting + .tool-setting {
+}
+
+.tool-setting + .tool-setting {
   border-top: var(--line-thin);
 }
 
@@ -208,7 +170,7 @@ h3 {
 .tool-setting-label {
   font-family: var(--font-heading);
   font-size: var(--fs-label);
-  font-weight: var(--fw-label);
+  font-weight: var(--fw-strong);
 }
 
 .tool-setting-hint {
@@ -229,28 +191,27 @@ h3 {
 }
 
 .tool-choice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-s);
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--space-xs) 20px;
 }
 
 .tool-choice-option {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  min-height: 40px;
-  padding: 0 var(--space-m);
-  border: var(--line);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-strong);
+  display:inline-flex;
+  align-items:center;
+  gap:var(--space-xs);
+  min-height:44px;
+  padding:0;
+  border:0;
+  border-block:2px solid transparent;
+  background:none;
+  color:var(--text-muted);
+  font-size:var(--fs-label);
 }
 
 .tool-choice-option.is-selected {
-  background: var(--accent);
-  color: var(--on-accent);
+  border-bottom-color:var(--accent);
+  color:var(--text);
 }
 
 .tool-settings-note {
@@ -269,89 +230,64 @@ h3 {
   font-size: var(--fs-body);
 }
 
-/* أيقونة الأداة بثلاثة أحجام */
+/* أيقونة الأداة دون مربع خلفها */
 .tool-tile {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  flex: none;
-  border: var(--line);
-  --tile-bg: oklch(var(--tile-l) var(--tile-c) var(--family-h));
-  background: var(--tile-bg);
-  color: oklch(var(--tool-icon-l) var(--tool-icon-c) var(--family-h));
-}
-
-.tool-tile.is-small {
-  width: 36px;
-  height: 36px;
-}
-
-.tool-tile.is-large {
-  width: 72px;
-  height: 72px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  color:var(--text);
 }
 
 /* المتجر */
 .store-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-m);
+  display:flex;
+  flex-direction:column;
 }
 
-.store-card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-m);
-  width: 100%;
-  padding: var(--space-l);
-  border: var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-m);
-  color: inherit;
-  text-align: start;
+.store-row {
+  display:flex;
+  align-items:center;
+  gap:var(--space-l);
+  width:100%;
+  padding:var(--space-m) 0;
+  border:0;
+  border-bottom:var(--line-thin);
+  background:none;
+  color:inherit;
+  text-align:start;
+  cursor:pointer;
 }
 
-.store-card.pressable:active {
-  transform: scale(var(--press-scale-wide));
-}
-
-.store-card-text {
+.store-row-text {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
 }
 
-.store-card-name {
+.store-row-name {
   font-family: var(--font-heading);
   font-size: var(--fs-label);
   font-weight: var(--fw-title);
+  line-height: var(--lh-body);
 }
 
-.store-card-description {
+.store-row-description {
   color: var(--text-muted);
   font-size: var(--fs-body);
 }
 
 /* صفحة الأداة في المتجر */
 .store-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-s);
-  margin-bottom: var(--space-xl);
-}
-
-.store-hero-text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
+  display:flex;
+  align-items:center;
+  gap:var(--space-l);
+  margin-bottom:var(--space-xl);
 }
 
 .store-about {
   padding-top: var(--space-l);
-  border-top: var(--line);
+  border-top: var(--line-thin);
 }
 
 .store-about h3 {
@@ -362,15 +298,9 @@ h3 {
   margin: var(--space-xs) 0 0;
 }
 
-.store-hero h2 {
-  margin-top: var(--space-s);
-  font-size: var(--fs-title);
-}
-
 .store-hero p {
   margin: 0;
-  color: var(--text-muted);
-  font-size: var(--fs-body);
+  font-size: var(--fs-label);
 }
 
 /* زر الإضافة أو الإزالة يبقى ظاهراً أسفل الشاشة أثناء التمرير */
@@ -387,19 +317,19 @@ h3 {
   width: 100%;
   min-height: 52px;
   padding: 0 var(--space-l);
-  border: var(--line);
-  background: var(--text);
-  color: var(--on-ink);
-  box-shadow: var(--shadow-accent);
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
   font-family: var(--font-heading);
   font-size: var(--fs-label);
-  font-weight: var(--fw-label);
+  font-weight: var(--fw-strong);
 }
 
 .store-action.is-remove {
-  background: var(--surface);
+  background: none;
   color: var(--text);
-  box-shadow: var(--shadow-s);
+  border: var(--line);
+  font-weight: var(--fw-label);
 }
 
 /* شاشة البداية */
@@ -421,26 +351,6 @@ h3 {
   pointer-events: none;
 }
 
-.splash-mark {
-  animation: splash-mark-in var(--dur-slide) var(--ease-out);
-}
-
-@keyframes splash-mark-in {
-  from {
-    opacity: 0;
-    transform: scale(0.82) rotate(-25deg);
-  }
-}
-
-.splash-name {
-  font-family: var(--font-heading);
-  font-size: var(--fs-display);
-  font-weight: var(--fw-title);
-  line-height: var(--lh-heading);
-  color: var(--text);
-  animation: splash-name-in var(--dur-slide) 0.15s var(--ease-out) both;
-}
-
 @keyframes splash-name-in {
   from {
     opacity: 0;
@@ -448,39 +358,16 @@ h3 {
   }
 }
 
-/* الشريط العلوي: direction: ltr يثبّت المتجر يساراً والإعدادات يميناً */
+/* أعلى الجوال والتابلت: زر الرجوع يميناً واسم التطبيق في المنتصف */
 .topbar {
-  direction: ltr;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px
-    calc(16px + env(safe-area-inset-left));
-  border-bottom: var(--line);
-}
-
-.topbar > :first-child {
-  justify-self: start;
-}
-
-.topbar > :last-child {
-  justify-self: end;
-}
-
-/* الشعار بجانب اسم التطبيق في منتصف الشريط العلوي */
-.topbar-brand {
-  direction: rtl;
-  display: flex;
-  align-items: center;
-  gap: var(--space-s);
-}
-
-.topbar-title {
-  font-family: var(--font-heading);
-  font-size: var(--fs-title);
-  font-weight: var(--fw-title);
-  line-height: var(--lh-heading);
-  color: var(--text);
+  direction:rtl;
+  display:grid;
+  flex:none;
+  grid-template-columns:44px 1fr 44px;
+  align-items:center;
+  justify-items:center;
+  min-height:44px;
+  padding:calc(var(--space-s) + env(safe-area-inset-top)) calc(var(--space-s) + env(safe-area-inset-right)) 0 calc(var(--space-s) + env(safe-area-inset-left));
 }
 
 .icon-button {
@@ -495,18 +382,12 @@ h3 {
   color: var(--text);
 }
 
-/* عنوان الصفحات الداخلية */
-/* عنوان الصفحة وزر الرجوع يبقيان ثابتين في الأعلى أثناء النزول */
+/* عنوان الصفحة. زر الرجوع في الشريط العلوي، وهو ثابت */
 .page-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: var(--space-m);
-  margin: calc(var(--space-s) * -1) calc(var(--page-gutter) * -1) var(--space-l);
-  padding: var(--space-s) var(--page-gutter);
-  background: var(--bg);
+  display:flex;
+  align-items:center;
+  gap:var(--space-m);
+  margin-bottom:var(--space-l);
 }
 
 .page-header h1 {
@@ -527,13 +408,13 @@ h3 {
   overflow-y: auto;
   background: var(--bg);
   scrollbar-width: thin;
-  scrollbar-color: var(--text) transparent;
+  scrollbar-color: var(--edge) transparent;
   animation: settings-screen-in var(--dur-slide) var(--ease-out);
 }
 
 @keyframes settings-screen-in {
   from {
-  transform: translateX(-100%);
+    transform: translateX(-100%);
   }
 }
 
@@ -545,9 +426,7 @@ h3 {
   display: flex;
   align-items: center;
   gap: var(--space-m);
-  padding: calc(10px + env(safe-area-inset-top)) calc(var(--page-gutter) + env(safe-area-inset-right)) 10px
-  calc(var(--page-gutter) + env(safe-area-inset-left));
-  border-bottom: var(--line);
+  padding: calc(var(--space-s) + env(safe-area-inset-top)) var(--page-gutter) var(--space-s) var(--page-gutter);
   background: var(--bg);
 }
 
@@ -559,7 +438,7 @@ h3 {
 
 .settings-content {
   width: 100%;
-  max-width: 720px;
+  max-width: 640px;
   margin-inline: auto;
   padding: var(--space-l) var(--page-gutter) calc(32px + env(safe-area-inset-bottom));
 }
@@ -579,7 +458,6 @@ h3 {
   align-items: center;
   gap: var(--space-xs);
   color: var(--text-muted);
-  font-family: var(--font-heading);
   font-size: var(--fs-label);
 }
 
@@ -610,7 +488,6 @@ h3 {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-family: var(--font-heading);
   font-size: var(--fs-label);
   font-weight: var(--fw-label);
   text-align: left;
@@ -623,13 +500,12 @@ h3 {
   min-width: 72px;
   min-height: 40px;
   padding: 0 var(--space-m);
-  border: var(--line);
-  background: var(--text);
-  color: var(--on-ink);
-  box-shadow: var(--shadow-accent);
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
   font-family: var(--font-heading);
   font-size: var(--fs-label);
-  font-weight: var(--fw-label);
+  font-weight: var(--fw-strong);
 }
 
 /* الدليل التعريفي */
@@ -681,37 +557,6 @@ h3 {
   background: var(--bg);
 }
 
-.mock-topbar {
-  direction: ltr;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 12px 6px;
-}
-
-.mock-icon {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  color: var(--text);
-}
-
-.mock-title {
-  font-family: var(--font-heading);
-  font-size: var(--fs-mock);
-  font-weight: var(--fw-title);
-  color: var(--text);
-}
-
-.mock-home {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 70px;
-  gap: 6px;
-}
-
 .mock-line {
   width: 110px;
   height: 9px;
@@ -720,54 +565,6 @@ h3 {
 
 .mock-line.is-short {
   width: 76px;
-}
-
-.mock-plus {
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  margin-top: 30px;
-  border: var(--line);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.mock-label {
-  font-family: var(--font-heading);
-  font-size: var(--fs-mock);
-  font-weight: var(--fw-label);
-}
-
-.mock-store {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 10px 0;
-}
-
-.mock-card {
-  display: flex;
-  align-items: center;
-  gap: var(--space-s);
-  padding: var(--space-s) 0;
-}
-
-.mock-card .tool-tile {
-  width: 30px;
-  height: 30px;
-}
-
-.mock-card-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.mock-card-text .mock-line {
-  width: 70%;
-  height: 7px;
 }
 
 /* اليد المتحركة: تدخل ثم تضغط على المكان المقصود */
@@ -822,32 +619,6 @@ h3 {
   100% {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes tour-drag {
-  0% {
-    opacity: 0;
-    transform: translate(40px, 70px);
-  }
-
-  25% {
-    opacity: 1;
-    transform: none;
-  }
-
-  33% {
-    transform: scale(0.82);
-  }
-
-  65% {
-    transform: translateX(-45px) scale(0.82);
-  }
-
-  75%,
-  100% {
-    opacity: 1;
-    transform: translateX(-45px);
   }
 }
 
@@ -907,20 +678,25 @@ h3 {
   max-width: 360px;
 }
 
+.tour-next,
+.tour-prev {
+  flex: 1;
+  min-height: 48px;
+  font-size: var(--fs-label);
+}
+
 .tour-next {
-  border: var(--line);
-  background: var(--text);
-  color: var(--on-ink);
-  box-shadow: var(--shadow-accent);
+  font-weight: var(--fw-strong);
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .tour-prev {
   border: var(--line);
-  background: var(--surface);
+  background: none;
   color: var(--text);
-  box-shadow: var(--shadow-s);
 }
-
 
 .settings-stack {
   display: flex;
@@ -960,9 +736,8 @@ h3 {
 }
 
 .settings-link {
-  width: calc(100% + var(--space-l));
-  margin-inline: calc(var(--space-s) * -1);
-  padding-inline: var(--space-s);
+  width: 100%;
+  padding-inline: 0;
   border: 0;
   background: none;
   color: inherit;
@@ -1030,14 +805,14 @@ h3 {
 
 .danger-button {
   width: 100%;
-  border: 2px solid var(--danger);
-  background: var(--surface);
+  border: 1px solid var(--danger);
+  background: none;
   color: var(--danger);
 }
 
 .cancel-button {
   border: var(--line);
-  background: var(--surface);
+  background: none;
   color: var(--text);
 }
 
@@ -1045,7 +820,6 @@ h3 {
   padding: var(--space-l);
   border: var(--line);
   background: var(--surface);
-  box-shadow: var(--shadow-m);
 }
 
 .wipe-confirm p {
@@ -1089,6 +863,7 @@ h3 {
 
 .pinpad-dots span.is-filled {
   background: var(--accent);
+  border-color: var(--accent);
 }
 
 .pinpad-dots.has-error {
@@ -1149,6 +924,10 @@ h3 {
   font-family: var(--font-heading);
   font-size: var(--fs-label);
   font-weight: var(--fw-label);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 .lock-screen {
@@ -1167,10 +946,7 @@ h3 {
 }
 
 .settings-group {
-  padding-inline: var(--space-l);
-  border: var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-m);
+  border-block:var(--line-thin);
 }
 
 .settings-row {
@@ -1208,23 +984,24 @@ h3 {
 }
 
 .toggle.is-on {
-  background: var(--switch-on);
+  border-color:transparent;
+  background:var(--switch-on);
 }
 
 .toggle-thumb {
-  position: absolute;
-  top: 3px;
-  inset-inline-start: 3px;
-  width: 22px;
-  height: 22px;
-  border: var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  transition: inset-inline-start var(--dur-quick) var(--ease-out), width var(--dur-quick) ease;
+  position:absolute;
+  top:4px;
+  inset-inline-start:4px;
+  width:22px;
+  height:22px;
+  border-radius:999px;
+  background:var(--switch-thumb-off);
+  transition:inset-inline-start var(--dur-quick) var(--ease-out), width var(--dur-quick) ease;
 }
 
 .toggle.is-on .toggle-thumb {
-  inset-inline-start: 23px;
+  inset-inline-start:24px;
+  background:var(--switch-thumb-on);
 }
 
 .toggle.is-pressed .toggle-thumb {
@@ -1232,7 +1009,7 @@ h3 {
 }
 
 .toggle.is-on.is-pressed .toggle-thumb {
-  inset-inline-start: 18px;
+  inset-inline-start: 19px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1268,431 +1045,11 @@ h3 {
   text-align: start;
 }
 
-/* الشريط السفلي: خمسة أزرار ثابتة */
-.bottom-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  direction: rtl;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-s) max(24px, calc(50% - 268px)) calc(var(--space-s) + env(safe-area-inset-bottom));
-  border-top: var(--line);
-  background: var(--surface);
-}
-
-.bar-button {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: var(--radius-active);
-  background: none;
-  color: var(--text);
-}
-
-.bar-button.is-current {
-  border-color: var(--text);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-/* زر + دائرة أكبر من بقية الأزرار وبلون مختلف */
-.bar-add {
-  width: 56px;
-  height: 56px;
-  border-color: var(--text);
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 2px 2px 0 var(--text);
-}
-
-.bar-arrow svg {
-  transition: transform var(--dur-slide) var(--ease-out);
-}
-
-.bar-arrow.is-open svg {
-  transform: rotate(180deg);
-}
-
-/* شريط الأدوات في الجوال والتابلت: عمود طويل من فوق لتحت، والسهم يصعد إلى أعلاه وينقلب.
-   عرضه ومكانه على يمين الشاشة محسوبان ليكون السهم في منتصفه */
-.tools-sheet {
-  position: absolute;
-  top: calc(76px + env(safe-area-inset-top));
-  bottom: calc(86px + env(safe-area-inset-bottom));
-  right: max(12px, calc(50% - 280px));
-  z-index: 9;
-  width: 72px;
-  border: var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-m);
-  opacity: 0;
-  visibility: hidden;
-  clip-path: inset(100% -6px -6px -6px);
-  transition: clip-path var(--dur-slide) var(--ease-out), opacity var(--dur-quick) ease, visibility 0s linear var(--dur-slide);
-}
-
-.tools-sheet.is-open {
-  opacity: 1;
-  visibility: visible;
-  clip-path: inset(-6px);
-  transition-delay: 0s;
-}
-
-/* السهم يتحرك بالسرعة نفسها إلى أعلى العمود */
-.bottom-bar .bar-arrow {
-  transition: transform var(--dur-slide) var(--ease-out);
-}
-
-.bottom-bar .bar-arrow.is-open {
-  transform: translateY(
-    calc(146px + env(safe-area-inset-top) + env(safe-area-inset-bottom) - 100dvh)
-  );
-}
-
-.tools-sheet-grid {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-s);
-  height: 100%;
-  padding: 64px var(--space-s) var(--space-l);
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-
-.tools-sheet-grid::-webkit-scrollbar {
-  display: none;
-}
-
-.tools-sheet:has(.tools-sheet-empty) {
-  width: 190px;
-}
-
-.tools-sheet-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-l);
-  height: 100%;
-  padding: 66px var(--space-m) var(--space-l);
-  text-align: center;
-}
-
-.tools-sheet-empty p {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.tools-sheet-empty .store-action {
-  width: auto;
-  min-height: 44px;
-  white-space: nowrap;
-}
-
-.sheet-item {
-  position: relative;
-  flex: none;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  touch-action: pan-y;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.sheet-item .tool-tile {
-  width: 54px;
-  height: 54px;
-  transition: transform var(--dur-release) var(--ease-spring);
-}
-
-.tools-sheet.is-dragging .sheet-item {
-  transition: transform var(--dur-quick) ease;
-}
-
-.sheet-item:active .tool-tile {
-  transform: scale(0.92);
-}
-
-.tools-sheet.is-dragging .sheet-item.is-held {
-  z-index: 2;
-  transition: none;
-}
-
-.sheet-item.is-held .tool-tile {
-  transform: scale(1.1);
-  box-shadow: var(--shadow-m);
-}
-
-/* علامة الأداة المفتوحة: خط قصير تحتها */
-.sheet-item.is-active::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: -6px;
-  width: 3px;
-  height: 18px;
-  margin-top: -9px;
-  border-radius: 999px;
-  background: var(--text);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tools-sheet:not(.is-dragging) .sheet-item:hover .tool-tile {
-    transform: translateY(-2px) scale(1.07);
-  }
-}
-
-/* الشريط السفلي ولوحة الأدوات داخل رسم الدليل التعريفي */
-.mock-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  direction: rtl;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  padding: 5px 0;
-  border-top: var(--line);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.mock-bar span {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-}
-
-.mock-bar .mock-bar-add {
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.mock-sheet {
-  position: absolute;
-  top: 44px;
-  bottom: 46px;
-  right: 8px;
-  width: 42px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-  padding: 32px 0 8px;
-  overflow: hidden;
-  border: var(--line);
-  background: var(--surface);
-}
-
-.mock-sheet .tool-tile {
-  flex: none;
-  width: 30px;
-  height: 30px;
-}
-
-.mock-sheet .tool-tile.is-swap-a {
-  animation: tour-swap-a 2.8s ease-in-out infinite;
-}
-
-.mock-sheet .tool-tile.is-swap-b {
-  animation: tour-swap-b 2.8s ease-in-out infinite;
-}
-
-@keyframes tour-swap-a {
-  0%,
-  35% {
-    transform: none;
-  }
-
-  65%,
-  100% {
-    transform: translateX(-45px) scale(1.1);
-  }
-}
-
-@keyframes tour-swap-b {
-  0%,
-  35% {
-    transform: none;
-  }
-
-  65%,
-  100% {
-    transform: translateX(45px);
-  }
-}
-
-/* ========= العرض على الشاشات الكبيرة =========
-   نقاط التحول، ويجب أن تطابق core/viewport.js:
-   الجوال: أقل من 768، وهو الأساس في كل ما سبق ولا يتأثر بهذا القسم.
-   التابلت: من 768. واللابتوب: من 1024. والشاشات الواسعة: من 1440. */
-
-@media (min-width: 768px) {
-  .page {
-    max-width: 880px;
-  }
-
-  .store-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-l);
-  }
-
-  .store-tool.page {
-    max-width: 720px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .page {
-    max-width: 1120px;
-  }
-
-  .store-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  /* لا يوجد شريط أزرار على اللابتوب، فالسهم وحده صغير ولا يحجز مساحة */
-  .has-dock .page {
-    padding-bottom: 72px;
-  }
-
-  .bottom-bar {
-    bottom: 10px;
-    width: fit-content;
-    margin-inline: auto;
-    padding: 0 var(--space-s);
-    border: var(--line);
-    box-shadow: var(--shadow-s);
-  }
-
-  .bottom-bar .bar-arrow {
-    width: 56px;
-    height: 30px;
-  }
-
-  .tools-sheet {
-    bottom: 52px;
-    max-width: min(760px, calc(100% - 48px));
-  }
-
-  /* صفحة الأداة: الإعدادات بطاقة صغيرة على اليمين والأداة في الوسط */
-  .tool-layout {
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    gap: var(--space-xl);
-    align-items: start;
-  }
-
-  .tool-layout-main {
-    grid-row: 1;
-    grid-column: 2;
-    min-width: 0;
-  }
-
-  .tool-layout-side {
-    position: sticky;
-    top: 76px;
-    grid-row: 1;
-    grid-column: 1;
-    max-height: calc(100dvh - 200px);
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--text) transparent;
-    padding: 0 6px 6px 0;
-  }
-
-  .tool-layout-side:focus-visible {
-    outline-offset: -3px;
-  }
-
-  .tool-layout-side .tool-settings {
-    padding: var(--space-l);
-    border: var(--line);
-    background: var(--surface);
-    box-shadow: var(--shadow-m);
-  }
-
-  .tool-actions {
-    display: flex;
-    gap: var(--space-s);
-  }
-
-  .tool-action-add {
-    border: var(--line);
-    border-radius: 50%;
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-
-}
-
-@media (min-width: 1280px) {
-  /* عمود فارغ مساوٍ لعمود الإعدادات حتى تكون الأداة في منتصف الشاشة تماماً */
-  .tool-layout {
-    grid-template-columns: 260px minmax(0, 1fr) 260px;
-  }
-
-  /* الأداة التي تحتاج مساحة أوسع تأخذ العمود الفارغ أيضاً */
-  .tool-layout.is-wide {
-    grid-template-columns: 260px minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 1440px) {
-  .page {
-    max-width: 1280px;
-  }
-
-  .store-tool.page {
-    max-width: 720px;
-  }
-}
-
 /* تأثيرات المرور بالفأرة: للأجهزة التي فيها فأرة فقط، فلا تظهر على اللمس */
 @media (hover: hover) and (pointer: fine) {
   .pressable {
     transition: transform var(--dur-release) var(--ease-spring), background-color var(--dur-quick) ease,
       filter var(--dur-quick) ease;
-  }
-
-  .icon-button:hover,
-  .bar-button:not(.bar-add):hover,
-  .cancel-button:hover,
-  .pinpad-key:not(.is-plain):hover,
-  .tour-prev:hover {
-    background: var(--surface-2);
-  }
-
-  .tool-action-add:hover,
-  .bar-add:hover,
-  .store-action:not(.is-remove):hover,
-  .copy-button:hover,
-  .tour-next:hover,
-  .add-tools:hover {
-    filter: brightness(1.08);
-  }
-
-  .store-card:hover {
-    background: var(--surface-2);
   }
 
   .settings-link:hover {
@@ -1703,29 +1060,36 @@ h3 {
     color: var(--text-muted);
   }
 
-  .tool-choice-option:not(.is-selected):hover {
-    background: var(--surface-2);
-  }
-
   .danger-button:hover,
   .store-action.is-remove:hover {
     background: color-mix(in srgb, var(--danger) 12%, transparent);
-  }
-
-  .text-button:hover {
-    background: var(--surface-2);
   }
 
   .toggle:hover {
     filter: brightness(1.08);
   }
 
-  .bar-arrow:hover:not(:active) svg {
-    transform: translateY(-2px);
+  .icon-button:hover,
+  .cancel-button:hover,
+  .pinpad-key:not(.is-plain):hover,
+  .tour-prev:hover,
+  .store-row:hover,
+  .grid-tool:hover,
+  .side-link:hover {
+    background: var(--surface-2);
   }
 
-  .bar-arrow.is-open:hover:not(:active) svg {
-    transform: rotate(180deg) translateY(-2px);
+  .store-action:not(.is-remove):hover,
+  .copy-button:hover,
+  .tour-next:hover,
+  .add-tools:hover {
+    filter: brightness(1.06);
+  }
+
+  .tool-choice-option:hover,
+  .word-tab:hover,
+  .bar-button:hover {
+    color: var(--text);
   }
 }
 
@@ -1738,7 +1102,6 @@ h3 {
 }
 
 /* ===== قواعد العربية ===== */
-
 /* رقم فيه نقاط مثل 0.3.2: بعض الخطوط ترسم النقطة بين الأرقام فاصلة عربية إذا جاورت نصاً عربياً،
    فنعزل الرقم في صندوق من اليسار إلى اليمين ليبقى بالنقطة */
 .ltr-num {
@@ -1758,7 +1121,6 @@ h3 {
   transform: scaleX(-1);
 }
 
-
 /* رسم اللابتوب داخل الدليل التعريفي */
 .tour-stage.is-laptop {
   max-width: 620px;
@@ -1770,127 +1132,6 @@ h3 {
   border-radius: 8px;
 }
 
-.tour-phone.is-laptop .mock-home {
-  padding-top: 40px;
-}
-
-.tour-phone.is-laptop .mock-plus {
-  margin-top: 16px;
-}
-
-.mock-store.is-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 12px 16px 0;
-}
-
-.mock-arrow {
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 18px;
-  margin-left: -20px;
-  border: var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-}
-
-.mock-sheet.is-laptop {
-  top: auto;
-  flex-direction: row;
-  padding: 8px 10px;
-  bottom: 30px;
-  left: 50%;
-  right: auto;
-  width: 300px;
-  margin-left: -150px;
-}
-
-.mock-panel {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 32%;
-  padding: 44px 10px 10px;
-  border-left: var(--line);
-  background: var(--bg);
-}
-
-.mock-panel-row {
-  padding: 4px 8px;
-  border-bottom: var(--line-thin);
-  font-family: var(--font-heading);
-  font-size: var(--fs-mock);
-  font-weight: var(--fw-label);
-}
-
-.mock-tool-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-}
-
-.mock-tool-head .tool-tile {
-  width: 24px;
-  height: 24px;
-}
-
-.mock-tool-actions {
-  display: flex;
-  gap: 6px;
-  margin-inline-start: auto;
-}
-
-.mock-tool-body {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr) 110px;
-  gap: 10px;
-  align-items: start;
-  padding: 2px 14px;
-}
-
-.mock-tool-side,
-.mock-tool-main {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 10px;
-  border: var(--line);
-  background: var(--surface);
-}
-
-.mock-tool-side {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.mock-tool-main {
-  grid-column: 2;
-  grid-row: 1;
-  min-height: 170px;
-  align-items: center;
-  justify-content: center;
-}
-
-.mock-tool-side .mock-line {
-  width: 100%;
-}
-
-.mock-tool-side .mock-line.is-short {
-  width: 60%;
-}
-
 @media (max-height: 700px) {
   .tour-phone.is-laptop {
     transform: scale(0.82);
@@ -1899,94 +1140,7 @@ h3 {
   }
 }
 
-/* اللابتوب: يبقى شريط الأدوات أفقياً في أسفل الوسط مثل شريط Mac، والسهم في مكانه */
-@media (min-width: 1024px) {
-  .tools-sheet,
-  .tools-sheet.is-open {
-    clip-path: none;
-  }
-
-  .tools-sheet {
-    top: auto;
-    bottom: 52px;
-    left: 0;
-    right: 0;
-    width: fit-content;
-    max-width: min(760px, calc(100% - 48px));
-    margin-inline: auto;
-    transform: translateY(calc(100% + 96px));
-    transition: transform var(--dur-slide) var(--ease-out), opacity var(--dur-quick) ease, visibility 0s linear 0.3s;
-  }
-
-  .tools-sheet.is-open {
-    transform: none;
-  }
-
-  .tools-sheet:has(.tools-sheet-empty) {
-    width: fit-content;
-  }
-
-  .bottom-bar .bar-arrow.is-open {
-    transform: none;
-  }
-
-  .tools-sheet-grid {
-    flex-direction: row;
-    height: auto;
-    padding: var(--space-s) var(--space-s) var(--space-s);
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-
-  .tools-sheet-empty {
-    flex-direction: row;
-    height: auto;
-    padding: var(--space-m) var(--space-l);
-  }
-
-  .tools-sheet-empty p {
-    white-space: nowrap;
-  }
-
-  .sheet-item {
-    touch-action: pan-x;
-  }
-
-  .sheet-item.is-active::after {
-    top: auto;
-    right: 50%;
-    bottom: -6px;
-    width: 18px;
-    height: 3px;
-    margin: 0 -9px 0 0;
-  }
-}
-
-/* رسم الشريط العمودي داخل دليل الجوال */
-.mock-sheet:not(.is-laptop) .is-swap-a {
-  animation-name: tour-swap-a-y;
-}
-
-.mock-sheet:not(.is-laptop) .is-swap-b {
-  animation-name: tour-swap-b-y;
-}
-
-.mock-sheet-arrow {
-  position: absolute;
-  top: 6px;
-  left: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  height: 22px;
-  color: var(--text);
-}
-
-.tour-hand.is-drag-y {
-  animation-name: tour-drag-y;
-}
-
-@keyframes tour-swap-a-y {
+@keyframes tour-swap-a {
   0%,
   35% {
     transform: none;
@@ -1994,11 +1148,11 @@ h3 {
 
   65%,
   100% {
-    transform: translateY(45px) scale(1.1);
+    transform: translateX(-54px) scale(1.1);
   }
 }
 
-@keyframes tour-swap-b-y {
+@keyframes tour-swap-b {
   0%,
   35% {
     transform: none;
@@ -2006,11 +1160,11 @@ h3 {
 
   65%,
   100% {
-    transform: translateY(-45px);
+    transform: translateX(54px);
   }
 }
 
-@keyframes tour-drag-y {
+@keyframes tour-drag {
   0% {
     opacity: 0;
     transform: translate(40px, 70px);
@@ -2026,123 +1180,13 @@ h3 {
   }
 
   65% {
-    transform: translateY(45px) scale(0.82);
+    transform: translateX(-54px) scale(0.82);
   }
 
   75%,
   100% {
     opacity: 1;
-    transform: translateY(45px);
-  }
-}
-
-/* عمود الإعدادات على اللابتوب: ثابت على اليمين بجانب التطبيق، وزره في زاوية ثابتة */
-@media (min-width: 1024px) {
-  .app {
-    display: flex;
-  }
-
-  .app-shell {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .app-main {
-    container: main / inline-size;
-  }
-
-  .settings-screen.is-panel {
-    position: static;
-    order: -1;
-    flex: none;
-    width: 340px;
-    height: 100dvh;
-    border-inline-end: var(--line);
-    background: var(--bg);
-    animation: none;
-  }
-
-  .settings-screen.is-panel .settings-header {
-    padding-inline-start: 68px;
-    box-sizing: border-box;
-    height: calc(56px + env(safe-area-inset-top));
-    padding-block: env(safe-area-inset-top) 0;
-  }
-
-  .sidebar-toggle {
-    position: fixed;
-    top: calc(10px + env(safe-area-inset-top));
-    right: var(--space-l);
-    z-index: 55;
-  }
-}
-
-/* أعمدة المحتوى تتبع المساحة المتبقية بعد عمود الإعدادات */
-@container main (max-width: 759px) {
-  .store-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container main (min-width: 1240px) {
-  .store-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@container main (max-width: 1039px) {
-  .tool-layout {
-    grid-template-columns: 260px minmax(0, 1fr);
-  }
-}
-
-.tour-phone.is-laptop .mock-topbar {
-  position: relative;
-  z-index: 3;
-}
-
-/* صفحة الأداة في المتجر على اللابتوب: زر مركب بجانب الاسم كما في متاجر التطبيقات */
-@media (min-width: 1024px) {
-  .store-tool.page {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: var(--space-xl);
-  }
-
-  .store-tool .page-header,
-  .store-about {
-    grid-column: 1 / -1;
-  }
-
-  .store-hero {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-l);
-    margin-bottom: 0;
-  }
-
-  .store-hero h2 {
-    margin-top: 0;
-  }
-
-  .store-action-bar {
-    position: static;
-    grid-column: 2;
-    grid-row: 2;
-    margin: 0;
-    padding: 0;
-    background: none;
-  }
-
-  .store-tool .store-action {
-    width: auto;
-    min-height: 44px;
-  }
-
-  .store-about {
-    margin-top: var(--space-xl);
-    padding-top: var(--space-xl);
+    transform: translateX(-54px);
   }
 }
 
@@ -2177,3 +1221,562 @@ button:active .state-icon-line {
   transition-duration: 0s;
 }
 
+/* ===== اسم «ساعد» ===== */
+.brand {
+  display: inline-block;
+  font-family: var(--font-brand);
+  font-size: var(--fs-brand);
+  line-height: var(--lh-heading);
+  white-space: nowrap;
+}
+
+.brand-stretch {
+  color: var(--accent);
+}
+
+.splash .brand {
+  font-size: calc(var(--fs-brand) * 1.8);
+  animation: splash-name-in var(--dur-slide) var(--ease-out) both;
+}
+
+/* ===== الأيقونات المصمتة ===== */
+.solid-icon {
+  display: block;
+}
+
+.solid-icon .ink {
+  fill: var(--icon-ink);
+}
+
+.solid-icon .mark {
+  fill: var(--icon-mark);
+}
+
+.solid-icon .cut {
+  fill: var(--icon-cut);
+}
+
+.solid-icon .ink-line {
+  stroke: var(--icon-ink);
+}
+
+.solid-icon .mark-line {
+  stroke: var(--icon-mark);
+}
+
+.solid-icon .cut-line {
+  stroke: var(--icon-cut);
+}
+
+.solid-icon .halo {
+  stroke: var(--icon-cut);
+}
+
+/* خارج مكانها تهدأ أيقونة الشريط وتختفي لمستها الخردلية */
+.state-icon[data-active='false'] > .solid-icon {
+  --icon-ink: currentColor;
+  --icon-mark: currentColor;
+}
+
+.state-icon[data-active='false'] .on-ink {
+  stroke: var(--icon-cut);
+}
+
+/* ===== كلمات تُضغط ===== */
+.word-tab,
+.word-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  cursor: pointer;
+}
+
+.word-tab {
+  border-block: 2px solid transparent;
+}
+
+.word-tab[aria-pressed='true'],
+.word-tab[aria-current='page'] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.word-tab.is-over {
+  border-bottom-color: var(--text);
+  color: var(--text);
+}
+
+.word-link {
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.word-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xl);
+  margin-bottom: var(--space-s);
+}
+
+.word-count {
+  font-size: var(--fs-small);
+}
+
+/* ===== أسفل الجوال: سطر الكتابة ثم الأزرار الخمسة ===== */
+.write-line {
+  flex: none;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: var(--space-xs) var(--page-gutter) var(--space-m);
+}
+
+.write-line button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--line-ink);
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-label);
+  text-align: start;
+  cursor: pointer;
+}
+
+.write-line svg {
+  color: var(--text);
+}
+
+.bottom-bar {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: var(--space-xs) max(var(--space-s), calc(50% - 280px)) calc(var(--space-xs) + env(safe-area-inset-bottom));
+  border-top: var(--line-thin);
+  background: var(--bg);
+}
+
+.bar-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--fs-bar);
+}
+
+.bar-button[aria-current='page'] {
+  color: var(--text);
+}
+
+/* ===== صفحة أدواتي ===== */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-l) var(--space-s);
+}
+
+.grid-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-m) 2px;
+  border: 0;
+  background: none;
+  text-align: center;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.grid-tool .tool-tile {
+  transition: transform var(--dur-release) var(--ease-spring);
+}
+
+.grid-tool:active .tool-tile {
+  transform: scale(0.92);
+}
+
+.grid-tool .tool-tile.is-large {
+  min-height: 40px;
+}
+
+.grid-tool.is-add {
+  color: var(--text-muted);
+}
+
+.tools-grid.is-dragging .grid-tool {
+  transition: transform var(--dur-quick) ease;
+}
+
+.tools-grid.is-dragging .grid-tool.is-held {
+  z-index: 2;
+  transition: none;
+}
+
+.grid-tool.is-held .tool-tile {
+  transform: scale(1.15);
+}
+
+/* ===== الدليل التعريفي ===== */
+.mock-top {
+  display: flex;
+  justify-content: center;
+  padding: 10px 12px 4px;
+}
+
+.mock-top .brand {
+  font-size: calc(var(--fs-brand) * 0.6);
+}
+
+.mock-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.mock-word {
+  font-size: var(--fs-mock);
+}
+
+.mock-title {
+  font-size: calc(var(--fs-mock) * 1.4);
+  font-weight: var(--fw-title);
+  text-align: start;
+}
+
+.mock-add {
+  align-self: flex-start;
+  padding: 4px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-mock);
+  font-weight: var(--fw-strong);
+}
+
+.mock-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  border-bottom: var(--line-thin);
+}
+
+.mock-box {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: var(--line-check);
+  border-radius: 2px;
+}
+
+.mock-tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px 0;
+  justify-items: center;
+  padding-top: 6px;
+}
+
+.mock-tools .is-swap-a {
+  animation: tour-swap-a 2.8s ease-in-out infinite;
+}
+
+.mock-tools .is-swap-b {
+  animation: tour-swap-b 2.8s ease-in-out infinite;
+}
+
+.mock-foot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  background: var(--bg);
+}
+
+.mock-write {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 14px 8px;
+  padding-bottom: 4px;
+  border-bottom: var(--line-ink);
+  color: var(--text-muted);
+  font-size: var(--fs-mock);
+}
+
+.mock-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+  padding: 8px 0;
+  border-top: var(--line-thin);
+  color: var(--text-muted);
+}
+
+.mock-side {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 27%;
+  padding: 10px 12px;
+  border-inline-end: var(--line-thin);
+}
+
+.mock-side .brand {
+  font-size: calc(var(--fs-brand) * 0.6);
+  padding-inline-start: 26px;
+}
+
+.mock-side-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 3px;
+  font-size: var(--fs-mock);
+}
+
+.mock-side-row:last-child {
+  margin-top: auto;
+}
+
+.mock-main {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 73%;
+  padding: 14px 28px;
+}
+
+.mock-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.mock-actions {
+  display: flex;
+  gap: 14px;
+  margin-inline-start: auto;
+  font-size: var(--fs-mock);
+}
+
+.tour-phone.is-laptop .mock-tools {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* ========= العرض على الشاشات الكبيرة =========
+   نقاط التحول، ويجب أن تطابق core/viewport.js:
+   الجوال: أقل من 768، وهو الأساس في كل ما سبق ولا يتأثر بهذا القسم.
+   التابلت: من 768. واللابتوب: من 1024: عمود القائمة يميناً بدل الشريط السفلي. */
+@media (min-width: 768px) {
+  .page,
+  .write-line {
+    max-width: 720px;
+  }
+
+  .settings-content {
+    max-width: 720px;
+  }
+
+  .tools-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .store-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-2xl);
+  }
+}
+
+@media (min-width: 1024px) {
+  .app {
+    display: flex;
+  }
+
+  .app-shell {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-main {
+    container: main / inline-size;
+  }
+
+  .page {
+    padding-top: var(--space-xl);
+  }
+
+  /* الأداة التي تحتاج مساحة أوسع، مثل جدول الأسبوع */
+  .page.is-wide,
+  .app-main:has(.page.is-wide) + .write-line {
+    max-width: 1080px;
+  }
+
+  .page-header {
+    min-height: 44px;
+  }
+
+  /* زر الرجوع يبقى ثابتاً أثناء النزول في الصفحات الداخلية */
+  .page-header:has(> .icon-button) {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding-block: var(--space-s);
+    background: var(--bg);
+  }
+
+  .tool-actions {
+    display: flex;
+    flex: none;
+    gap: var(--space-xl);
+  }
+
+  .settings-screen {
+    position: static;
+    flex: 1;
+    min-width: 0;
+    height: 100dvh;
+    animation: none;
+  }
+
+  .settings-header {
+    max-width: 720px;
+    margin-inline: auto;
+    padding-top: var(--space-xl);
+  }
+
+  /* عند إغلاق العمود يبقى مكان لزره في الزاوية */
+  .app:not(:has(> .side-nav)) .app-shell,
+  .app:not(:has(> .side-nav)) .settings-screen {
+    padding-inline: 64px;
+  }
+
+  .side-nav {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-l);
+    width: 244px;
+    height: 100dvh;
+    padding: var(--space-m) var(--space-l);
+    border-inline-end: var(--line-thin);
+  }
+
+  .side-head {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline-start: 52px;
+  }
+
+  .side-tools {
+    flex: 1;
+    min-height: 0;
+    padding-top: var(--space-m);
+    border-top: var(--line-thin);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--divider) transparent;
+  }
+
+  .side-foot {
+    padding-top: var(--space-s);
+    border-top: var(--line-thin);
+  }
+
+  .side-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    width: 100%;
+    min-height: 42px;
+    padding: 0 var(--space-m);
+    border: 0;
+    background: none;
+    color: var(--text);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* المكان المفتوح: خط خردلي بجانبه */
+  .side-link[aria-current='page'] {
+    box-shadow: inset -2px 0 0 var(--accent);
+    font-weight: var(--fw-strong);
+  }
+
+  .side-link:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .sidebar-toggle {
+    position: fixed;
+    top: var(--space-m);
+    right: var(--space-l);
+    z-index: 55;
+  }
+
+  .store-tool.page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    align-content: start;
+    column-gap: var(--space-xl);
+  }
+
+  .store-tool .page-header,
+  .store-about {
+    grid-column: 1 / -1;
+  }
+
+  .store-hero {
+    margin-bottom: 0;
+  }
+
+  .store-action-bar {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .store-tool .store-action {
+    width: auto;
+    min-height: 44px;
+  }
+
+  .store-about {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-xl);
+  }
+}
+
+@container main (max-width: 679px) {
+  .store-list {
+    display: flex;
+  }
+}

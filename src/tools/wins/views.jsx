@@ -40,7 +40,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {data.items.length === 0 ? (
-        <Empty title="ماذا أنجزت؟" text="سجّل إنجازك وأثره في وقته، فتجده جاهزاً يوم تقييمك أو عند طلب ترقية." action="سجّل إنجازاً" onAction={() => create()} />
+        <Empty title="ماذا أنجزت؟" text="سجّل إنجازك وأثره في وقته، فتجده جاهزاً يوم تقييمك أو عند طلب ترقية." />
       ) : (
         <>
           <ToolChoice label="المدة" options={PERIODS} value={period} onChange={setPeriod} />

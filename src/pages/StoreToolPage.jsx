@@ -15,14 +15,11 @@ export default function StoreToolPage() {
 
   return (
     <div className="page store-tool">
-      <PageHeader title={tool.name} />
+      <PageHeader title={tool.name} inner />
 
       <div className="store-hero">
-        <ToolTile tool={tool} size="large" active />
-        <div className="store-hero-text">
-          <h2>{tool.name}</h2>
-          <p>{tool.description}</p>
-        </div>
+        <ToolTile tool={tool} size="large" />
+        <p>{tool.description}</p>
       </div>
 
       {tool.details && (

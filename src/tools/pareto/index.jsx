@@ -1,11 +1,12 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function ParetoLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12zM15.5 3.8a8.5 8.5 0 0 1 4.7 4.7h-4.7z" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink" d="M10.2 4.1a.8.8 0 0 1 .9.8v7a1 1 0 0 0 1 1h7a.8.8 0 0 1 .8.9A9 9 0 1 1 10.2 4.1z" />
+      <path className="mark" d="M13.5 2.8a.8.8 0 0 1 .9-.8 8.6 8.6 0 0 1 7.6 7.6.8.8 0 0 1-.8.9h-6.9a.8.8 0 0 1-.8-.8z" />
+    </SolidSvg>
   )
 }
 
@@ -24,6 +25,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف رقماً',
   group: 'priority',
   order: 27,
 }

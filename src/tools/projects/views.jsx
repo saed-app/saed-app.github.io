@@ -81,7 +81,7 @@ export function Page() {
   const groups = STATES.map((state) => ({ ...state, list: records.items.filter((item) => item.state === state.value).sort((a, b) => (a.day ?? '9').localeCompare(b.day ?? '9')) }))
   return (
     <div className="tool-body stack">
-      {records.items.length === 0 && <Empty title="كل مشروع وخطوته التالية" text="افتح مشروعاً، واكتب خطواته، وستعرف دائماً ماذا بعد." action="مشروع جديد" onAction={create} />}
+      {records.items.length === 0 && <Empty title="كل مشروع وخطوته التالية" text="افتح مشروعاً، واكتب خطواته، وستعرف دائماً ماذا بعد." />}
       {loose.length > 0 && <div className="notice"><p className="grow">وصلتك من أداة أخرى {countOf(loose.length, WORDS.task)}. افتح مشروعاً لتضيفها إليه.</p></div>}
       {groups.filter((group) => group.list.length).map((group) => (
         <Section key={group.value} title={group.label} count={group.list.length}>

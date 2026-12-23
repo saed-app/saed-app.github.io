@@ -1,11 +1,14 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA, Home, Page, Settings, Stats, tick } from './views.jsx'
 
 function TimerLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M12 6a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 9.5v4M9.5 2.5h5M12 2.5V6M18 6.5l1.5-1.5" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="ink" x="2.2" y="5.5" width="19.6" height="13" rx="3" />
+      <path className="cut-line" d="M7.3 9v6M16.7 9v6" strokeWidth="2.4" />
+      <circle className="mark" cx="12" cy="10.1" r="1.35" />
+      <circle className="mark" cx="12" cy="13.9" r="1.35" />
+    </SolidSvg>
   )
 }
 
@@ -23,6 +26,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  today: true,
   alerts,
   tick,
   group: 'time',

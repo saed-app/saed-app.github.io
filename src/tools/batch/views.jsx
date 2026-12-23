@@ -101,5 +101,5 @@ export function Home() {
   const state = usePlacedTasks(DATA)
   if (!state.ready) return null
   const count = placedIn(state).filter((task) => !task.doneAt).length
-  return <p className="muted">{count ? `تنتظرك ${countOf(count, WORDS.task)}.` : 'لا مهام سريعة الآن.'}</p>
+  return count ? <p>تنتظرك {countOf(count, WORDS.task)}.</p> : <p className="muted">لا مهام سريعة الآن.</p>
 }

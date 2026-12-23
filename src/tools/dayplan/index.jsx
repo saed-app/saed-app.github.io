@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function DayplanLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M3 18.5h18M6 18.5a6 6 0 0 1 12 0M12 4v4M4.5 9.5l2.2 2M19.5 9.5l-2.2 2" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="mark" d="M5.3 16.8a6.7 6.7 0 0 1 13.4 0z" />
+      <path className="ink-line" d="M2.5 20.2h19" strokeWidth="2.6" />
+      <path className="ink-line" d="M12 3.5v3M4 8.2l1.9 1.7M20 8.2l-1.9 1.7" strokeWidth="2.5" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +27,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  today: true,
   group: 'review',
   order: 50,
 }

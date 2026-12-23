@@ -1,12 +1,16 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA, tick } from './logic.js'
 import { Background, Home, Page, Settings, Stats } from './views.jsx'
 
 function FocusLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M12 9v4.5l3 2M9.5 2.5h5M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16z" />
-    </Svg>
+    <SolidSvg {...props}>
+      <circle className="ink" cx="12" cy="13.6" r="8.3" />
+      <rect className="ink" x="9.6" y="1.7" width="4.8" height="2.7" rx="1.1" />
+      <path className="ink-line" d="M18.7 6.5l1 1" strokeWidth="2.2" />
+      <path className="ink-line" d="M12 3.5v2.5" strokeWidth="2" />
+      <path className="mark-line" d="M12 13.6V9.3M12 13.6l2.7 1.9" strokeWidth="2.1" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +29,7 @@ export default {
   Home,
   Background,
   supportsAdd: true,
+  today: true,
   alerts,
   tick,
   group: 'basics',

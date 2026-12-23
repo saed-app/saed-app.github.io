@@ -47,7 +47,7 @@ export function Page() {
 
   return (
     <div className="tool-body stack">
-      {list.length === 0 && <Empty title="لا تنتظر أحداً" text="اكتب ما طلبته من غيرك، ونذكّرك بمتابعته في وقته." action="أضف طلباً" onAction={create} />}
+      {list.length === 0 && <Empty title="لا تنتظر أحداً" text="اكتب ما طلبته من غيرك، ونذكّرك بمتابعته في وقته." />}
       {now.length > 0 && <Section title="تابعها اليوم" count={now.length}>{rows(now)}</Section>}
       {later.length > 0 && <Section title="لم يحن وقتها" count={later.length}>{rows(later)}</Section>}
       {draft && (

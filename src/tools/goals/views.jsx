@@ -44,7 +44,7 @@ function GoalCard({ goal, update, today, onEdit }) {
           <ul>
             {goal.steps.map((step) => (
               <li className={`item goal-step${step.doneDay ? ' is-done' : ''}`} key={step.id}>
-                <Check round={false} checked={Boolean(step.doneDay)} label={`إنجاز ${step.text}`} onChange={() => setItems((items) => toggleStep(items, goal.id, step.id, today))} />
+                <Check checked={Boolean(step.doneDay)} label={`إنجاز ${step.text}`} onChange={() => setItems((items) => toggleStep(items, goal.id, step.id, today))} />
                 <span className="item-title grow">{step.text}</span>
                 <IconAction label={`حذف ${step.text}`} onClick={() => setItems((items) => removeStep(items, goal.id, step.id))}><CloseIcon size={18} /></IconAction>
               </li>
@@ -81,7 +81,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {goals.length === 0 ? (
-        <Empty title={done.length ? 'ما هدفك التالي؟' : 'ما الذي تريد الوصول إليه؟'} text="اكتب الهدف، ثم قسّمه إلى خطوات صغيرة." action="هدف جديد" onAction={() => open(emptyGoal())} />
+        <Empty title={done.length ? 'ما هدفك التالي؟' : 'ما الذي تريد الوصول إليه؟'} text="اكتب الهدف، ثم قسّمه إلى خطوات صغيرة." />
       ) : (
         <div className="split">
           {goals.map((goal) => (

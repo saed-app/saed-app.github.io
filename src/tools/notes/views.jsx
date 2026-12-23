@@ -39,7 +39,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {isEmpty ? (
-        <Empty title="اكتبها قبل أن تنساها" text="فكرة، أو رقم، أو موعد. تُحفظ وأنت تكتب." action="ملاحظة جديدة" onAction={create} />
+        <Empty title="اكتبها قبل أن تنساها" text="فكرة، أو رقم، أو موعد. تُحفظ وأنت تكتب." />
       ) : (
         <>
           <div className="stack-s">

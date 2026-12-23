@@ -1,30 +1,24 @@
-import { GearIcon } from './Icons.jsx'
-import Logo from './Logo.jsx'
-import { useIsLaptop } from '../core/viewport.js'
+import { useLocation } from 'react-router-dom'
+import { useGoBack } from '../core/navigation.js'
+import BrandName from './BrandName.jsx'
+import { BackIcon } from './Icons.jsx'
 
-// الشريط العلوي: الشعار والاسم في المنتصف، والإعدادات العامة على يمين الشاشة فعلياً في الجوال والتابلت، وعلى اللابتوب هي عمود ثابت
-export default function TopBar({ onOpenSettings }) {
-  const isLaptop = useIsLaptop()
+// أعلى الجوال والتابلت: اسم التطبيق في المنتصف، وزر الرجوع يميناً في كل الصفحات عدا الرئيسية
+export default function TopBar() {
+  const { pathname } = useLocation()
+  const goBack = useGoBack()
 
   return (
     <header className="topbar">
-      <span aria-hidden="true" />
-      <div className="topbar-brand">
-        <Logo size={28} />
-        <span className="topbar-title">ساعد</span>
-      </div>
-      {isLaptop ? (
+      {pathname === '/' ? (
         <span aria-hidden="true" />
       ) : (
-        <button
-          type="button"
-          className="icon-button pressable"
-          aria-label="الإعدادات"
-          onClick={onOpenSettings}
-        >
-          <GearIcon />
+        <button type="button" className="icon-button pressable" aria-label="رجوع" onClick={goBack}>
+          <BackIcon />
         </button>
       )}
+      <BrandName />
+      <span aria-hidden="true" />
     </header>
   )
 }

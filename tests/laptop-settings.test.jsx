@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { clickButton, currentPath, readSaved, renderApp } from './helpers.jsx'
 
 vi.mock('../src/tools/registry.js', () => import('./fixtures/registry.jsx'))
@@ -12,80 +12,60 @@ function useScreen(width) {
   }))
 }
 
-const panel = () => document.querySelector('.settings-screen.is-panel')
+const nav = () => screen.queryByRole('complementary', { name: 'القائمة' })
 const shell = () => document.querySelector('.app-shell')
-const isOpen = () => document.getElementById('tools-sheet').classList.contains('is-open')
 
-describe('عمود الإعدادات على اللابتوب', () => {
-  it('ظاهر تلقائياً بجانب التطبيق، ولا يوجد زر ترس', async () => {
+describe('عمود القائمة على اللابتوب', () => {
+  it('ظاهر تلقائياً بجانب التطبيق', async () => {
     useScreen(1440)
     await renderApp()
-    expect(panel()).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'الإعدادات' })).toBeTruthy()
+    expect(nav()).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'أهلاً بك' })).toBeTruthy()
-    expect(shell().hidden).toBe(false)
-    expect(screen.queryByRole('button', { name: 'الإعدادات' })).toBeNull()
   })
 
   it('زر الإغلاق يخفيه ويفتحه، ويُحفظ الاختيار', async () => {
     useScreen(1440)
     const { unmount } = await renderApp()
-    clickButton('إغلاق الإعدادات')
-    expect(panel()).toBeNull()
+    clickButton('إغلاق القائمة')
+    expect(nav()).toBeNull()
     expect(readSaved('settings').sidebarOpen).toBe(false)
 
     unmount()
     await renderApp()
-    expect(panel()).toBeNull()
+    expect(nav()).toBeNull()
 
-    clickButton('فتح الإعدادات')
-    expect(panel()).toBeTruthy()
+    clickButton('فتح القائمة')
+    expect(nav()).toBeTruthy()
     expect(readSaved('settings').sidebarOpen).toBe(true)
   })
 
-  it('الصفحة الداخلية لها زر رجوع إلى القائمة، والقائمة ليس لها', async () => {
+  it('الإعدادات تفتح بجانب العمود، والرجوع يعيد من الداخلية إلى القائمة ثم إلى التطبيق', async () => {
     useScreen(1440)
     await renderApp()
-    expect(screen.queryByRole('button', { name: 'رجوع' })).toBeNull()
+    clickButton('الإعدادات')
+    expect(await screen.findByRole('heading', { name: 'الإعدادات' })).toBeTruthy()
+    expect(nav()).toBeTruthy()
+    expect(shell().hidden).toBe(true)
     clickButton('الدعم')
     expect(await screen.findByRole('heading', { name: 'الدعم' })).toBeTruthy()
     clickButton('رجوع')
     expect(await screen.findByRole('heading', { name: 'الإعدادات' })).toBeTruthy()
+    clickButton('رجوع')
+    await waitFor(() => expect(shell().hidden).toBe(false))
   })
 
-  it('المتجر يُفتح من العمود ويبقى العمود ظاهراً', async () => {
+  it('الانتقال من العمود والإعدادات مفتوحة يغلقها', async () => {
     useScreen(1440)
-    await renderApp()
-    clickButton('المتجر')
+    await renderApp({ tools: ['ready'] })
+    clickButton('الإعدادات')
+    await screen.findByRole('heading', { name: 'الإعدادات' })
+    clickButton('اليوم')
+    await waitFor(() => expect(shell().hidden).toBe(false))
+    clickButton('الإعدادات')
+    await screen.findByRole('heading', { name: 'الإعدادات' })
+    clickButton('أضف أداة')
     await waitFor(() => expect(currentPath()).toBe('/store'))
-    expect(panel()).toBeTruthy()
-  })
-})
-
-describe('إغلاق شريط الأدوات في الجوال', () => {
-  it('الضغط على مكان فارغ يغلقه ويعيد السهم', async () => {
-    useScreen(375)
-    await renderApp({ tools: ['ready'] })
-    clickButton('فتح الأدوات')
-    expect(isOpen()).toBe(true)
-    fireEvent.pointerDown(document.querySelector('.app-main'))
-    expect(isOpen()).toBe(false)
-    expect(screen.getByRole('button', { name: 'فتح الأدوات' })).toBeTruthy()
-  })
-
-  it('الضغط داخل الشريط نفسه لا يغلقه قبل اختيار أداة', async () => {
-    useScreen(375)
-    await renderApp({ tools: ['ready'] })
-    clickButton('فتح الأدوات')
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'أداة جاهزة' }))
-    expect(isOpen()).toBe(true)
-  })
-
-  it('على اللابتوب لا يغلقه الضغط على الصفحة', async () => {
-    useScreen(1440)
-    await renderApp({ tools: ['ready'] })
-    clickButton('فتح الأدوات')
-    fireEvent.pointerDown(document.querySelector('.app-main'))
-    expect(isOpen()).toBe(true)
+    expect(shell().hidden).toBe(false)
+    expect(nav()).toBeTruthy()
   })
 })

@@ -46,7 +46,7 @@ export function Page() {
 
   return (
     <div className="tool-body stack">
-      {data.items.length === 0 && <Empty title="كم بقي؟" text="موعد تسليم، أو نهاية عقد، أو يوم إطلاق. اكتبه وتابع كم بقي عليه." action="أضف موعداً مهماً" onAction={create} />}
+      {data.items.length === 0 && <Empty title="كم بقي؟" text="موعد تسليم، أو نهاية عقد، أو يوم إطلاق. اكتبه وتابع كم بقي عليه." />}
       {next.length > 0 && cards(next)}
       {past.length > 0 && <Section title="مضت" count={past.length}>{cards(past)}</Section>}
       {draft && (

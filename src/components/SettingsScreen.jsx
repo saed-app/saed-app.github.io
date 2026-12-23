@@ -1,23 +1,17 @@
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
 import { BackIcon, ChevronStartIcon } from './Icons.jsx'
 import { SETTINGS_PAGES } from '../settings/pages.js'
 import { isInstalled } from '../core/install.js'
-import { useIsLaptop } from '../core/viewport.js'
 import { APP_VERSION } from '../config.js'
 
-// الإعدادات: في الجوال والتابلت صفحة تملأ التطبيق، وزر الرجوع يعيد من الصفحة الداخلية إلى القائمة،
-// ومن القائمة إلى التطبيق. وعلى اللابتوب (panel) عمود ثابت على اليمين، وزر الرجوع للصفحات الداخلية فقط.
-export default function SettingsScreen({ page, onOpenPage, onBack, onOpenGuide, onOpenStore, inert, panel }) {
-  const { pathname } = useLocation()
+// الإعدادات: صفحة تملأ التطبيق، وعلى اللابتوب تملأ ما بجانب عمود القائمة.
+// زر الرجوع يعيد من الصفحة الداخلية إلى القائمة، ومن القائمة إلى التطبيق
+export default function SettingsScreen({ page, onOpenPage, onBack, onOpenGuide, inert }) {
   const backButton = useRef(null)
   const screen = useRef(null)
   const current = SETTINGS_PAGES.find((item) => item.id === page && item.Page)
   const installed = isInstalled()
-  const isLaptop = useIsLaptop()
-  const items = SETTINGS_PAGES.filter(
-    (item) => !(item.hideWhenInstalled && installed) && !(item.laptopOnly && !isLaptop),
-  )
+  const items = SETTINGS_PAGES.filter((item) => !(item.hideWhenInstalled && installed))
 
   useEffect(() => {
     backButton.current?.focus()
@@ -25,39 +19,25 @@ export default function SettingsScreen({ page, onOpenPage, onBack, onOpenGuide, 
   }, [page])
 
   useEffect(() => {
-    if (inert || panel) return undefined
+    if (inert) return undefined
     function handleKey(event) {
       if (event.key === 'Escape') onBack()
     }
     document.addEventListener('keydown', handleKey)
     return () => document.removeEventListener('keydown', handleKey)
-  }, [onBack, inert, panel])
+  }, [onBack, inert])
 
   function openItem(item) {
     if (item.action === 'guide') onOpenGuide()
-    else if (item.action === 'store') onOpenStore()
     else onOpenPage(item.id)
   }
 
-  const Root = panel ? 'aside' : 'div'
-  const rootProps = panel
-    ? { 'aria-labelledby': 'settings-title' }
-    : { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title' }
-
   return (
-    <Root className={`settings-screen${panel ? ' is-panel' : ''}`} ref={screen} inert={inert} {...rootProps}>
+    <div className="settings-screen" ref={screen} inert={inert} role="dialog" aria-labelledby="settings-title">
       <header className="settings-header">
-        {(!panel || current) && (
-          <button
-            ref={backButton}
-            type="button"
-            className="icon-button pressable"
-            aria-label="رجوع"
-            onClick={onBack}
-          >
-            <BackIcon />
-          </button>
-        )}
+        <button ref={backButton} type="button" className="icon-button pressable" aria-label="رجوع" onClick={onBack}>
+          <BackIcon />
+        </button>
         <h1 id="settings-title">{current ? current.title : 'الإعدادات'}</h1>
       </header>
 
@@ -75,10 +55,7 @@ export default function SettingsScreen({ page, onOpenPage, onBack, onOpenGuide, 
                   onClick={() => openItem(item)}
                 >
                   <span className="settings-row-icon">
-                    <item.Icon
-                      size={20}
-                      active={item.action === 'store' ? pathname.startsWith('/store') : item.id === page}
-                    />
+                    <item.Icon size={20} />
                   </span>
                   <span className="settings-row-label">{item.title}</span>
                   <span className="settings-row-chevron">
@@ -93,6 +70,6 @@ export default function SettingsScreen({ page, onOpenPage, onBack, onOpenGuide, 
           </>
         )}
       </div>
-    </Root>
+    </div>
   )
 }

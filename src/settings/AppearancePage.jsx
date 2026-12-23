@@ -1,4 +1,5 @@
 import { ChevronDownIcon } from '../components/Icons.jsx'
+import Toggle from '../components/Toggle.jsx'
 import { useSettings } from '../core/settings.jsx'
 
 const FONT_SIZES = [
@@ -44,11 +45,19 @@ function SelectRow({ label, value, options, onChange }) {
 }
 
 export default function AppearancePage() {
-  const { fontSize, weekStart, homeDate, updateSettings } = useSettings()
+  const { fontSize, weekStart, homeDate, theme, updateSettings } = useSettings()
 
   return (
     <div className="settings-stack">
       <div className="settings-group">
+        <div className="settings-row">
+          <span className="settings-row-label">الوضع الداكن</span>
+          <Toggle
+            label="الوضع الداكن"
+            checked={theme === 'dark'}
+            onChange={(on) => updateSettings({ theme: on ? 'dark' : 'light' })}
+          />
+        </div>
         <SelectRow
           label="حجم الخط"
           value={fontSize}

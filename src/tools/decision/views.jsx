@@ -107,7 +107,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {records.items.length === 0 ? (
-        <Empty title="محتار بين خيارين؟" text="اكتب الخيارات وما يهمك، وقيّم كل واحد، وستظهر لك الصورة." action="قرار جديد" onAction={create} />
+        <Empty title="محتار بين خيارين؟" text="اكتب الخيارات وما يهمك، وقيّم كل واحد، وستظهر لك الصورة." />
       ) : (
         <div className="note-grid">
           {records.items.map((item) => {

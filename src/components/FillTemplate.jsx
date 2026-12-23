@@ -64,7 +64,7 @@ export default function FillTemplate({ toolId, spots, room = {}, until, max, aut
           <ul className="list">
             {tasks.map((task) => (
               <li className="item" key={task.id}>
-                {spots.length === 1 && <Check round={false} checked={Boolean(draft.picks[task.id])} label={task.text} onChange={(on) => pick(task.id, on ? spots[0].value : null)} />}
+                {spots.length === 1 && <Check checked={Boolean(draft.picks[task.id])} label={task.text} onChange={(on) => pick(task.id, on ? spots[0].value : null)} />}
                 <span className="item-main">
                   <span className="item-title">{task.text}</span>
                   {task.day && <span className="item-meta">{relativeDay(task.day)}</span>}

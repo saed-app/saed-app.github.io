@@ -1,11 +1,12 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function BatchLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 8.5 12 4l8 4.5L12 13zM4 12.5 12 17l8-4.5M4 16.5 12 21l8-4.5" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink-line" d="M3.5 16.8L12 21l8.5-4.2M3.5 12.2L12 16.4l8.5-4.2" strokeWidth="2.5" />
+      <path className="mark" d="M11.3 2.9a1.6 1.6 0 0 1 1.4 0l7.6 3.7a.8.8 0 0 1 0 1.4l-7.6 3.7a1.6 1.6 0 0 1-1.4 0L3.7 8a.8.8 0 0 1 0-1.4z" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +26,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  today: true,
   group: 'flow',
   order: 44,
 }

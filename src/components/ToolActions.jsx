@@ -1,33 +1,27 @@
-import { useNavigate } from 'react-router-dom'
-import { ChartIcon, PlusIcon } from './Icons.jsx'
+import { useToolPages } from '../core/navigation.js'
 
-// على اللابتوب لا يوجد الشريط السفلي، فزر الإحصائيات في عنوان صفحة الأداة.
-// وصفحة + هي الصفحة المفتوحة نفسها، فزرها يظهر فقط إن كانت الأداة تبدأ فيها عنصراً جديداً
-export default function ToolActions({ tool, activePage }) {
-  const navigate = useNavigate()
-  const toolHome = `/tool/${tool.id}`
+// على اللابتوب لا يوجد الشريط السفلي، فضبط الأداة وحصيلتها كلمتان في آخر عنوانها
+export default function ToolActions({ tool }) {
+  const { current, open } = useToolPages(tool)
+  const pages = [
+    ['settings', 'ضبط'],
+    ['stats', 'حصيلة'],
+  ]
 
   return (
     <div className="tool-actions">
-      <button
-        type="button"
-        className="icon-button pressable"
-        aria-label="إحصائيات الأداة"
-        aria-current={activePage === 'stats' ? 'page' : undefined}
-        onClick={() => navigate(activePage === 'stats' ? toolHome : `${toolHome}/stats`)}
-      >
-        <ChartIcon size={22} active={activePage === 'stats'} />
-      </button>
-      {tool.supportsAdd && (
+      {pages.map(([page, label]) => (
         <button
+          key={page}
           type="button"
-          className="icon-button tool-action-add pressable"
-          aria-label={`إضافة جديدة في ${tool.name}`}
-          onClick={() => navigate(toolHome, { replace: true, state: { toolAdd: Date.now() } })}
+          className="word-tab"
+          aria-label={`${label} ${tool.name}`}
+          aria-current={current === page ? 'page' : undefined}
+          onClick={() => open(page)}
         >
-          <PlusIcon size={22} />
+          {label}
         </button>
-      )}
+      ))}
     </div>
   )
 }

@@ -49,7 +49,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {data.items.length === 0 ? (
-        <Empty title="روابط تعود إليها" text="احفظ رابط الملف أو الموقع باسم تعرفه، وافتحه بضغطة." action="أضف رابطاً" onAction={create} />
+        <Empty title="روابط تعود إليها" text="احفظ رابط الملف أو الموقع باسم تعرفه، وافتحه بضغطة." />
       ) : (
         <>
           <SearchField label="ابحث في الروابط" value={query} onChange={setQuery} />

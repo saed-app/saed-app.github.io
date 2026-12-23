@@ -1,11 +1,14 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function IfthenLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 12h6M10 12l5-6h5M10 12l5 6h5M17.5 3.5 20 6l-2.5 2.5M17.5 15.5 20 18l-2.5 2.5" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink-line" d="M21 12h-5.5l-4-5.5H8.5" strokeWidth="2.6" />
+      <path className="mark-line" d="M15.2 12.4l-3.7 5.1H8.5" strokeWidth="2.6" />
+      <path className="ink" d="M8.5 2.9L3 6.5l5.5 3.6z" />
+      <path className="mark" d="M8.5 13.9L3 17.5l5.5 3.6z" />
+    </SolidSvg>
   )
 }
 
@@ -24,6 +27,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'خطة جديدة',
   group: 'think',
   order: 62,
 }

@@ -1,5 +1,4 @@
 import AddLine from '@mingcute/react/core-regular/add'
-import ChartBarLine from '@mingcute/react/core-regular/chart-bar'
 import CheckLine from '@mingcute/react/core-regular/check'
 import DeleteBackLine from '@mingcute/react/core-regular/delete-back'
 import DownLine from '@mingcute/react/core-regular/down'
@@ -11,9 +10,7 @@ import MailLine from '@mingcute/react/core-regular/mail'
 import MapLine from '@mingcute/react/core-regular/map'
 import QuestionLine from '@mingcute/react/core-regular/question'
 import RightLine from '@mingcute/react/core-regular/right'
-import SettingsLine from '@mingcute/react/core-regular/settings-3'
 import SettingsHorizontalLine from '@mingcute/react/core-regular/settings-horizontal'
-import ShopLine from '@mingcute/react/core-regular/shop'
 import SidebarRightLine from '@mingcute/react/core-regular/sidebar-right'
 import UpLine from '@mingcute/react/core-regular/up'
 import UserLine from '@mingcute/react/core-regular/user-3'
@@ -32,9 +29,6 @@ import RepeatLine from '@mingcute/react/core-regular/repeat'
 import LocationLine from '@mingcute/react/core-regular/location'
 import PinFill from '@mingcute/react/core-filled/pin'
 import StarFill from '@mingcute/react/core-filled/star'
-import ShopFill from '@mingcute/react/core-filled/shop'
-import SettingsFill from '@mingcute/react/core-filled/settings-3'
-import ChartBarFill from '@mingcute/react/core-filled/chart-bar'
 import SettingsHorizontalFill from '@mingcute/react/core-filled/settings-horizontal'
 import UserFill from '@mingcute/react/core-filled/user-3'
 import VolumeFill from '@mingcute/react/core-filled/volume'
@@ -53,25 +47,62 @@ function line(Icon) {
   }
 }
 
-// رسم أيقونات الأدوات: شبكة 24 وسماكة وأطراف موحدة. filled للحالة الممتلئة
-export function Svg({ children, size = 24, className, filled = false }) {
+// رسم الأيقونات المصمتة على شبكة 24. الأصناف في app.css:
+// ink الحبر، وmark اللمسة الخردلية، وcut ما يُقص بلون الورقة، ومع line خطوط، وhalo فراغ حول الشكل
+export function SolidSvg({ children, size = 24 }) {
   return (
-    <svg
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill={filled ? 'currentColor' : 'none'}
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={{ strokeWidth: 'var(--tool-stroke)' }}
-    >
+    <svg className="solid-icon" width={size} height={size} viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {children}
     </svg>
   )
 }
+
+// أيقونات الشريط السفلي وعمود اللابتوب: بلون الحبر وحده، واللمسة الخردلية تظهر حين تكون في مكانها
+function solidState(parts) {
+  return function BarIcon({ size = 24, active = false }) {
+    return (
+      <span className="state-icon" data-active={active} aria-hidden="true">
+        <SolidSvg size={size}>{parts}</SolidSvg>
+      </span>
+    )
+  }
+}
+
+export const MineIcon = solidState(
+  <>
+    <rect className="ink" x="12.8" y="3.2" width="8" height="8" rx="2.2" />
+    <rect className="ink" x="3.2" y="3.2" width="8" height="8" rx="2.2" />
+    <rect className="ink" x="12.8" y="12.8" width="8" height="8" rx="2.2" />
+    <circle className="mark" cx="7.2" cy="16.8" r="4.1" />
+  </>,
+)
+export const TuneIcon = solidState(
+  <>
+    <path className="ink-line" d="M3.5 7h17M3.5 17h17" strokeWidth="2.5" />
+    <circle className="mark halo" cx="8.5" cy="7" r="3.2" strokeWidth="1.5" />
+    <circle className="mark halo" cx="15.5" cy="17" r="3.2" strokeWidth="1.5" />
+  </>,
+)
+export const TallyIcon = solidState(
+  <>
+    <rect className="ink" x="3.2" y="12" width="5" height="8.8" rx="1.6" />
+    <rect className="mark" x="9.5" y="3.2" width="5" height="17.6" rx="1.6" />
+    <rect className="ink" x="15.8" y="8" width="5" height="12.8" rx="1.6" />
+  </>,
+)
+export const ShopIcon = solidState(
+  <>
+    <path className="ink" d="M5.9 7.5h12.2a1.6 1.6 0 0 1 1.6 1.4l1.1 9.8a2 2 0 0 1-2 2.2H5.2a2 2 0 0 1-2-2.2l1.1-9.8a1.6 1.6 0 0 1 1.6-1.4z" />
+    <path className="ink-line" d="M8.3 7.5V6.7a3.7 3.7 0 0 1 7.4 0v.8" strokeWidth="2.2" />
+    <path className="mark-line on-ink" d="M8.7 11.5a3.4 3.4 0 0 0 6.6 0" strokeWidth="2" />
+  </>,
+)
+export const DayIcon = solidState(
+  <>
+    <circle className="mark" cx="12" cy="12" r="4.7" />
+    <path className="ink-line" d="M12 2.6v1.9M12 19.5v1.9M2.6 12h1.9M19.5 12h1.9M5.4 5.4l1.3 1.3M17.3 17.3l1.3 1.3M18.6 5.4l-1.3 1.3M6.7 17.3l-1.3 1.3" strokeWidth="2.3" />
+  </>,
+)
 
 // المكوّن المشترك للحالتين. الطبقتان فوق بعضهما فلا يتغير الحجم ولا المكان عند التبديل.
 // active تعني أن المستخدم داخل ما تمثله الأيقونة، والضغط يتولاه CSS.
@@ -91,12 +122,9 @@ export function dual(LineIcon, FillIcon, scale = 1) {
 export const SidebarIcon = dual(SidebarRightLine, SidebarRightFill)
 export const PlusIcon = line(AddLine)
 export const PersonIcon = dual(UserLine, UserFill)
-export const StoreIcon = dual(ShopLine, ShopFill)
 export const BackIcon = line(RightLine)
-export const GearIcon = dual(SettingsLine, SettingsFill)
 export const SoundIcon = dual(VolumeLine, VolumeFill)
 export const GuideIcon = dual(MapLine, MapFill)
-export const ChartIcon = dual(ChartBarLine, ChartBarFill)
 export const ChevronUpIcon = line(UpLine)
 export const DownloadIcon = dual(DownloadLine, DownloadFill)
 export const CheckIcon = line(CheckLine)

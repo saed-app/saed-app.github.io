@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function TimelogLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M12 4.5a8 8 0 1 0 8 8M12 8v4.5l3 2M15.5 4h4.5M17.75 1.8v4.4" />
-    </Svg>
+    <SolidSvg {...props}>
+      <circle className="ink" cx="10.8" cy="13.2" r="8.2" />
+      <path className="cut-line" d="M10.8 8.8v4.6l3 1.9" strokeWidth="2" />
+      <path className="mark-line" d="M19 2.6v5.2M16.4 5.2h5.2" strokeWidth="2.3" />
+    </SolidSvg>
   )
 }
 
@@ -23,6 +25,7 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  today: true,
   group: 'time',
   order: 11,
 }

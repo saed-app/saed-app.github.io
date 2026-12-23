@@ -12,11 +12,15 @@ const toggle = (name) => screen.getByRole('switch', { name })
 const isOn = (name) => toggle(name).getAttribute('aria-checked') === 'true'
 
 describe('المظهر', () => {
-  it('لا يوجد وضع ليلي، ومن حفظه سابقاً يرى المظهر الواحد', async () => {
-    save('theme', 'dark')
+  it('الوضع الداكن يطبَّق ويُحفظ ويعود عند إعادة الفتح', async () => {
+    const { unmount } = await renderApp({ ui: <AppearancePage /> })
+    expect(document.documentElement.dataset.theme).toBe('light')
+    fireEvent.click(screen.getByRole('switch', { name: 'الوضع الداكن' }))
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    unmount()
     await renderApp({ ui: <AppearancePage /> })
-    expect(screen.queryByRole('switch', { name: 'الوضع الليلي' })).toBeNull()
-    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(readSaved('settings').theme).toBe('dark')
   })
 
   it('حجم الخط يطبَّق ويُحفظ', async () => {

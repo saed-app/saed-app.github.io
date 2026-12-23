@@ -5,7 +5,6 @@ import { clickButton, currentPath, readSaved, renderApp, save } from './helpers.
 vi.mock('../src/tools/registry.js', () => import('./fixtures/registry.jsx'))
 
 const bottomBar = () => screen.queryByRole('navigation', { name: 'الشريط السفلي' })
-const sheet = () => document.getElementById('tools-sheet')
 
 describe('الرئيسية', () => {
   it('دون أدوات: ترحيب وزر «أدوات» يفتح المتجر', async () => {
@@ -79,9 +78,9 @@ describe('المتجر', () => {
     expect(await screen.findByRole('heading', { name: 'المتجر' })).toBeTruthy()
   })
 
-  it('الشريط السفلي مخفي في المتجر', async () => {
+  it('الشريط السفلي ظاهر في المتجر أيضاً', async () => {
     await renderApp({ route: '/store' })
-    expect(bottomBar()).toBeNull()
+    expect(bottomBar().querySelectorAll('button')).toHaveLength(5)
   })
 })
 
@@ -102,37 +101,38 @@ describe('صفحة الأداة والشريط السفلي', () => {
     expect(bottomBar().querySelectorAll('button')).toHaveLength(5)
   })
 
-  it('زر + يصل إلى الأداة التي تدعم الإضافة', async () => {
+  it('سطر الكتابة يبدأ عنصراً جديداً في الأداة', async () => {
     await renderApp({ route: '/tool/ready', tools: ['ready'] })
-    clickButton('إضافة جديدة في أداة جاهزة')
+    clickButton('عنصر جديد')
     expect(await screen.findByText('عدد الإضافات: 1')).toBeTruthy()
   })
 
-  it('زر + يعيد من إعدادات الأداة إلى صفحتها الأساسية', async () => {
-    await renderApp({ route: '/tool/ready/settings', tools: ['ready'] })
-    clickButton('إضافة جديدة في أداة جاهزة')
-    expect(await screen.findByText('عدد الإضافات: 0')).toBeTruthy()
-    expect(currentPath()).toBe('/tool/ready')
+  it('سطر الكتابة في صفحة الأداة نفسها فقط، وللأداة التي تعرّفه', async () => {
+    const { unmount } = await renderApp({ route: '/tool/ready/settings', tools: ['ready'] })
+    expect(screen.queryByRole('button', { name: 'عنصر جديد' })).toBeNull()
+    unmount()
+    await renderApp({ route: '/tool/soon', tools: ['soon'] })
+    expect(document.querySelector('.write-line')).toBeNull()
   })
 
-  it('زر + في الأداة غير الجاهزة يبقى في صفحتها دون رسالة', async () => {
-    await renderApp({ route: '/tool/soon', tools: ['soon'] })
-    clickButton('إضافة جديدة في أداة غير جاهزة')
-    expect(screen.queryByRole('status')).toBeNull()
-    expect(currentPath()).toBe('/tool/soon')
+  it('مساعد في المنتصف، ويخبر أنه لم يجهز بعد', async () => {
+    await renderApp({ tools: ['ready'] })
+    expect(bottomBar().querySelectorAll('button')[2].getAttribute('aria-label')).toBe('مساعد')
+    clickButton('مساعد')
+    expect((await screen.findByRole('status')).textContent).toContain('ليس جاهزاً بعد')
   })
 
   it('زر إعدادات الأداة يفتحها، وضغطه مرة أخرى يعيد إلى الأداة', async () => {
     await renderApp({ route: '/tool/ready', tools: ['ready'] })
-    clickButton('إعدادات الأداة')
+    clickButton('ضبط أداة جاهزة')
     expect(await screen.findByText('محتوى إعدادات الأداة')).toBeTruthy()
-    clickButton('إعدادات الأداة')
+    clickButton('ضبط أداة جاهزة')
     expect(await screen.findByText('عدد الإضافات: 0')).toBeTruthy()
   })
 
   it('زر الإحصائيات يفتح إحصائيات الأداة', async () => {
     await renderApp({ route: '/tool/ready', tools: ['ready'] })
-    clickButton('إحصائيات الأداة')
+    clickButton('حصيلة أداة جاهزة')
     expect(await screen.findByText('محتوى إحصائيات الأداة')).toBeTruthy()
   })
 
@@ -143,76 +143,55 @@ describe('صفحة الأداة والشريط السفلي', () => {
   })
 })
 
-describe('لوحة الأدوات', () => {
-  const isOpen = () => sheet().classList.contains('is-open')
-
-  it('السهم يفتحها ويغلقها', async () => {
+describe('أدواتي والحصيلة', () => {
+  it('«أدواتي» تعرض الأدوات المضافة وتفتحها', async () => {
     await renderApp({ tools: ['ready'] })
-    expect(isOpen()).toBe(false)
-    clickButton('فتح الأدوات')
-    expect(isOpen()).toBe(true)
-    clickButton('إغلاق الأدوات')
-    expect(isOpen()).toBe(false)
-  })
-
-  it('في الرئيسية يرفعها زر +', async () => {
-    await renderApp({ tools: ['ready'] })
-    clickButton('اختر أداة')
-    expect(isOpen()).toBe(true)
-  })
-
-  it.each([
-    ['إعدادات الأداة', '/soon/settings'],
-    ['إحصائيات الأداة', '/soon/stats'],
-  ])('في الرئيسية زر «%s» يفتح صفحة غير متوفر ولا يرفعها', async (name, path) => {
-    await renderApp({ tools: ['ready'] })
-    clickButton(name)
-    expect(await screen.findByText('ليست جاهزة بعد')).toBeTruthy()
-    expect(screen.getByText('نجهّزها لك، وتصل قريباً.')).toBeTruthy()
-    expect(currentPath()).toBe(path)
-    expect(isOpen()).toBe(false)
-  })
-
-  it.each([
-    ['إعدادات الأداة', '/tool/soon/settings'],
-    ['إحصائيات الأداة', '/tool/soon/stats'],
-  ])('الأداة التي ليس فيها «%s» تعرض غير متوفر', async (name, path) => {
-    await renderApp({ route: '/tool/soon', tools: ['soon'] })
-    clickButton(name)
-    expect(await screen.findByText('ليست جاهزة بعد')).toBeTruthy()
-    expect(currentPath()).toBe(path)
-  })
-
-  it('زر Escape يغلقها', async () => {
-    await renderApp({ tools: ['ready'] })
-    clickButton('فتح الأدوات')
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(isOpen()).toBe(false)
-  })
-
-  it('الضغط على أداة يفتحها ويغلق اللوحة', async () => {
-    await renderApp({ tools: ['ready'] })
-    clickButton('فتح الأدوات')
+    clickButton('أدواتي')
+    expect(await screen.findByRole('heading', { name: 'أدواتي' })).toBeTruthy()
     clickButton('أداة جاهزة')
     expect(await screen.findByText('عدد الإضافات: 0')).toBeTruthy()
     expect(currentPath()).toBe('/tool/ready')
-    expect(isOpen()).toBe(false)
   })
 
-  it('دون أدوات تعرض رسالة وزر المتجر', async () => {
-    await renderApp()
+  it('دون أدوات تعرض رسالة وزراً إلى المتجر', async () => {
+    await renderApp({ route: '/tools' })
     expect(screen.getByText('لم تضف أي أداة بعد')).toBeTruthy()
-    clickButton('افتح المتجر')
+    clickButton('أضف أداة')
     expect(await screen.findByRole('heading', { name: 'المتجر' })).toBeTruthy()
   })
 
   it('Shift مع السهم يغيّر الترتيب ويحفظه', async () => {
-    await renderApp({ tools: ['ready', 'soon'] })
+    await renderApp({ route: '/tools', tools: ['ready', 'soon'] })
     fireEvent.keyDown(screen.getByRole('button', { name: 'أداة جاهزة' }), {
       key: 'ArrowLeft',
       shiftKey: true,
     })
     expect(readSaved('enabledTools')).toEqual(['soon', 'ready'])
+  })
+
+  it.each([
+    ['ضبط أداة غير جاهزة', '/tool/soon/settings'],
+    ['حصيلة أداة غير جاهزة', '/tool/soon/stats'],
+  ])('الأداة التي ليس فيها «%s» تعرض غير متوفر', async (name, path) => {
+    await renderApp({ route: '/tool/soon', tools: ['soon'] })
+    clickButton(name)
+    expect(await screen.findByText('ليست جاهزة بعد')).toBeTruthy()
+    expect(screen.getByText('نجهّزها لك، وتصل قريباً.')).toBeTruthy()
+    expect(currentPath()).toBe(path)
+  })
+
+  it('في الرئيسية «حصيلة» تعرض ما أُنجز اليوم من كل المهام', async () => {
+    save('tool:tasks', { items: [{ id: 'a', text: 'مهمة منجزة', day: null, setAt: 1, createdAt: 1, doneAt: Date.now() }] })
+    await renderApp({ tools: ['ready'] })
+    clickButton('حصيلة اليوم')
+    expect(await screen.findByRole('heading', { name: 'حصيلة اليوم' })).toBeTruthy()
+    expect(screen.getByText('مهمة منجزة')).toBeTruthy()
+  })
+
+  it('الرئيسية تعرض ما يخص اليوم فقط', async () => {
+    await renderApp({ tools: ['ready', 'soon'] })
+    expect(screen.getByText('ملخص الأداة الجاهزة')).toBeTruthy()
+    expect(screen.queryByText('ملخص لا يخص اليوم')).toBeNull()
   })
 })
 
@@ -255,16 +234,16 @@ describe('الإعدادات العامة', () => {
     'عن ساعد',
   ]
 
-  it('الترس يفتح القائمة بكل أقسامها', async () => {
+  it('«ضبط» في الرئيسية يفتح القائمة بكل أقسامها', async () => {
     await renderApp()
-    clickButton('الإعدادات')
+    clickButton('ضبط ساعد')
     expect(await screen.findByRole('heading', { name: 'الإعدادات' })).toBeTruthy()
     for (const name of sections) expect(screen.getByRole('button', { name })).toBeTruthy()
   })
 
   it('الرجوع: من الصفحة الداخلية إلى القائمة ثم إلى التطبيق', async () => {
     await renderApp()
-    clickButton('الإعدادات')
+    clickButton('ضبط ساعد')
     fireEvent.click(await screen.findByRole('button', { name: 'الدعم' }))
     expect(await screen.findByRole('heading', { name: 'الدعم' })).toBeTruthy()
 
@@ -277,7 +256,7 @@ describe('الإعدادات العامة', () => {
 
   it('«دليل تعريفي» يفتح الدليل', async () => {
     await renderApp()
-    clickButton('الإعدادات')
+    clickButton('ضبط ساعد')
     fireEvent.click(await screen.findByRole('button', { name: 'جولة سريعة' }))
     expect(screen.getByRole('button', { name: 'تخطي' })).toBeTruthy()
   })
@@ -289,7 +268,7 @@ describe('الإعدادات العامة', () => {
       removeEventListener() {},
     }))
     await renderApp()
-    clickButton('الإعدادات')
+    clickButton('ضبط ساعد')
     await screen.findByRole('heading', { name: 'الإعدادات' })
     expect(screen.queryByRole('button', { name: 'ثبّت التطبيق' })).toBeNull()
   })

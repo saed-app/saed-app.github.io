@@ -20,16 +20,16 @@ describe('كل أداة حقيقية', () => {
     }
   })
 
-  it('الرئيسية تعرض ملخص كل أداة مضافة', async () => {
+  it('الرئيسية تعرض ملخص كل أداة تخص اليوم، دون غيرها', async () => {
     await renderApp({ tools: tools.map((tool) => tool.id) })
-    for (const tool of tools) expect(screen.getByRole('region', { name: tool.name })).toBeTruthy()
+    for (const tool of tools) expect(Boolean(screen.queryByRole('region', { name: tool.name }))).toBe(Boolean(tool.today))
   })
 })
 
 describe('المهام في الواجهة', () => {
   it('زر + يفتح الكتابة، والحفظ يبقى بعد إعادة الفتح', async () => {
     const { unmount } = await renderApp({ tools: ['tasks'], route: '/tool/tasks' })
-    clickButton('إضافة جديدة في المهام')
+    clickButton('اكتب مهمة')
     await screen.findByRole('dialog', { name: 'مهمة جديدة' })
     type('المهمة', 'دفع الكهرباء')
     clickButton('حفظ')
@@ -42,7 +42,7 @@ describe('المهام في الواجهة', () => {
 
   it('ما كُتب ولم يُحفظ يعود عند إعادة تحميل التطبيق', async () => {
     const { unmount } = await renderApp({ tools: ['tasks'], route: '/tool/tasks' })
-    clickButton('إضافة جديدة في المهام')
+    clickButton('اكتب مهمة')
     await screen.findByRole('dialog', { name: 'مهمة جديدة' })
     type('المهمة', 'نصف جملة')
     unmount()
@@ -52,17 +52,40 @@ describe('المهام في الواجهة', () => {
 
   it('«بعد 37 يوماً» تضبط التاريخ', async () => {
     await renderApp({ tools: ['tasks'], route: '/tool/tasks' })
-    clickButton('إضافة جديدة في المهام')
+    clickButton('اكتب مهمة')
     await screen.findByRole('dialog', { name: 'مهمة جديدة' })
     type('المهمة', 'موعد')
+    clickButton('موعد آخر أو تذكير أو تكرار')
     type('بعد كم يوم', '37')
     clickButton('حفظ')
     await waitFor(() => expect(readSaved('tool:tasks').items[0].day).toBe(addDays(toDay(), 37)))
   })
 
+  it('بعد الحفظ يُفتح القسم الذي ذهبت إليه المهمة', async () => {
+    await renderApp({ tools: ['tasks'], route: '/tool/tasks' })
+    clickButton('اكتب مهمة')
+    await screen.findByRole('dialog', { name: 'مهمة جديدة' })
+    type('المهمة', 'تجهيز العرض')
+    fireEvent.click(screen.getByRole('radio', { name: 'غداً' }))
+    clickButton('حفظ')
+    expect(await screen.findByText('تجهيز العرض')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^القادمة/ }).getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('سطر الرئيسية يكتب مهمة لليوم', async () => {
+    await renderApp({ tools: ['tasks'] })
+    clickButton('اكتب مهمة')
+    await screen.findByRole('dialog', { name: 'مهمة جديدة' })
+    type('المهمة', 'مكالمة العميل')
+    clickButton('حفظ')
+    expect(await screen.findByText('مكالمة العميل')).toBeTruthy()
+    expect(readSaved('tool:tasks').items[0].day).toBe(toDay())
+  })
+
   it('الإنجاز يمكن التراجع عنه', async () => {
     save('tool:tasks', { items: [{ id: 'a', text: 'مهمة', note: '', day: null, time: null, repeat: null, createdAt: 1, setAt: 1, doneAt: null }] })
     await renderApp({ tools: ['tasks'], route: '/tool/tasks' })
+    fireEvent.click(await screen.findByRole('button', { name: /^بلا موعد/ }))
     fireEvent.click(await screen.findByRole('checkbox', { name: 'إنجاز مهمة' }))
     expect(readSaved('tool:tasks').items[0].doneAt).toBeTruthy()
     clickButton('تراجع')

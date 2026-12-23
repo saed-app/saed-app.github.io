@@ -9,6 +9,7 @@ describe('تحميل الإعدادات', () => {
     expect(await loadSettings()).toEqual({
       name: '',
       fontSize: 'medium',
+      theme: 'light',
       weekStart: 'sunday',
       sounds: true,
       notifications: false,

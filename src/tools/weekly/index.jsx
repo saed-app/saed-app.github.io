@@ -1,11 +1,13 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function WeeklyLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 5.5h16V20H4zM4 10h16M8 3v4M16 3v4M8.5 15l2.3 2 4.7-4" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="ink" x="3" y="4" width="18" height="17.5" rx="3.2" />
+      <path className="ink-line" d="M8 2.7v3.6M16 2.7v3.6" strokeWidth="2.2" />
+      <path className="mark-line" d="M7.8 13.8l3 3 5.5-6" strokeWidth="2.5" />
+    </SolidSvg>
   )
 }
 

@@ -76,7 +76,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {list.length === 0 ? (
-        <Empty title="اخرج من الاجتماع بنتيجة" text="اكتب ما تريده قبله، وقراراته، ومن سيفعل ماذا بعده." action="اجتماع جديد" onAction={create} />
+        <Empty title="اخرج من الاجتماع بنتيجة" text="اكتب ما تريده قبله، وقراراته، ومن سيفعل ماذا بعده." />
       ) : (
         <div className="note-grid">
           {list.map((item) => <RecordCard key={item.id} title={item.title || 'اجتماع بلا عنوان'} meta={[relativeDay(item.day), item.who].filter(Boolean).join('، ')} badge={item.actions.length ? `المطلوب ${item.actions.length}` : undefined} onOpen={() => records.open(item.id)} />)}

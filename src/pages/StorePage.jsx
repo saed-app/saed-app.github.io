@@ -2,13 +2,12 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import ToolTile from '../components/ToolTile.jsx'
-import { ToolChoice } from '../components/ToolSettings.jsx'
 import { SearchField } from '../components/ui.jsx'
 import { GROUPS } from '../tools/groups.js'
 import { tools } from '../tools/registry.js'
 
 // يبقى القسم المختار عند الرجوع من صفحة أداة
-let lastGroup = null
+let lastGroup = ''
 
 // البحث لا يفرق بين أشكال الألف والتاء والياء، ولا يتأثر بالتشكيل
 const plain = (text) =>
@@ -36,22 +35,27 @@ export default function StorePage() {
       <PageHeader title="المتجر" />
       <div className="store-filter">
         <SearchField label="ابحث عن أداة" value={query} onChange={setQuery} />
-        <p className="muted">أدوات مرتبة حسب ما تحتاجه</p>
-        <ToolChoice label="أدوات مرتبة حسب ما تحتاجه" options={[{ value: null, label: 'الكل' }, ...GROUPS]} value={words.length ? null : group} onChange={choose} />
+        <label className="store-topic">
+          أدوات مرتبة حسب ما تحتاجه
+          <select value={words.length ? '' : group} onChange={(event) => choose(event.target.value)}>
+            <option value="">كل الأدوات</option>
+            {GROUPS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
       </div>
       {shown.length === 0 && <p className="muted">لا توجد أداة بهذا الاسم.</p>}
       <div className="store-list">
         {shown.map((tool) => (
           <button
             type="button"
-            className="store-card pressable"
+            className="store-row"
             key={tool.id}
             onClick={() => navigate(`/store/${tool.id}`)}
           >
             <ToolTile tool={tool} />
-            <span className="store-card-text">
-              <span className="store-card-name">{tool.name}</span>
-              <span className="store-card-description">{tool.description}</span>
+            <span className="store-row-text">
+              <span className="store-row-name">{tool.name}</span>
+              <span className="store-row-description">{tool.description}</span>
             </span>
           </button>
         ))}

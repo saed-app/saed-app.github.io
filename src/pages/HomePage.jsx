@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { ChevronStartIcon, PlusIcon } from '../components/Icons.jsx'
+import { PlusIcon } from '../components/Icons.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
 import { fromDay, useToday } from '../core/dates.js'
 import { useSettings } from '../core/settings.jsx'
@@ -41,32 +41,31 @@ export default function HomePage() {
 
   return (
     <div className="page home">
-      <h1>{greeting}</h1>
-      <div className="today-card">
-        <span className="today-weekday">{WEEKDAY.format(today)}</span>
-        {/* نوع التاريخ يُختار من الإعدادات: المظهر والتفضيلات */}
-        <span className="today-date">
-          {(homeDate === 'gregorian' ? GREGORIAN : HIJRI).format(today)}
-        </span>
-      </div>
+      {trimmedName && <p className="home-greeting">{greeting}</p>}
+      <h1>{WEEKDAY.format(today)}</h1>
+      {/* نوع التاريخ يُختار من الإعدادات: المظهر */}
+      <p className="today-date">{(homeDate === 'gregorian' ? GREGORIAN : HIJRI).format(today)}</p>
 
-      {/* ملخص اليوم من كل أداة تعرّف Home، بترتيب المستخدم */}
-      <div className="home-cards">
+      {/* ما يخص اليوم فقط، بترتيب المستخدم. والأداة التي ليس فيها شيء اليوم يخفيها التنسيق (app.css) */}
+      <div className="home-sections">
         {enabledTools
-          .filter((tool) => tool.Home)
+          .filter((tool) => tool.Home && tool.today)
           .map((tool) => (
-            <section className="home-card" key={tool.id} aria-label={tool.name}>
-              <button type="button" className="home-card-head pressable" onClick={() => navigate(`/tool/${tool.id}`)}>
-                <ToolTile tool={tool} size="small" />
-                <h2>{tool.name}</h2>
-                <ChevronStartIcon size={20} />
-              </button>
-              <div className="home-card-body">
+            <section className="home-section" key={tool.id} aria-label={tool.name}>
+              <h2>
+                <button type="button" className="home-section-head" onClick={() => navigate(`/tool/${tool.id}`)}>
+                  <ToolTile tool={tool} size="small" />
+                  {tool.name}
+                </button>
+              </h2>
+              <div className="home-section-body">
                 <tool.Home />
               </div>
             </section>
           ))}
       </div>
+      <p className="home-none">لا شيء عليك اليوم.</p>
+      {enabledTools.map((tool) => tool.HomeAdd && <tool.HomeAdd key={tool.id} />)}
     </div>
   )
 }

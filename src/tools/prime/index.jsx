@@ -1,11 +1,12 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function PrimeLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" />
-    </Svg>
+    <SolidSvg {...props}>
+      <circle className="ink" cx="12" cy="12" r="9.5" />
+      <path className="mark" d="M13.2 5.2l-6 7.9h4.2l-.8 5.9 6.2-8.1h-4.3z" />
+    </SolidSvg>
   )
 }
 

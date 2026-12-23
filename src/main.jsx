@@ -4,7 +4,7 @@ import { HashRouter } from 'react-router-dom'
 import App from './App.jsx'
 import LockGate from './components/LockGate.jsx'
 import Splash from './components/Splash.jsx'
-import { SettingsProvider, applyFontSize, loadSettings } from './core/settings.jsx'
+import { SettingsProvider, applyFontSize, applyTheme, loadSettings } from './core/settings.jsx'
 import { LockProvider, loadLock } from './core/lock.jsx'
 import { EnabledToolsProvider, loadEnabledTools } from './core/enabledTools.jsx'
 import { registerOffline } from './core/offline.js'
@@ -26,6 +26,7 @@ async function start() {
     loadEnabledTools(),
   ])
   applyFontSize(settings.fontSize)
+  applyTheme(settings.theme)
   createRoot(document.getElementById('root')).render(
     <StrictMode>
         <SettingsProvider initialSettings={settings}>

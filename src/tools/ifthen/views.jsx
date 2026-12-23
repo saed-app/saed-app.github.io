@@ -26,7 +26,7 @@ export function Page() {
 
   return (
     <div className="tool-body stack">
-      {list.length === 0 && <Empty title="جهّز ردك قبل العائق" text="اربط الموقف بتصرف واحد واضح: إذا حدث كذا، فسأفعل كذا." action="خطة جديدة" onAction={create} />}
+      {list.length === 0 && <Empty title="جهّز ردك قبل العائق" text="اربط الموقف بتصرف واحد واضح: إذا حدث كذا، فسأفعل كذا." />}
       <div className="note-grid">
         {list.map((item) => {
           const usedToday = item.used.includes(today)

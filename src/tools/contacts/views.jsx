@@ -33,7 +33,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {data.items.length === 0 ? (
-        <Empty title="من تتعامل معهم" text="أضف العميل أو المورد، وما اتفقتم عليه، وآخر مرة تواصلتم فيها." action="أضف شخصاً" onAction={create} />
+        <Empty title="من تتعامل معهم" text="أضف العميل أو المورد، وما اتفقتم عليه، وآخر مرة تواصلتم فيها." />
       ) : (
         <>
           <SearchField label="ابحث بالاسم أو الشركة" value={query} onChange={setQuery} />

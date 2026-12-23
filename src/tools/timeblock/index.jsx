@@ -1,12 +1,15 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA } from './logic.js'
 import { Home, Page, Settings, Stats } from './views.jsx'
 
 function TimeblockLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 4h16v16H4zM4 9.5h16M9.5 9.5V20M13 14h4" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="ink" x="3" y="3" width="18" height="5" rx="1.6" />
+      <rect className="mark" x="9.5" y="9.5" width="11.5" height="5" rx="1.6" />
+      <rect className="ink" x="3" y="9.5" width="5" height="5" rx="1.6" />
+      <rect className="ink" x="3" y="16" width="18" height="5" rx="1.6" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +28,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'فترة جديدة',
+  today: true,
   alerts,
   group: 'time',
   order: 32,

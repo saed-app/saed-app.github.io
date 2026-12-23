@@ -1,11 +1,19 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
 
 function Plan135Line(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 5.5h16M4 12h10M4 18.5h5" />
-    </Svg>
+    <SolidSvg {...props}>
+      <rect className="mark" x="3" y="3" width="18" height="6" rx="1.8" />
+      <rect className="ink" x="3" y="10.6" width="5" height="5" rx="1.4" />
+      <rect className="ink" x="9.5" y="10.6" width="5" height="5" rx="1.4" />
+      <rect className="ink" x="16" y="10.6" width="5" height="5" rx="1.4" />
+      <rect className="ink" x="3" y="17.6" width="2.6" height="3.2" rx="0.9" />
+      <rect className="ink" x="6.85" y="17.6" width="2.6" height="3.2" rx="0.9" />
+      <rect className="ink" x="10.7" y="17.6" width="2.6" height="3.2" rx="0.9" />
+      <rect className="ink" x="14.55" y="17.6" width="2.6" height="3.2" rx="0.9" />
+      <rect className="ink" x="18.4" y="17.6" width="2.6" height="3.2" rx="0.9" />
+    </SolidSvg>
   )
 }
 
@@ -25,6 +33,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'أضف مهمة',
+  today: true,
   group: 'priority',
   order: 22,
 }

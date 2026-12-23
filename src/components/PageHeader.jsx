@@ -1,24 +1,22 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useGoBack } from '../core/navigation.js'
+import { useIsLaptop } from '../core/viewport.js'
 import { BackIcon } from './Icons.jsx'
 import ToolTile from './ToolTile.jsx'
 
-// عنوان الصفحات الداخلية. مع tool تظهر أيقونة الأداة بجانب اسمها، وaction زر إضافي في نهاية السطر
-export default function PageHeader({ title, tool, action }) {
-  const navigate = useNavigate()
-  const location = useLocation()
-
-  function goBack() {
-    // إذا فُتحت الصفحة مباشرة ولا يوجد ما نرجع إليه نذهب إلى الرئيسية
-    if (location.key === 'default') navigate('/', { replace: true })
-    else navigate(-1)
-  }
+// عنوان الصفحة. مع tool تظهر أيقونة الأداة بجانب اسمها، وaction أزرار في نهاية السطر.
+// زر الرجوع في أعلى الجوال (TopBar)، وعلى اللابتوب يظهر هنا في الصفحات الداخلية فقط (inner)
+export default function PageHeader({ title, tool, action, inner = false }) {
+  const isLaptop = useIsLaptop()
+  const goBack = useGoBack()
 
   return (
     <div className="page-header">
-      <button type="button" className="icon-button pressable" aria-label="رجوع" onClick={goBack}>
-        <BackIcon />
-      </button>
-      {tool && <ToolTile tool={tool} size="small" active />}
+      {isLaptop && inner && (
+        <button type="button" className="icon-button pressable" aria-label="رجوع" onClick={goBack}>
+          <BackIcon />
+        </button>
+      )}
+      {tool && <ToolTile tool={tool} />}
       <h1>{title}</h1>
       {action}
     </div>

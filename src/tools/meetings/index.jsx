@@ -1,11 +1,12 @@
-import { Svg } from '../../components/Icons.jsx'
+import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function MeetingsLine(props) {
   return (
-    <Svg {...props}>
-      <path d="M4 5h16v11h-8l-4.5 4V16H4zM8 9h8M8 12h5" />
-    </Svg>
+    <SolidSvg {...props}>
+      <path className="ink" d="M5 2.8h10.5a3 3 0 0 1 3 3v4.7a3 3 0 0 1-3 3H9.3l-3.5 3a.6.6 0 0 1-1-.5v-2.5A3 3 0 0 1 2 10.5V5.8a3 3 0 0 1 3-3z" />
+      <path className="mark halo" d="M12.3 9.7h6.7a3 3 0 0 1 3 3v3.3a3 3 0 0 1-2 2.8v2.2a.6.6 0 0 1-1 .4L16 19h-3.7a3 3 0 0 1-3-3v-3.3a3 3 0 0 1 3-3z" strokeWidth="1.5" />
+    </SolidSvg>
   )
 }
 
@@ -24,6 +25,8 @@ export default {
   Stats,
   Home,
   supportsAdd: true,
+  addLabel: 'اجتماع جديد',
+  today: true,
   group: 'flow',
   order: 46,
 }

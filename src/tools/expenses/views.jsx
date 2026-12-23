@@ -36,7 +36,7 @@ export function Page() {
   return (
     <div className="tool-body stack">
       {data.items.length === 0 ? (
-        <Empty title="أين يذهب مالك؟" text="سجّل كل مبلغ وقت صرفه، ويظهر لك مجموع الشهر." action="أضف مصروفاً" onAction={create} />
+        <Empty title="أين يذهب مالك؟" text="سجّل كل مبلغ وقت صرفه، ويظهر لك مجموع الشهر." />
       ) : (
         <>
           <MonthNav month={month} max={today} onChange={setMonth} />
