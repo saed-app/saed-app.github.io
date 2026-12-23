@@ -17,7 +17,7 @@ export default {
   id: 'expenses',
   name: 'المصروفات',
   description: 'ما صرفته وأين.',
-  details: 'سجّل ما تصرفه أولاً بأول، وشاهد أين يذهب مالك كل شهر.',
+  details: 'سجّل ما تصرفه أولاً بأول، واعرف كم صرفت كل شهر وعلى ماذا.',
   color: '#A8552F',
   family: 'clay',
   Icon: ExpensesLine,
