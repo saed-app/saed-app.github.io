@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { WhereField, whereOf } from '../../components/FillTemplate.jsx'
+import { PlaceFields, whereOf } from '../../components/FillTemplate.jsx'
 import { ChevronStartIcon, RepeatIcon, AlarmIcon } from '../../components/Icons.jsx'
 import { useSendTask } from '../../components/SendTask.jsx'
 import { DoneSection, FIXED_HINT, FixedMark, SendButton } from '../../components/TaskParts.jsx'
+import { ProjectMark } from '../../components/ProjectField.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Check, DayPicker, Empty, Field, FormSheet, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
 import { addDays, formatTime, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
 import { usePlace } from '../../core/profileContext.js'
-import { isResting, setTools, takeOut, tasksIn } from '../../core/taskPlaces.js'
+import { isResting, projectOf, setPlaces, takeOut, tasksIn } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useDraft, useToolData } from '../../core/toolData.js'
 import { countOf, WORDS } from '../../core/words.js'
@@ -60,12 +61,13 @@ function TaskRow({ task, dates, onToggle, onOpen, onSend, showDay, drag }) {
       <Check checked={Boolean(task.doneAt)} label={`إنجاز ${task.text}`} onChange={() => onToggle(task)} />
       <button type="button" className="item-main" onClick={() => onOpen?.(task)}>
         <span className="item-title">{late ? <span className="marker">{task.text}</span> : task.text}</span>
-        {((showDay && task.day) || task.time || repeat || task.fixed || task.note) && (
+        {((showDay && task.day) || task.time || repeat || task.fixed || task.note || projectOf(task)) && (
           <span className="item-meta">
             {showDay && task.day && <span className="item-day">{late && 'كان موعدها '}{dates.relativeDay(task.day)}</span>}
             {task.time && <span><AlarmIcon size={15} /> {formatTime(task.time)}</span>}
             {repeat && <span><RepeatIcon size={15} /> {repeat.label}</span>}
             {task.fixed && <FixedMark />}
+            <ProjectMark task={task} />
             {task.note && <span>{task.note}</span>}
           </span>
         )}
@@ -124,10 +126,10 @@ function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove 
       onClose={close}
       onDelete={draft.id ? () => { remove(draft.id); close() } : undefined}
       onSave={() => {
-        const { where, ...task } = draft
+        const { where, project, ...task } = draft
         setItems((items) => {
           const next = saveTask(items, task, today)
-          return setTools(next, task.id ?? next.at(-1).id, where)
+          return setPlaces(next, task.id ?? next.at(-1).id, { where, project })
         })
         close()
         onSaved?.(draft.fixed ? today : draft.day)
@@ -150,7 +152,7 @@ function TaskForm({ draft, patch, close, tasks: { data, dates, setItems, remove 
           <Field label="تفاصيل">
             <TextArea placeholder="اختياري" value={draft.note} onChange={(event) => patch({ note: event.target.value })} />
           </Field>
-          <WhereField value={draft.where} onChange={(where) => patch({ where })} />
+          <PlaceFields draft={draft} patch={patch} />
         </>
       ) : (
         <div className="quick-day">
@@ -180,7 +182,7 @@ export function Page() {
   if (!ready) return null
 
   const isEmpty = Object.values(tabs).every((tab) => tab.list.length === 0)
-  const edit = (task) => open({ id: task.id, text: task.text, note: task.note, day: task.day, time: task.time, repeat: task.repeat, fixed: Boolean(task.fixed), where: whereOf(task) })
+  const edit = (task) => open({ id: task.id, text: task.text, note: task.note, day: task.day, time: task.time, repeat: task.repeat, fixed: Boolean(task.fixed), where: whereOf(task), project: projectOf(task) })
 
   function drop(id, day) {
     const task = data.items.find((item) => item.id === id)

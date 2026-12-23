@@ -18,6 +18,7 @@
 //   statsTitle     عنوان صفحة تقريرها، ويوضح تقرير في ماذا، مثل «تقرير دقائق التركيز»
 //   data        اختياري: { key, defaults } مخزن بياناتها في core/toolData.js
 //   shared      اختياري: true إذا كانت كل أوضاعها في مخزن واحد، فتذكيراتها تُحسب مرة واحدة (انظر core/profiles.js)
+//   forProject  اختياري: (data, رقم المشروع) => { minutes, amount, currency, rows } ما رُبط منها بالمشروع (انظر core/projects.js)
 //   holdsTasks  اختياري: للأدوات التي فيها مهام، فتشارك مهامها وتُعبأ من غيرها. ranks ترتيب أجزائها (انظر core/taskPlaces.js)
 //   Home        اختياري: ملخصها في الرئيسية. الفارغ يكون <p className="muted"> وحدها، فلا يظهر
 //   today       اختياري: true إذا كان ملخصها مما يخص اليوم، فيظهر في الرئيسية

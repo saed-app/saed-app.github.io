@@ -10,10 +10,14 @@ export const DATA = {
     rounds: 4,
     auto: false,
     sessions: [],
+    project: null,
     timer: { mode: 'work', endsAt: null, left: null, length: null, round: 1 },
     finished: null,
   },
 }
+
+// مشروع الجلسة هو المختار عند انتهائها
+export const forProject = ({ sessions }, id) => ({ minutes: sessions.filter((session) => session.project === id).reduce((sum, session) => sum + session.minutes, 0) })
 
 export const MODES = { work: 'عمل', short: 'راحة', long: 'راحة طويلة' }
 
@@ -44,7 +48,7 @@ export function nextMode({ timer, rounds }) {
 export function finishIfDue(data, now) {
   const { timer } = data
   if (!timer.endsAt || timer.endsAt > now) return null
-  const session = { id: newId(), at: timer.endsAt, minutes: Math.round(timer.length / 60000) }
+  const session = { id: newId(), at: timer.endsAt, minutes: Math.round(timer.length / 60000), ...(data.project ? { project: data.project } : {}) }
   const next = { ...timer, ...nextMode(data), endsAt: null, left: null, length: null }
   // البدء التلقائي لا يعمل إذا فُتح التطبيق بعد انتهاء الوقت بمدة، ولا بعد آخر دورة
   if (data.auto && timer.mode !== 'long' && now - timer.endsAt < 60000) {

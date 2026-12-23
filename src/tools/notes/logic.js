@@ -13,6 +13,10 @@ export const SORTS = [
 
 export const isWritten = (note) => Boolean(note.text.trim())
 
+export const forProject = ({ notes }, id) => ({
+  rows: notes.filter((note) => note.project === id && isWritten(note)).sort((a, b) => b.updatedAt - a.updatedAt).map((note) => ({ id: note.id, title: splitNote(note.text).title, day: toDay(new Date(note.updatedAt)) })),
+})
+
 // السطر الأول عنوان الملاحظة
 export function splitNote(text) {
   const [title, ...rest] = text.trim().split('\n')

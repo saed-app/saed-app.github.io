@@ -490,7 +490,7 @@ textarea.field {
 }
 
 .stat dt,
-.stat span {
+.stat > span {
   color: var(--text-muted);
   font-size: var(--fs-small);
 }
@@ -1518,6 +1518,11 @@ button.item {
   display: flex;
   align-items: center;
   gap: var(--space-m);
+}
+
+/* السهم الأصلي حتى يُعرف أنها قائمة تُفتح */
+.project-select {
+  appearance: auto;
 }
 
 /* زر «أرسلها إلى» آخر سطر المهمة */

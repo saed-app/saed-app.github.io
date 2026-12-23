@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, tick } from './logic.js'
+import { alerts, DATA, forProject, tick } from './logic.js'
 import { Background, Home, Page, Settings, Stats } from './views.jsx'
 
 function FocusLine(props) {
@@ -24,6 +24,7 @@ export default {
   family: 'indigo',
   Icon: FocusLine,
   data: DATA,
+  forProject,
   Page,
   Settings,
   Stats,

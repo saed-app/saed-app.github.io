@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { DeleteIcon, PinIcon } from '../../components/Icons.jsx'
+import { ProjectField, ProjectName } from '../../components/ProjectField.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Empty, Field, IconAction, NamesEditor, Ranks, SearchField, Section, Sheet, Stats as StatTiles, TextArea } from '../../components/ui.jsx'
 import { lastDays, shortWeekday, toDay, useDates, weekdayOf } from '../../core/dates.js'
+import { useOpened } from '../../core/projects.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { newId, patchItem, removeWithUndo, useToolData } from '../../core/toolData.js'
 import { countOf, WORDS } from '../../core/words.js'
@@ -24,6 +26,7 @@ export function Page() {
     setOpenId(note.id)
   }
   useToolAdd(create)
+  useOpened(setOpenId)
   if (!ready) return null
 
   const open = data.notes.find((note) => note.id === openId)
@@ -64,7 +67,7 @@ export function Page() {
                   <span className="item-title">{title}</span>
                   {body && <span className="excerpt">{body}</span>}
                   <span className="note-foot">
-                    <span>{relativeDay(toDay(new Date(note.updatedAt)))}</span>
+                    <span className="item-meta"><span>{relativeDay(toDay(new Date(note.updatedAt)))}</span><ProjectName id={note.project} /></span>
                     <span className="row">
                       {note.pinned && <span role="img" aria-label="مثبتة"><PinIcon size={18} active /></span>}
                       {note.category && <span className="chip">{note.category}</span>}
@@ -89,6 +92,7 @@ export function Page() {
                 onChange={(value) => change({ category: value })}
               />
             </Field>
+            <ProjectField value={open.project} onChange={(project) => change({ project })} />
             <div className="row">
               <Button className="grow" onClick={close}>تم</Button>
               <Button kind="ghost" aria-pressed={open.pinned} onClick={() => change({ pinned: !open.pinned })}>

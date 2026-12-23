@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { DATA, forProject, Home, Page, Settings, Stats } from './views.jsx'
 
 function MeetingsLine(props) {
   return (
@@ -21,6 +21,7 @@ export default {
   family: 'indigo',
   Icon: MeetingsLine,
   data: DATA,
+  forProject,
   Page,
   Settings,
   Stats,

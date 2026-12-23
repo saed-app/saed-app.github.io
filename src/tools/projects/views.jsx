@@ -6,11 +6,12 @@ import Toggle from '../../components/Toggle.jsx'
 import { DayPicker, Empty, Field, Progress, Ranks, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
 import { daysBetween, useDates } from '../../core/dates.js'
 import { usePlacedTasks } from '../../core/placedTasks.js'
+import { useLinked } from '../../core/projects.js'
 import { useRecords } from '../../core/records.js'
 import { placesOf, takeOut, tasksIn } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useToolData } from '../../core/toolData.js'
-import { countAfter, countOf, WORDS } from '../../core/words.js'
+import { countAfter, countOf, formatNumber, WORDS } from '../../core/words.js'
 
 // مكان المهمة { spot: رقم المشروع }
 export const DATA = { key: 'tool:projects', defaults: { items: [], openId: null, keepDone: false } }
@@ -32,6 +33,43 @@ function deadlineText(day, today, relativeDay) {
   return left < 0 ? `متأخر منذ ${countAfter(-left, WORDS.day)}` : `التسليم ${relativeDay(day)}`
 }
 
+// 90 دقيقة تُكتب 1:30
+const hours = (minutes) => <span className="ltr-num">{`${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`}</span>
+
+// وقت المشروع وما صُرف عليه. وإذا اختلفت العملات فلكل عملة مجموعها
+export function totals(linked) {
+  const money = new Map()
+  for (const { amount, currency } of linked) if (amount) money.set(currency, (money.get(currency) ?? 0) + Math.round(amount * 100))
+  return { minutes: linked.reduce((sum, part) => sum + part.minutes, 0), money: [...money].map(([currency, value]) => ({ currency, amount: value / 100 })) }
+}
+
+function Totals({ linked }) {
+  const { minutes, money } = totals(linked)
+  const items = [...(minutes ? [{ label: 'وقت العمل', value: hours(minutes), hint: 'بالساعات والدقائق' }] : []), ...money.map(({ currency, amount }) => ({ label: 'المصروفات', value: formatNumber(amount), hint: currency }))]
+  return items.length > 0 && <StatTiles items={items} />
+}
+
+// ما رُبط بالمشروع من الأدوات الأخرى، والضغط يفتحه في أداته
+function Linked({ linked }) {
+  const { relativeDay } = useDates()
+  if (linked.every((part) => !part.rows.length && !part.minutes)) return <p className="muted">اختر هذا المشروع في ملاحظاتك أو مصروفاتك أو وقتك، وتجدها كلها هنا.</p>
+  return linked.filter((part) => part.rows.length).map((part) => (
+    <Section key={part.key} title={part.title} count={part.rows.length}>
+      <ul className="list">
+        {part.rows.map((row) => (
+          <li className="item" key={row.id}>
+            <button type="button" className="item-main" onClick={() => part.open(row.id)}>
+              <span className="item-title">{row.title}</span>
+              <span className="item-meta">{relativeDay(row.day)}</span>
+            </button>
+            {row.amount !== undefined && <span className="item-end">{formatNumber(row.amount)}</span>}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  ))
+}
+
 export function Page() {
   const records = useRecords(DATA)
   const tasks = usePlacedTasks(DATA)
@@ -40,6 +78,7 @@ export function Page() {
   const { onSend, sendSheet } = useSendTask(tasks)
   const { current, change } = records
   const { data } = tasks
+  const linked = useLinked()
   const create = () => records.create({ day: null, state: 'active', note: '' })
   useToolAdd(create)
   if (!records.ready || !tasks.ready) return null
@@ -61,12 +100,14 @@ export function Page() {
   if (current) {
     const { list, open, done, total, next } = projectTasks(tasks.items, data.place, current.id)
     const rest = [...open.slice(1), ...(data.keepDone ? list.filter((item) => item.doneAt) : [])]
+    const parts = linked.of(current.id)
     return (
       <div className="tool-body stack">
         <RecordBar back="كل المشاريع" onBack={records.close} onDelete={removeProject} />
         <TextInput className="title-field" aria-label="اسم المشروع" placeholder="اسم المشروع" maxLength={80} value={current.title} onChange={(event) => change({ title: event.target.value })} />
         <ToolChoice label="حالة المشروع" options={STATES} value={current.state} onChange={(state) => change({ state })} />
         {total > 0 && <div className="stack-s"><Progress label="تقدم المشروع" value={done} max={total} /><p className="muted">{done} من {countAfter(total, WORDS.task)}</p></div>}
+        <Totals linked={parts} />
         {next && (
           <Section title="الخطوة التالية">
             <ul className="list is-next"><TaskLine task={next} onToggle={tasks.toggle} onOpen={openTask} onSend={onSend} /></ul>
@@ -77,7 +118,8 @@ export function Page() {
         <TaskTray title="بلا مشروع" startOpen tasks={loose} onPick={(task) => tasks.setPlace(task.id, { spot: current.id, at: Date.now() })} />
         <FillTemplate toolId="projects" auto={false} spots={[{ value: current.id, label: 'الخطوات' }]} onFill={(rows) => tasks.fill(rows.map(({ task }) => [task.id, { spot: current.id }]))} />
         <DayPicker allowNone label="موعد التسليم" value={current.day} onChange={(day) => change({ day })} />
-        <Field label="ملاحظات"><TextArea placeholder="روابط، أو أسماء، أو ما اتفقتم عليه" value={current.note} onChange={(event) => change({ note: event.target.value })} /></Field>
+        <Field label="عن المشروع"><TextArea placeholder="روابط، أو أسماء، أو ما اتفقتم عليه" value={current.note} onChange={(event) => change({ note: event.target.value })} /></Field>
+        {linked.any && <Linked linked={parts} />}
         {sheet}
         {sendSheet}
       </div>
@@ -115,12 +157,15 @@ export function Settings() {
 export function Stats() {
   const tasks = usePlacedTasks(DATA)
   const { data } = tasks
+  const linked = useLinked()
+  const time = data.items.map((item) => ({ key: item.id, label: item.title, value: totals(linked.of(item.id)).minutes })).filter((item) => item.value).sort((a, b) => b.value - a.value)
   const active = data.items.filter((item) => item.state === 'active')
   const stuck = active.filter((item) => !projectTasks(tasks.items, data.place, item.id).next)
   return (
     <div className="stack">
       <StatTiles items={[{ label: 'تعمل عليها', value: active.length }, { label: 'انتهت', value: data.items.filter((item) => item.state === 'done').length }, { label: 'بلا خطوة تالية', value: stuck.length }]} />
       <Section title="التقدم"><div className="card">{active.length ? <Ranks label="تقدم المشاريع" max={100} format={(value) => `${value}%`} data={active.map((item) => { const { total, done } = projectTasks(tasks.items, data.place, item.id); return { key: item.id, label: item.title, value: total ? Math.round((done / total) * 100) : 0 } })} /> : <p className="muted">لا شيء هنا بعد.</p>}</div></Section>
+      {time.length > 0 && <Section title="وقت العمل بالساعات"><div className="card"><Ranks label="وقت العمل حسب المشروع" format={(value) => formatNumber(value / 60)} data={time} /></div></Section>}
       <DoneSection items={tasks.items} onToggle={tasks.toggle} />
     </div>
   )

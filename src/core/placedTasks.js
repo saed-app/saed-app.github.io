@@ -2,7 +2,7 @@ import { completeTask, DATA as TASKS, emptyTask, FIXED, groupTasks, reopenTask, 
 import { showToast } from '../components/Toast.jsx'
 import { useDates } from './dates.js'
 import { usePlace } from './profileContext.js'
-import { isResting, putIn, setTools, takeOut, tasksIn } from './taskPlaces.js'
+import { isResting, putIn, setPlaces, takeOut, tasksIn } from './taskPlaces.js'
 import { toolStore, useToolData } from './toolData.js'
 
 const tasksStore = () => toolStore(TASKS.key, TASKS.defaults)
@@ -20,12 +20,12 @@ export function usePlacedTasks(DATA) {
   const setPlace = (id, change) => setItems((all) => putIn(all, id, tool, change))
 
   // مهمة جديدة أو معدّلة. where الأدوات التي تظهر فيها، و change مكانها هنا
-  function write({ id, text, fixed, where = [tool] }, change) {
+  function write({ id, text, fixed, where = [tool], project }, change) {
     const made = id ? null : saveTask([], { ...emptyTask(), text, fixed: Boolean(fixed) }, today)[0]
     const kind = fixed ? FIXED : fixed === false ? { fixed } : {}
     const key = id ?? made.id
     setItems((all) => {
-      const next = setTools(made ? [...all, made] : all.map((item) => (item.id === id ? { ...item, text: text.trim(), ...kind } : item)), key, where)
+      const next = setPlaces(made ? [...all, made] : all.map((item) => (item.id === id ? { ...item, text: text.trim(), ...kind } : item)), key, { where, project })
       return change && where.includes(tool) ? putIn(next, key, tool, change) : next
     })
     return key

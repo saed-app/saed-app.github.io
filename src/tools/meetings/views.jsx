@@ -1,11 +1,14 @@
 import { CheckIcon, CloseIcon, PlusIcon } from '../../components/Icons.jsx'
+import { ProjectField } from '../../components/ProjectField.jsx'
 import { QuickAdd, RecordBar, RecordCard } from '../../components/TaskParts.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
 import { Button, DayPicker, Empty, Field, IconAction, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
 import { monthKey, useDates } from '../../core/dates.js'
+import { useOpened, useProjects } from '../../core/projects.js'
 import { useRecords } from '../../core/records.js'
+import { putIn } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { newId, toolStore, useToolData } from '../../core/toolData.js'
 import { countOf, WORDS } from '../../core/words.js'
@@ -15,6 +18,10 @@ import { DATA as TASKS, emptyTask, saveTask } from '../tasks/logic.js'
 export const DATA = { key: 'tool:meetings', defaults: { items: [], openId: null, autoTask: false } }
 
 const isWritten = (item) => Boolean(item.title.trim() || item.agenda.trim() || item.notes.trim() || item.decisions.length || item.actions.length)
+
+export const forProject = ({ items }, id) => ({
+  rows: items.filter((item) => item.project === id && isWritten(item)).sort((a, b) => b.day.localeCompare(a.day)).map((item) => ({ id: item.id, title: item.title || 'اجتماع بلا عنوان', day: item.day })),
+})
 
 export function summary(meeting, dayText) {
   const list = (title, rows) => (rows.length ? `\n\n${title}\n${rows.map((row) => `- ${row.text}`).join('\n')}` : '')
@@ -26,12 +33,16 @@ export function Page() {
   const { today, relativeDay, formatDay } = useDates()
   const { data, current, change } = records
   const create = () => records.create({ day: today, who: '', agenda: '', notes: '', decisions: [], actions: [] })
+  const { projects, nameOf } = useProjects()
   useToolAdd(create)
+  useOpened(records.open)
   if (!records.ready) return null
 
+  // المطلوب بعد اجتماع مشروع يصير من خطوات المشروع أيضاً
   function toTask(text) {
+    const project = projects.find((item) => item.id === current.project)
     const [task] = saveTask([], { ...emptyTask(), text, note: current.title.trim() }, today)
-    toolStore(TASKS.key, TASKS.defaults).update((state) => ({ items: [...state.items, task] }))
+    toolStore(TASKS.key, TASKS.defaults).update((state) => ({ items: project ? putIn([...state.items, task], task.id, project.place, { spot: project.id }) : [...state.items, task] }))
     return task.id
   }
 
@@ -43,6 +54,7 @@ export function Page() {
         <TextInput className="title-field" aria-label="عنوان الاجتماع" placeholder="عنوان الاجتماع" maxLength={100} value={current.title} onChange={(event) => change({ title: event.target.value })} />
         <DayPicker label="اليوم" value={current.day} onChange={(day) => change({ day })} />
         <Field label="الحضور"><TextInput placeholder="أسماء من حضر" maxLength={200} value={current.who} onChange={(event) => change({ who: event.target.value })} /></Field>
+        <ProjectField value={current.project} onChange={(project) => change({ project })} />
         <Field label="قبل الاجتماع: ماذا تريد أن تخرج به؟"><TextArea placeholder="المحاور والأسئلة" value={current.agenda} onChange={(event) => change({ agenda: event.target.value })} /></Field>
         <Field label="أثناء الاجتماع"><TextArea minRows={4} placeholder="اكتب ما يقال باختصار" value={current.notes} onChange={(event) => change({ notes: event.target.value })} /></Field>
         <Section title="القرارات" count={current.decisions.length}>
@@ -79,7 +91,7 @@ export function Page() {
         <Empty title="اخرج من الاجتماع بنتيجة" text="اكتب ما تريده قبله، وقراراته، ومن سيفعل ماذا بعده." />
       ) : (
         <div className="note-grid">
-          {list.map((item) => <RecordCard key={item.id} title={item.title || 'اجتماع بلا عنوان'} meta={[relativeDay(item.day), item.who].filter(Boolean).join('، ')} badge={item.actions.length ? `المطلوب ${item.actions.length}` : undefined} onOpen={() => records.open(item.id)} />)}
+          {list.map((item) => <RecordCard key={item.id} title={item.title || 'اجتماع بلا عنوان'} meta={[relativeDay(item.day), item.who, nameOf(item.project)].filter(Boolean).join('، ')} badge={item.actions.length ? `المطلوب ${item.actions.length}` : undefined} onOpen={() => records.open(item.id)} />)}
         </div>
       )}
     </div>

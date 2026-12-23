@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { PauseIcon, PlayIcon } from '../../components/Icons.jsx'
+import { ProjectField } from '../../components/ProjectField.jsx'
 import { TimerDial, useWakeLock } from '../../components/TaskParts.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Field, Section, Stats as StatTiles, Stepper } from '../../components/ui.jsx'
@@ -91,6 +92,7 @@ export function Page() {
           <ToolChoice label="المدة" options={LENGTHS.map((value) => ({ value, label: value ? countOf(value, WORDS.minute) : 'مفتوح' }))} value={data.length} onChange={(value) => update({ length: value })} />
         </Field>
       )}
+      <ProjectField value={data.project} onChange={(project) => update({ project })} />
       <Field label="صوت الخلفية" group hint="يعمل مع المؤقت ويتوقف معه">
         <SoundChoice data={data} update={update} />
       </Field>

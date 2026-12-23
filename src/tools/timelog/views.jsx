@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PlayIcon } from '../../components/Icons.jsx'
+import { ProjectField, ProjectName } from '../../components/ProjectField.jsx'
 import { focusQuickAdd, QuickAdd } from '../../components/TaskParts.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
@@ -10,7 +11,7 @@ import { useToolAdd } from '../../core/toolAdd.js'
 import { newId, patchItem, removeWithUndo, useDraft, useInterval, useToolData } from '../../core/toolData.js'
 import { formatNumber } from '../../core/words.js'
 
-// run: { name, startedAt } ما يعمل الآن. items: { id, name, day, at, minutes }
+// run: { name, startedAt, project } ما يعمل الآن. items: { id, name, day, at, minutes, project }
 export const DATA = { key: 'tool:timelog', defaults: { items: [], run: null, round: 1 } }
 
 // التقريب إلى أعلى: 7 دقائق مع تقريب 15 تصبح 15، وأقل من نصف دقيقة لا يُسجل
@@ -19,11 +20,13 @@ export function stopRun({ run, items, round }, now) {
   const passed = (now - run.startedAt) / 60000
   if (passed < 0.5) return { run: null }
   const minutes = Math.ceil(Math.round(passed) / round) * round
-  return { run: null, items: [...items, { id: newId(), name: run.name, day: toDay(new Date(run.startedAt)), at: run.startedAt, minutes }] }
+  return { run: null, items: [...items, { id: newId(), name: run.name, day: toDay(new Date(run.startedAt)), at: run.startedAt, minutes, ...(run.project ? { project: run.project } : {}) }] }
 }
 
 export const length = (minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
 const sum = (items) => items.reduce((total, item) => total + item.minutes, 0)
+
+export const forProject = ({ items }, id) => ({ minutes: sum(items.filter((item) => item.project === id)) })
 
 export function byName(items) {
   const names = [...new Set(items.map((item) => item.name))]
@@ -39,14 +42,16 @@ export function Page() {
   const stopOthers = useStopOthers(DATA)
   const [now, setNow] = useState(() => Date.now())
   useInterval(() => setNow(Date.now()), data.run ? 1000 : null)
-  useToolAdd(() => (data.run ? open({ id: null, name: '', day: today, minutes: 30 }) : focusQuickAdd('timelog')))
+  useToolAdd(() => (data.run ? open({ id: null, name: '', day: today, minutes: 30, project: null }) : focusQuickAdd('timelog')))
   if (!ready) return null
 
+  // العمل نفسه يبقى في مشروعه الذي اخترته له آخر مرة
+  const projectFor = (items, name) => items.filter((item) => item.name === name).sort((a, b) => b.at - a.at)[0]?.project ?? null
   // بدء عمل جديد يوقف الذي قبله ويسجله
   const start = (name) => {
     setNow(Date.now())
     stopOthers((state) => stopRun(state, Date.now()))
-    update((state) => ({ ...stopRun(state, Date.now()), run: { name, startedAt: Date.now() } }))
+    update((state) => ({ ...stopRun(state, Date.now()), run: { name, startedAt: Date.now(), project: projectFor(state.items, name) } }))
   }
   const recent = [...new Set([...data.items].sort((a, b) => b.at - a.at).map((item) => item.name))].filter((name) => name !== data.run?.name).slice(0, 6)
   const days = [...new Set(data.items.map((item) => item.day))].sort().reverse().slice(0, 14)
@@ -58,13 +63,14 @@ export function Page() {
           <span className="chip">يعمل الآن</span>
           <h2 className="hero-title">{data.run.name}</h2>
           <p className="big-number"><span className="ltr-num">{clock(Math.max(0, now - data.run.startedAt))}</span></p>
+          <ProjectField value={data.run.project} onChange={(project) => update((state) => ({ run: { ...state.run, project } }))} />
           <div className="wrap"><Button onClick={() => update((state) => stopRun(state, Date.now()))}>أوقفه وسجّله</Button></div>
         </div>
       )}
       <div className="stack-s">
         <QuickAdd docked id="timelog" label={data.run ? 'انتقل إلى عمل آخر' : 'على ماذا تعمل؟'} placeholder="اسم العميل أو العمل" button="ابدأ" onAdd={start} />
         {recent.length > 0 && <div className="tray">{recent.map((name) => <button type="button" key={name} className="tray-item pressable" onClick={() => start(name)}><PlayIcon size={16} />{name}</button>)}</div>}
-        <button type="button" className="fold" onClick={() => open({ id: null, name: '', day: today, minutes: 30 })}>نسيت تشغيله؟ أضف الوقت بنفسك</button>
+        <button type="button" className="fold" onClick={() => open({ id: null, name: '', day: today, minutes: 30, project: null })}>نسيت تشغيله؟ أضف الوقت بنفسك</button>
       </div>
       {days.length === 0 && !data.run && <Empty title="أين تذهب ساعاتك؟" text="اكتب اسم العمل واضغط «ابدأ»، ثم أوقفه عندما تنتهي." />}
       {days.map((day) => {
@@ -74,8 +80,8 @@ export function Page() {
             <ul className="list">
               {list.map((item) => (
                 <li key={item.id}>
-                  <button type="button" className="item" onClick={() => open({ id: item.id, name: item.name, day: item.day, minutes: item.minutes })}>
-                    <span className="item-title grow">{item.name}</span>
+                  <button type="button" className="item" onClick={() => open({ id: item.id, name: item.name, day: item.day, minutes: item.minutes, project: item.project ?? null })}>
+                    <span className="grow"><span className="item-title">{item.name}</span>{item.project && <span className="item-meta"><ProjectName id={item.project} /></span>}</span>
                     <span className="item-end ltr-num">{length(item.minutes)}</span>
                   </button>
                 </li>
@@ -98,6 +104,7 @@ export function Page() {
           onDelete={draft.id ? () => { removeWithUndo(update, 'items', draft.id, 'تم حذف الوقت.'); close() } : undefined}
         >
           <Field label="العمل"><TextInput data-autofocus={draft.id ? undefined : true} placeholder="اسم العميل أو العمل" maxLength={80} value={draft.name} onChange={(event) => patch({ name: event.target.value })} /></Field>
+          <ProjectField value={draft.project} onChange={(project) => patch({ project })} />
           <Field label="المدة" group hint="بالساعات والدقائق"><Stepper label="المدة" min={5} max={960} step={5} format={(value) => <span className="ltr-num">{length(value)}</span>} value={draft.minutes} onChange={(minutes) => patch({ minutes })} /></Field>
           <DayPicker past label="اليوم" value={draft.day} onChange={(day) => patch({ day })} />
         </FormSheet>

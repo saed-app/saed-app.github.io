@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { DATA } from './logic.js'
+import { DATA, forProject } from './logic.js'
 import { Home, Page, Settings, Stats } from './views.jsx'
 
 function ExpensesLine(props) {
@@ -23,6 +23,7 @@ export default {
   family: 'clay',
   Icon: ExpensesLine,
   data: DATA,
+  forProject,
   Page,
   Settings,
   Stats,

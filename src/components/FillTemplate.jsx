@@ -1,9 +1,11 @@
 import { useDates } from '../core/dates.js'
 import { usePlace } from '../core/profileContext.js'
 import { useTaskHolders } from '../core/profiles.js'
-import { distribute, placesOf, tasksFrom } from '../core/taskPlaces.js'
+import { useProjects } from '../core/projects.js'
+import { distribute, isProjectsPlace, placesOf, projectOf, tasksFrom } from '../core/taskPlaces.js'
 import { useDraft, useToolData } from '../core/toolData.js'
 import { DATA as TASKS } from '../tools/tasks/logic.js'
+import { TaskProjectField } from './ProjectField.jsx'
 import { KindField } from './TaskParts.jsx'
 import { ToolChoice } from './ToolSettings.jsx'
 import { Button, Check, Field, FormSheet, Sheet, TextInput } from './ui.jsx'
@@ -91,11 +93,14 @@ export default function FillTemplate({ toolId, spots, room = {}, until, max, aut
 }
 
 // الأدوات التي تظهر فيها المهمة: إضافة أداة تشاركها، وإلغاء هذه ينقلها
-export function WhereField({ value, onChange }) {
-  const options = useTaskHolders()
-  if (options.length < 2) return null
+function WhereField({ value, onChange }) {
+  const holders = useTaskHolders()
+  const { projects } = useProjects()
+  // من عنده مشاريع يختارها من خانة «المشروع»
+  const options = projects.length ? holders.filter((place) => !isProjectsPlace(place.id)) : holders
+  if (holders.length < 2 || options.length === 0) return null
   return (
-    <Field label="أين تظهر؟" group hint={value.length ? 'اختر أكثر من أداة لتشاركها بينها.' : 'اختر أداة واحدة على الأقل.'}>
+    <Field label="أين تظهر؟" group hint={value.length ? (options.length > 1 ? 'اختر أكثر من أداة لتشاركها بينها.' : undefined) : 'اختر أداة واحدة على الأقل.'}>
       <div className="tool-choice" role="group" aria-label="أين تظهر؟">
         {options.map((tool) => {
           const on = value.includes(tool.id)
@@ -110,9 +115,17 @@ export function WhereField({ value, onChange }) {
   )
 }
 
+// مشروع المهمة، والأدوات التي تظهر فيها
+export const PlaceFields = ({ draft, patch }) => (
+  <>
+    <TaskProjectField draft={draft} patch={patch} />
+    <WhereField value={draft.where} onChange={(where) => patch({ where })} />
+  </>
+)
+
 export const whereOf = (task) => Object.keys(placesOf(task))
 
-export const taskDraft = (task) => ({ id: task.id, text: task.text, fixed: Boolean(task.fixed), repeat: task.repeat, where: whereOf(task) })
+export const taskDraft = (task) => ({ id: task.id, text: task.text, fixed: Boolean(task.fixed), repeat: task.repeat, where: whereOf(task), project: projectOf(task) })
 
 // نافذة المهمة في التقنيات التي ليس لها نافذة خاصة: نصها، وأين تظهر، وحذفها
 export function useTaskSheet(state) {
@@ -132,7 +145,7 @@ export function useTaskSheet(state) {
           <TextInput maxLength={200} value={draft.text} onChange={(event) => patch({ text: event.target.value })} />
         </Field>
         <KindField draft={draft} patch={patch} />
-        <WhereField value={draft.where} onChange={(where) => patch({ where })} />
+        <PlaceFields draft={draft} patch={patch} />
       </FormSheet>
     ),
   }

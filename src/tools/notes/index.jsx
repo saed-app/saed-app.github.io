@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { DATA } from './logic.js'
+import { DATA, forProject } from './logic.js'
 import { Home, Page, Settings, Stats } from './views.jsx'
 
 function NotesLine(props) {
@@ -22,6 +22,7 @@ export default {
   family: 'paper',
   Icon: NotesLine,
   data: DATA,
+  forProject,
   Page,
   Settings,
   Stats,

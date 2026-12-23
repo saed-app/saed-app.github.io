@@ -4,7 +4,7 @@ import { inToday, placedIn, usePlacedTasks } from '../core/placedTasks.js'
 import { useToolAdd } from '../core/toolAdd.js'
 import { useDraft, useToolData } from '../core/toolData.js'
 import { countAfter, countOf, WORDS } from '../core/words.js'
-import FillTemplate, { taskDraft, WhereField } from './FillTemplate.jsx'
+import FillTemplate, { PlaceFields, taskDraft } from './FillTemplate.jsx'
 import { PlusIcon } from './Icons.jsx'
 import { useSendTask } from './SendTask.jsx'
 import { DoneSection, KindField, TaskLine, TaskTray } from './TaskParts.jsx'
@@ -197,7 +197,7 @@ export function createBuckets({ id, DATA, spots: original, layout, daily = false
               <ToolChoice label="مكانها" options={choices} value={draft.spot} onChange={(spot) => patch({ spot })} />
             </Field>
             <KindField draft={draft} patch={patch} />
-            <WhereField value={draft.where} onChange={(where) => patch({ where })} />
+            <PlaceFields draft={draft} patch={patch} />
           </FormSheet>
         )}
         {sendSheet}

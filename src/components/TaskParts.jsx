@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { toDay, useDates } from '../core/dates.js'
 import { useDraft } from '../core/toolData.js'
 import { BackIcon, ChevronStartIcon, DeleteIcon, RepeatIcon, SendIcon } from './Icons.jsx'
+import { ProjectMark } from './ProjectField.jsx'
+import { projectOf } from '../core/taskPlaces.js'
 import { ToolChoice } from './ToolSettings.jsx'
 import { Button, Check, Field, IconAction, Section, TextInput } from './ui.jsx'
 
@@ -22,7 +24,7 @@ export const FixedMark = () => <span><RepeatIcon size={15} /> ثابتة</span>
 export function TaskLine({ task, onToggle, onOpen, onSend, start, end, meta, drag, active }) {
   const { today, relativeDay } = useDates()
   const day = task.day && !task.doneAt && task.day !== today ? relativeDay(task.day) : null
-  const about = (meta || day || task.fixed) && <span className="item-meta">{(meta ?? day) && <span>{meta ?? day}</span>}{task.fixed && <FixedMark />}</span>
+  const about = (meta || day || task.fixed || projectOf(task)) && <span className="item-meta">{(meta ?? day) && <span>{meta ?? day}</span>}{task.fixed && <FixedMark />}<ProjectMark task={task} /></span>
   return (
     <li
       className={`item${task.doneAt ? ' is-done' : ''}${active ? ' is-active' : ''}`}

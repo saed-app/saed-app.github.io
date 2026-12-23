@@ -69,6 +69,22 @@ export function useToolData(key, defaults) {
   return [value, store.update, ready]
 }
 
+// قيم عدة مخازن معاً، مثل بيانات الأدوات المرتبطة بالمشاريع
+export function useToolStores(list) {
+  const last = useRef([])
+  const names = list.map((store) => store.key).join('|')
+  // المخازن نفسها ما دامت مفاتيحها لم تتغير
+  const subscribe = useCallback((listener) => {
+    const stops = list.map((store) => store.subscribe(listener))
+    return () => stops.forEach((stop) => stop())
+  }, [names])
+  return useSyncExternalStore(subscribe, () => {
+    const values = list.map((store) => store.value)
+    if (values.length !== last.current.length || values.some((value, index) => value !== last.current[index])) last.current = values
+    return last.current
+  })
+}
+
 // ما يُكتب في نافذة إضافة أو تعديل: يُحفظ حرفاً بحرف، فإذا أُعيد تحميل التطبيق تعود النافذة بما فيها
 export function useDraft(toolId) {
   const [{ draft }, update, ready] = useToolData(`draft:${toolId}`, NO_DRAFT)

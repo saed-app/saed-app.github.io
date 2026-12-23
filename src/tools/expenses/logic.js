@@ -12,7 +12,7 @@ export const DATA = {
   },
 }
 
-export const emptyExpense = (day, category) => ({ id: null, amount: '', category, note: '', day })
+export const emptyExpense = (day, category) => ({ id: null, amount: '', category, note: '', day, project: null })
 
 export const validAmount = (text) => (parseNumber(text) ?? 0) > 0
 
@@ -24,6 +24,11 @@ export function saveExpense(items, draft) {
 
 // الجمع بالهللات حتى لا تظهر كسور غريبة
 export const sum = (items) => items.reduce((total, item) => total + Math.round(item.amount * 100), 0) / 100
+
+export const forProject = ({ items, currency }, id) => {
+  const list = items.filter((item) => item.project === id).sort((a, b) => b.day.localeCompare(a.day))
+  return { amount: sum(list), currency, rows: list.map((item) => ({ id: item.id, title: item.note || item.category, day: item.day, amount: item.amount })) }
+}
 
 export const inMonth = (items, month) => items.filter((item) => monthKey(item.day) === monthKey(month))
 

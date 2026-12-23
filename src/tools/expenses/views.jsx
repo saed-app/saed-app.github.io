@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { ProjectField, ProjectName } from '../../components/ProjectField.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, DayPicker, Empty, Field, FormSheet, MonthNav, NamesEditor, Progress, Ranks, Section, Stats as StatTiles, TextInput } from '../../components/ui.jsx'
 import { firstOfMonth, formatMonthName, monthDays, monthKey, useDates } from '../../core/dates.js'
+import { useOpened } from '../../core/projects.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { removeWithUndo, useDraft, useToolData } from '../../core/toolData.js'
 import { formatNumber, parseNumber } from '../../core/words.js'
@@ -26,7 +28,9 @@ export function Page() {
   const { draft, open, patch, close } = useDraft('expenses')
   const [month, setMonth] = useState(firstOfMonth(today))
   const create = () => open(emptyExpense(today, data.categories[0] ?? 'أخرى'))
+  const edit = (item) => open({ id: item.id, amount: String(item.amount), category: item.category, note: item.note, day: item.day, project: item.project ?? null })
   useToolAdd(create)
+  useOpened((id) => { const item = data.items.find((other) => other.id === id); if (item) { setMonth(firstOfMonth(item.day)); edit(item) } })
   if (!ready) return null
 
   const items = inMonth(data.items, month)
@@ -51,9 +55,9 @@ export function Page() {
               <ul className="list">
                 {group.items.map((item) => (
                   <li className="item" key={item.id}>
-                    <button type="button" className="item-main" onClick={() => open({ id: item.id, amount: String(item.amount), category: item.category, note: item.note, day: item.day })}>
+                    <button type="button" className="item-main" onClick={() => edit(item)}>
                       <span className="item-title">{item.note || item.category}</span>
-                      {item.note && <span className="item-meta">{item.category}</span>}
+                      {(item.note || item.project) && <span className="item-meta">{item.note && <span>{item.category}</span>}<ProjectName id={item.project} /></span>}
                     </button>
                     <span className="item-end">{formatNumber(item.amount)}</span>
                   </li>
@@ -82,6 +86,7 @@ export function Page() {
           <Field label="على ماذا؟">
             <TextInput placeholder="اختياري" maxLength={80} value={draft.note} onChange={(event) => patch({ note: event.target.value })} />
           </Field>
+          <ProjectField value={draft.project} onChange={(project) => patch({ project })} />
           <DayPicker past label="اليوم" value={draft.day} onChange={(day) => patch({ day })} />
         </FormSheet>
       )}

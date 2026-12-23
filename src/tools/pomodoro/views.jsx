@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PauseIcon, PlayIcon } from '../../components/Icons.jsx'
+import { ProjectField } from '../../components/ProjectField.jsx'
 import { TimerDial, useWakeLock } from '../../components/TaskParts.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
@@ -54,6 +55,7 @@ export function Page() {
         {(running || timer.left !== null) && <Button kind="ghost" onClick={() => update((state) => setMode(state, state.timer.mode))}>من البداية</Button>}
       </div>
       <p className="muted">{minutes ? `عملت اليوم ${countAfter(minutes, WORDS.minute)}` : 'لم تبدأ جلسة اليوم بعد.'}</p>
+      <ProjectField value={data.project} onChange={(project) => update({ project })} />
     </div>
   )
 }

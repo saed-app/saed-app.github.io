@@ -12,6 +12,10 @@ export const tasksIn = (items, tool) => items.filter((item) => isIn(item, tool))
 // «المهام» بأي وضع من أوضاعها
 export const isTasksPlace = (place) => place === 'tasks' || place.startsWith('tasks@')
 
+// مشروع المهمة هو مكانها في أداة المشاريع
+export const isProjectsPlace = (place) => place === 'projects' || place.startsWith('projects@')
+export const projectOf = (item) => Object.entries(placesOf(item)).find(([place]) => isProjectsPlace(place))?.[1].spot ?? null
+
 // المهمة الثابتة ترجع كل يوم دون موعد ولا تتأخر. إذا أُنجزت اليوم اختفت إلى الغد، وبقيت منها نسخة منجزة للتقرير
 export const isResting = (item, today) => Boolean(item.fixed) && !item.doneAt && item.doneOn === today
 
@@ -33,6 +37,14 @@ export function takeOut(items, id, tool) {
 // يجعلها في هذه الأدوات فقط، ويبقى مكانها في كل أداة كانت فيها
 export const setTools = (items, id, tools) =>
   items.map((item) => (item.id === id ? withPlaces(item, Object.fromEntries(tools.map((tool) => [tool, placesOf(item)[tool] ?? { at: Date.now() }]))) : item))
+
+// ومعها مشروعها إذا اختاره المستخدم
+export function setPlaces(items, id, { where, project }) {
+  const next = setTools(items, id, where)
+  const place = where.find(isProjectsPlace)
+  if (!place || !project || projectOf(next.find((item) => item.id === id)) === project) return next
+  return putIn(next, id, place, { spot: project, at: Date.now() })
+}
 
 // ترتيب المهمة من 0 (الأولى) إلى 1 (تُترك): من جزئها في التقنية التي جاءت منها، وإلا فمن موعدها
 export function rankOf(task, source, today) {
