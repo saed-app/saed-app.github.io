@@ -14,7 +14,7 @@ function GoalsLine(props) {
 export default {
   id: 'goals',
   name: 'الأهداف',
-  description: 'ضع هدفك وتقدّم إليه خطوة خطوة.',
+  description: 'اكتب هدفك وتابع تقدمك فيه.',
   details: 'حدد ما تريد الوصول إليه، وقسّمه إلى خطوات، وتابع تقدمك فيها.',
   color: '#9B3D5C',
   family: 'berry',

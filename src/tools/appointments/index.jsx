@@ -20,7 +20,7 @@ function AppointmentsLine(props) {
 export default {
   id: 'appointments',
   name: 'المواعيد',
-  description: 'مواعيدك أمامك فلا تفوتك.',
+  description: 'مواعيدك القادمة مرتبة أمامك.',
   details: 'احفظ مواعيدك بتواريخها وأوقاتها، فتراها كلها في مكان واحد.',
   color: '#C0623A',
   family: 'indigo',

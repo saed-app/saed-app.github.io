@@ -14,7 +14,7 @@ function TimelogLine(props) {
 export default {
   id: 'timelog',
   name: 'سجل الوقت',
-  description: 'كم أخذ منك كل عمل؟',
+  description: 'كم استغرق كل عمل؟',
   details: 'شغّل العداد باسم العمل أو العميل، وأوقفه عندما تنتهي، وستعرف أين ذهبت ساعاتك.',
   color: '#5C6AA6',
   family: 'indigo',

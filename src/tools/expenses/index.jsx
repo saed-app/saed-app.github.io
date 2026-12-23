@@ -16,7 +16,7 @@ function ExpensesLine(props) {
 export default {
   id: 'expenses',
   name: 'المصروفات',
-  description: 'اعرف أين يذهب مالك.',
+  description: 'ما صرفته وأين.',
   details: 'سجّل ما تصرفه أولاً بأول، وشاهد أين يذهب مالك كل شهر.',
   color: '#A8552F',
   family: 'clay',

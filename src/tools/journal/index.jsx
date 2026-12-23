@@ -14,7 +14,7 @@ function JournalLine(props) {
 export default {
   id: 'journal',
   name: 'اليوميات',
-  description: 'ما حدث في عملك اليوم.',
+  description: 'اكتب ما حدث في عملك اليوم.',
   details: 'صفحة لكل يوم تكتب فيها ما عملته وما لاحظته، وترجع إليها متى احتجت.',
   color: '#6E7A35',
   family: 'green',

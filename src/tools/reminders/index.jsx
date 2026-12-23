@@ -13,7 +13,7 @@ function RemindersLine(props) {
 export default {
   id: 'reminders',
   name: 'التذكيرات',
-  description: 'ذكّرني بكذا في وقت كذا.',
+  description: 'اكتب ما تريد تذكّره ووقته.',
   details: 'اكتب ما تريد أن تتذكره ووقته، بعد أيام أو كل أسبوع أو كل شهر، وسنذكّرك به.',
   color: '#B0503F',
   family: 'clay',

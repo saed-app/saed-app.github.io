@@ -17,7 +17,7 @@ function FocusLine(props) {
 export default {
   id: 'focus',
   name: 'التركيز',
-  description: 'وقت بلا مقاطعات لما يهمك.',
+  description: 'مؤقت للتركيز مع صوت هادئ.',
   details: 'شغّل المؤقت متى تريد وأوقفه متى تنتهي، ومعه صوت مطر أو بحر في الخلفية إن أحببت.',
   color: '#6B4FA0',
   family: 'indigo',

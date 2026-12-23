@@ -14,7 +14,7 @@ function HabitsLine(props) {
 export default {
   id: 'habits',
   name: 'العادات',
-  description: 'عادة صغيرة كل يوم تصنع فرقاً.',
+  description: 'تابع ما تريد المداومة عليه.',
   details: 'أضف عادة تريد الالتزام بها، وسجّل إنجازها كل يوم، وتابع استمرارك مع الوقت.',
   color: '#2F7D4F',
   family: 'green',

@@ -15,7 +15,7 @@ function NotesLine(props) {
 export default {
   id: 'notes',
   name: 'الملاحظات',
-  description: 'دوّن ما يخطر ببالك قبل أن يفوتك.',
+  description: 'اكتب فكرتك قبل أن تنساها.',
   details: 'اكتب فكرتك في لحظتها، وصنّف ملاحظاتك لتجدها حين تحتاجها.',
   color: '#B5822A',
   family: 'paper',

@@ -15,7 +15,7 @@ function TasksLine(props) {
 export default {
   id: 'tasks',
   name: 'المهام',
-  description: 'ما عليك اليوم، في مكان واحد.',
+  description: 'مهام اليوم والأيام القادمة.',
   details: 'اكتب ما عليك فعله، وعلّم ما أنجزته، فيبقى يومك واضحاً أمامك.',
   color: '#3F6FB5',
   family: 'blue',

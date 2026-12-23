@@ -17,7 +17,7 @@ function ListsLine(props) {
 export default {
   id: 'lists',
   name: 'القوائم',
-  description: 'قوائم سريعة تعلّم عليها.',
+  description: 'قوائم سريعة تشطب منها ما انتهى.',
   details: 'قائمة لكل شيء: ما تجهزه لعرض، أو ما تحتاجه في رحلة عمل، أو أسماء تتصل بها.',
   color: '#4F6F9E',
   family: 'blue',

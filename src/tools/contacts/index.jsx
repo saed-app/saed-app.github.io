@@ -14,7 +14,7 @@ function ContactsLine(props) {
 export default {
   id: 'contacts',
   name: 'جهات العمل',
-  description: 'من تعرفه في العمل، وآخر تواصل معه.',
+  description: 'من تعمل معهم، ومتى تواصلت معهم.',
   details: 'أرقام العملاء والموردين والزملاء، وما اتفقتم عليه، ومتى تواصلت مع كل واحد آخر مرة.',
   color: '#7B5C3E',
   family: 'clay',
