@@ -30,6 +30,7 @@ export default {
   Home,
   useHeadline,
   supportsAdd: true,
+  wide: true,
   addLabel: 'أضف مصروفاً أو دخلاً',
   group: 'basics',
   order: 7,

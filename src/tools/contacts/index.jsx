@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
+import { alerts, DATA, Home, Page, Settings, Stats, todayCount, useHeadline, nextDays } from './views.jsx'
 
 function ContactsLine(props) {
   return (
@@ -25,6 +25,7 @@ export default {
   Settings,
   Stats,
   Home,
+  upcoming: nextDays,
   todayCount,
   useHeadline,
   supportsAdd: true,

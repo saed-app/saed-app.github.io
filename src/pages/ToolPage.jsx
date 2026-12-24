@@ -33,6 +33,22 @@ function InProfile({ tool, children }) {
   )
 }
 
+// على اللابتوب: الأداة التي لا تملأ العرض بنفسها يظهر تقريرها بجانبها. وعلى الجوال الأداة وحدها
+function BesideReport({ tool }) {
+  const isLaptop = useIsLaptop()
+  if (!isLaptop || tool.wide || !tool.Stats) return <tool.Page />
+  const title = tool.statsTitle ?? `تقرير ${tool.name}`
+  return (
+    <div className="with-side has-report">
+      <div><tool.Page /></div>
+      <section className="side-column" aria-label={title}>
+        <h2>{title}</h2>
+        <tool.Stats />
+      </section>
+    </div>
+  )
+}
+
 function SettingsOf({ tool }) {
   const { profiles, active } = useProfiles(tool.id)
   return tool.Settings ? <ToolSettingsPanel title={titleOf(tool, profiles, active)}><tool.Settings /></ToolSettingsPanel> : <ComingSoon {...UNAVAILABLE} />
@@ -45,11 +61,11 @@ export default function ToolPage() {
   if (!tool) return <Navigate to="/" replace />
 
   return (
-    <div className={`page${tool.wide ? ' is-wide' : ''}`}>
+    <div className="page is-wide">
       <PageHeader title={tool.name} tool={tool} action={isLaptop ? <ToolActions tool={tool} /> : undefined}>
         <Headline key={tool.id} tool={tool} />
       </PageHeader>
-      <InProfile key={tool.id} tool={tool}><tool.Page /></InProfile>
+      <InProfile key={tool.id} tool={tool}><BesideReport tool={tool} /></InProfile>
     </div>
   )
 }
@@ -77,7 +93,7 @@ export function ToolStatsPage() {
   if (!tool) return <Navigate to="/" replace />
 
   return (
-    <div className="page">
+    <div className="page is-wide is-report">
       <PageHeader
         title={tool.statsTitle ?? `تقرير ${tool.name}`}
         inner

@@ -1,11 +1,13 @@
 import { RepeatIcon } from '../../components/Icons.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
+import { ByDay } from '../../components/Upcoming.jsx'
 import { Check, DayPicker, Empty, Field, FormSheet, Section, Stats as StatTiles, TextInput } from '../../components/ui.jsx'
 import { countOf, WORDS } from '../../core/words.js'
 import { addDays, atTime, formatTime, nextRepeat, toDay, useDates } from '../../core/dates.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { newId, patchItem, removeWithUndo, useDraft, useToolData } from '../../core/toolData.js'
+import { useIsLaptop } from '../../core/viewport.js'
 import { REPEATS } from '../tasks/logic.js'
 
 // { id, text, day, time, repeat, setAt, doneAt }، و day أول يوم في التكرار ولا يتغير
@@ -46,6 +48,7 @@ export function Page() {
   const [data, update, ready] = useToolData(DATA.key, DATA.defaults)
   const { draft, open, patch, close } = useDraft('reminders')
   const { today, relativeDay } = useDates()
+  const isLaptop = useIsLaptop()
   const now = Date.now()
   // إذا مضى الوقت المعتاد اليوم فالتذكير الجديد لغد
   const create = () => open({ id: null, text: '', day: atTime(today, data.time) > Date.now() ? today : addDays(today, 1), time: data.time, repeat: null })
@@ -68,7 +71,7 @@ export function Page() {
     close()
   }
 
-  const rows = (items) => (
+  const rows = (items, showDay = true) => (
     <ul className="list">
       {items.map((item) => (
         <li className="item" key={item.id}>
@@ -76,7 +79,7 @@ export function Page() {
           <button type="button" className="item-main" onClick={() => open({ id: item.id, text: item.text, day: item.day, time: item.time, repeat: item.repeat })}>
             <span className="item-title">{item.text}</span>
             <span className="item-meta">
-              <span>{relativeDay(item.next)}، {formatTime(item.time)}</span>
+              <span>{showDay && `${relativeDay(item.next)}، `}{formatTime(item.time)}</span>
               {item.repeat && <span><RepeatIcon size={15} /> {REPEATS.find((option) => option.value === item.repeat).label}</span>}
             </span>
           </button>
@@ -85,11 +88,24 @@ export function Page() {
     </ul>
   )
 
+  const todays = coming.filter((item) => item.next === today)
+  const later = coming.filter((item) => item.next > today)
+  const missedSection = missed.length > 0 && <Section title="حان وقتها" count={missed.length} className="is-late">{rows(missed)}</Section>
+
   return (
     <div className="tool-body stack">
       {all.length === 0 && <Empty title="بماذا نذكّرك؟" text="اكتبه واختر وقته، ولو بعد 37 يوماً أو كل شهر." />}
-      {missed.length > 0 && <Section title="حان وقتها" count={missed.length} className="is-late">{rows(missed)}</Section>}
-      {coming.length > 0 && <Section title="القادمة" count={coming.length}>{rows(coming)}</Section>}
+      {all.length > 0 && isLaptop && (
+        <div className="with-side">
+          <div className="stack">
+            {missedSection}
+            <Section title="اليوم" count={todays.length || undefined}>{todays.length ? rows(todays, false) : <p className="task-none">لا تذكيرات اليوم.</p>}</Section>
+          </div>
+          <Section title="القادمة" count={later.length || undefined} className="side-column">{later.length ? <ByDay items={later} dayOf={(item) => item.next}>{(list) => rows(list, false)}</ByDay> : <p className="task-none">لا شيء قادم.</p>}</Section>
+        </div>
+      )}
+      {!isLaptop && missedSection}
+      {!isLaptop && coming.length > 0 && <Section title="القادمة" count={coming.length}>{rows(coming)}</Section>}
       {draft && (
         <FormSheet
           title={draft.id ? 'تعديل التذكير' : 'تذكير جديد'}
@@ -138,3 +154,7 @@ export function useHeadline() {
   const [count, word] = todayCount(data, today)
   return count ? { big: countOf(count, WORDS[word]), note: 'اليوم' } : null
 }
+
+// للأيام القادمة في الرئيسية على اللابتوب (انظر components/Upcoming.jsx)
+export const nextDays = ({ items }, today) =>
+  sorted(items, Date.now()).filter((item) => item.next > today).map(({ id, next, time, text }) => ({ id, day: next, time, title: text, note: formatTime(time) }))

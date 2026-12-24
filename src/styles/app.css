@@ -1962,10 +1962,10 @@ button:active .state-icon-line {
     container: main / inline-size;
   }
 
-  /* الأداة التي تحتاج مساحة أوسع، مثل جدول الأسبوع */
+  /* الرئيسية والأدوات والمتجر تملأ العرض، أما الإعدادات فتبقى بعرض مريح للقراءة */
   .page.is-wide,
   .app-main:has(.page.is-wide) + .write-line {
-    max-width: 1080px;
+    max-width: 1280px;
   }
 
   .page-header {

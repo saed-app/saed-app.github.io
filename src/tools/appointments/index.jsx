@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA } from './logic.js'
+import { alerts, DATA, nextDays } from './logic.js'
 import { Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
 
 function AppointmentsLine(props) {
@@ -31,6 +31,7 @@ export default {
   Settings,
   Stats,
   Home,
+  upcoming: nextDays,
   todayCount,
   useHeadline,
   supportsAdd: true,

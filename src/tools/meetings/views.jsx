@@ -132,3 +132,7 @@ export function useHeadline() {
   const [count, word] = todayCount(data, today)
   return count && !data.openId ? { big: countOf(count, WORDS[word]), note: 'اليوم' } : null
 }
+
+// للأيام القادمة في الرئيسية على اللابتوب (انظر components/Upcoming.jsx)
+export const nextDays = ({ items }, today) =>
+  items.filter((item) => item.day > today && isWritten(item)).map(({ id, day, title }) => ({ id, day, title: title || 'اجتماع بلا عنوان', note: 'اجتماع' }))

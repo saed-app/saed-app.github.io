@@ -1,4 +1,4 @@
-import { atTime, nextRepeat, weekOf } from '../../core/dates.js'
+import { atTime, formatTime, nextRepeat, weekOf } from '../../core/dates.js'
 import { isResting, isTasksPlace, placesOf } from '../../core/taskPlaces.js'
 import { newId } from '../../core/toolData.js'
 
@@ -115,3 +115,10 @@ export function alerts({ items }, now) {
     .filter(({ item, at }) => at <= now && at >= item.setAt - 60000)
     .map(({ item, at }) => ({ id: `task:${item.id}:${at}`, at, title: item.text, text: item.note || 'حان وقتها.', profile: Object.keys(placesOf(item)).find(isTasksPlace)?.split('@')[1] ?? null }))
 }
+
+// للأيام القادمة في الرئيسية على اللابتوب (انظر components/Upcoming.jsx)
+export const nextDays = ({ items }, today) =>
+  groupTasks(items, today).next.flatMap(({ id, text, day, time, ...task }) => {
+    const place = Object.keys(placesOf(task)).find(isTasksPlace)
+    return place ? [{ id, day, time, title: text, note: time ? formatTime(time) : 'مهمة', profile: place.split('@')[1] ?? null }] : []
+  })

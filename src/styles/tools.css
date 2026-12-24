@@ -1841,6 +1841,114 @@ a.tray-item {
   gap: var(--space-xs);
 }
 
+/* ===== اللابتوب: اليوم كبير، وبجانبه عمود أصغر ===== */
+.with-side {
+  width: 100%;
+}
+
+.side-column > h2 {
+  margin-bottom: var(--space-s);
+  color: var(--section-title);
+  font-size: var(--fs-section);
+}
+
+.side-column > p {
+  margin: var(--space-s) 0 0;
+}
+
+.day-group {
+  margin-top: var(--space-s);
+}
+
+.day-group + .day-group {
+  margin-top: var(--space-l);
+}
+
+.day-group h3 {
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+}
+
+.day-group li + li {
+  border-top: var(--line-thin);
+}
+
+.next-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-m);
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.drop-section.is-over {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: var(--radius-s);
+}
+
+@media (min-width: 1024px) {
+  .with-side {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+
+  /* اللابتوب الصغير: لا مكان للتقرير بجانب الأداة، فيبقى في صفحته */
+  .has-report > .side-column {
+    display: none;
+  }
+}
+
+@container main (min-width: 840px) {
+  .with-side {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .side-column {
+    padding-inline-start: var(--space-2xl);
+    border-inline-start: var(--line-thin);
+  }
+
+  .has-report > .side-column {
+    display: block;
+  }
+
+  /* الأداة فارغة، أو سجل مفتوح للكتابة: لا تقرير بجانبه */
+  .has-report:has(> div .empty, > div .record-bar) > .side-column {
+    display: none;
+  }
+
+  /* وما ليس بجانبه شيء يأخذ العرض كله */
+  .with-side:not(:has(> .side-column)),
+  .has-report:has(> div .empty, > div .record-bar) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* صفحة التقرير: أقسامه عمودان */
+  .is-report > .stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .is-report > .stack > .stats,
+  .is-report > .stack > .month-nav {
+    grid-column: 1 / -1;
+  }
+
+  .is-wide > .store-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-xl);
+  }
+}
+
 /* ===== الرئيسية: ما يخص اليوم فقط ===== */
 .home-sections {
   width: 100%;
@@ -1905,7 +2013,7 @@ a.tray-item {
   font-size: var(--fs-label);
 }
 
-.home:has(.home-section > .home-section-body > :not(p.muted)) > .home-none {
+.home:has(.home-section > .home-section-body > :not(p.muted)) .home-none {
   display: none;
 }
 

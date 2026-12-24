@@ -21,3 +21,6 @@ export function alerts({ items, time }, now) {
     .filter(({ item, at }) => at <= now && at >= item.setAt - 60000)
     .map(({ item, at }) => ({ id: `waiting:${item.id}:${at}`, at, title: `تابع ${item.who}`, text: item.what }))
 }
+
+// للأيام القادمة في الرئيسية على اللابتوب (انظر components/Upcoming.jsx)
+export const nextDays = ({ items }, today) => openItems(items).filter((item) => item.day > today).map(({ id, day, who }) => ({ id, day, title: who, note: 'متابعة' }))

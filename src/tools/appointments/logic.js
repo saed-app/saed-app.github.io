@@ -46,3 +46,7 @@ export function alerts({ items }, now) {
       text: [`${starts < now ? 'كان موعدك' : 'موعدك'} ${relativeDay(item.day, today)} ${formatTime(item.time)}`, item.place].filter(Boolean).join('، '),
     }))
 }
+
+// للأيام القادمة في الرئيسية على اللابتوب (انظر components/Upcoming.jsx)
+export const nextDays = ({ items }, today) =>
+  items.filter((item) => item.day > today).map(({ id, day, time, title }) => ({ id, day, time, title, note: formatTime(time) }))

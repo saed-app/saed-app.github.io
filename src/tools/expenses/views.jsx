@@ -6,6 +6,7 @@ import { firstOfMonth, formatMonthName, monthDays, monthKey, useDates } from '..
 import { useOpened } from '../../core/projects.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { removeWithUndo, useDraft, useToolData } from '../../core/toolData.js'
+import { useIsLaptop } from '../../core/viewport.js'
 import { formatNumber, parseNumber } from '../../core/words.js'
 import { byCategory, byDay, DATA, earnedIn, emptyExpense, inMonth, isIncome, lastMonths, profitOf, saveExpense, spentIn, sum, validAmount } from './logic.js'
 
@@ -40,6 +41,7 @@ export function Page() {
   const [data, update, ready] = useExpenses()
   const { today, relativeDay } = useDates()
   const { draft, open, patch, close } = useDraft('expenses')
+  const isLaptop = useIsLaptop()
   const [month, setMonth] = useState(firstOfMonth(today))
   const create = () => open(emptyExpense(today, data.categories[0] ?? 'أخرى'))
   const edit = (item) => open({ id: item.id, kind: isIncome(item) ? 'in' : 'out', amount: String(item.amount), category: item.category, note: item.note, day: item.day, project: item.project ?? null })
@@ -58,36 +60,45 @@ export function Page() {
       {data.items.length === 0 ? (
         <Empty title="كم صرفت هذا الشهر؟" text="سجّل كل مبلغ وقت صرفه، ويظهر لك مجموع الشهر." />
       ) : (
-        <>
-          <MonthNav month={month} max={today} onChange={setMonth} />
-          <div className="card stack-s">
-            {/* الشهر الحالي مجموعه في كتلة العنوان */}
-            {monthKey(month) !== monthKey(today) && (
-              <>
-                <span className="muted">صرفت في {formatMonthName(month)}</span>
-                <span className="big-number">{formatNumber(spent)} {data.currency}</span>
-              </>
-            )}
-            <Budget spent={spent} budget={data.budget} currency={data.currency} />
+        // على اللابتوب تقرير الشهر نفسه بجانبه، فاختيار الشهر واحد للاثنين
+        <div className="with-side">
+          <div className="stack">
+            <MonthNav month={month} max={today} onChange={setMonth} />
+            <div className="card stack-s">
+              {/* الشهر الحالي مجموعه في كتلة العنوان */}
+              {monthKey(month) !== monthKey(today) && (
+                <>
+                  <span className="muted">صرفت في {formatMonthName(month)}</span>
+                  <span className="big-number">{formatNumber(spent)} {data.currency}</span>
+                </>
+              )}
+              <Budget spent={spent} budget={data.budget} currency={data.currency} />
+            </div>
+            {earns && !isLaptop && <StatTiles items={profitTiles(items, data.currency)} />}
+            {items.length === 0 && <p className="muted">{earns ? 'لا مصروفات ولا دخل في هذا الشهر.' : 'لا مصروفات في هذا الشهر.'}</p>}
+            {byDay(items).map((group) => (
+              <Section key={group.day} title={relativeDay(group.day)} count={spentIn(group.items).length ? formatNumber(sum(spentIn(group.items))) : undefined}>
+                <ul className="list">
+                  {group.items.map((item) => (
+                    <li className="item" key={item.id}>
+                      <button type="button" className="item-main" onClick={() => edit(item)}>
+                        <span className="item-title">{item.note || item.category}</span>
+                        {(item.note || item.project) && <span className="item-meta">{item.note && <span>{item.category}</span>}<ProjectName id={item.project} /></span>}
+                      </button>
+                      <span className="item-end">{isIncome(item) ? <span className="ltr-num">+{formatNumber(item.amount)}</span> : formatNumber(item.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ))}
           </div>
-          {earns && <StatTiles items={profitTiles(items, data.currency)} />}
-          {items.length === 0 && <p className="muted">{earns ? 'لا مصروفات ولا دخل في هذا الشهر.' : 'لا مصروفات في هذا الشهر.'}</p>}
-          {byDay(items).map((group) => (
-            <Section key={group.day} title={relativeDay(group.day)} count={spentIn(group.items).length ? formatNumber(sum(spentIn(group.items))) : undefined}>
-              <ul className="list">
-                {group.items.map((item) => (
-                  <li className="item" key={item.id}>
-                    <button type="button" className="item-main" onClick={() => edit(item)}>
-                      <span className="item-title">{item.note || item.category}</span>
-                      {(item.note || item.project) && <span className="item-meta">{item.note && <span>{item.category}</span>}<ProjectName id={item.project} /></span>}
-                    </button>
-                    <span className="item-end">{isIncome(item) ? <span className="ltr-num">+{formatNumber(item.amount)}</span> : formatNumber(item.amount)}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          ))}
-        </>
+          {isLaptop && (
+            <section className="side-column" aria-label="تقرير الشهر">
+              <h2>تقرير الشهر</h2>
+              <div className="stack"><Report month={month} /></div>
+            </section>
+          )}
+        </div>
       )}
 
       {draft && (
@@ -148,10 +159,10 @@ export function Settings() {
   )
 }
 
-export function Stats() {
+// تقرير شهر واحد
+function Report({ month }) {
   const [data] = useExpenses()
   const { today } = useDates()
-  const [month, setMonth] = useState(firstOfMonth(today))
   const all = inMonth(data.items, month)
   const items = spentIn(all)
   const spent = sum(items)
@@ -159,8 +170,7 @@ export function Stats() {
   const earns = data.items.some(isIncome)
   const days = monthKey(month) === monthKey(today) ? Number(today.slice(8)) : monthDays(month).length
   return (
-    <div className="stack">
-      <MonthNav month={month} max={today} onChange={setMonth} />
+    <>
       <StatTiles
         items={[
           { label: earns ? 'المصروفات' : 'مجموع الشهر', value: formatNumber(spent), hint: data.currency },
@@ -194,6 +204,17 @@ export function Stats() {
           </ul>
         </Section>
       )}
+    </>
+  )
+}
+
+export function Stats() {
+  const { today } = useDates()
+  const [month, setMonth] = useState(firstOfMonth(today))
+  return (
+    <div className="stack">
+      <MonthNav month={month} max={today} onChange={setMonth} />
+      <Report month={month} />
     </div>
   )
 }

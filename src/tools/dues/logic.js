@@ -59,3 +59,9 @@ export const forProject = ({ items }, id) => ({
     .sort(byDay)
     .map((item) => ({ id: item.id, title: `${item.kind === 'in' ? 'لك' : 'عليك'}: ${item.who}${leftOf(item) ? '' : '، اكتمل'}`, day: item.day, amount: leftOf(item) || item.amount })),
 })
+
+// للأيام القادمة في الرئيسية على اللابتوب (انظر components/Upcoming.jsx)
+export const nextDays = ({ items, currency }, today) =>
+  openDues(items)
+    .filter((item) => item.day > today)
+    .map((item) => ({ id: item.id, day: item.day, title: item.who, note: `${item.kind === 'in' ? 'لك' : 'عليك'} ${formatNumber(leftOf(item))} ${currency}` }))

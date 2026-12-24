@@ -32,7 +32,7 @@ export default function StorePage() {
   }
 
   return (
-    <div className="page">
+    <div className="page is-wide">
       <PageHeader title="المتجر" />
       <div className="store-filter">
         <SearchField label="ابحث عن أداة" value={query} onChange={setQuery} />

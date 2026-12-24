@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA } from './logic.js'
+import { alerts, DATA, nextDays } from './logic.js'
 import { Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function TasksLine(props) {
@@ -28,10 +28,12 @@ export default {
   Settings,
   Stats,
   Home,
+  upcoming: nextDays,
   useHeadline,
   supportsAdd: true,
   addLabel: 'اكتب مهمة',
   today: true,
+  wide: true,
   alerts,
   group: 'basics',
   order: 1,

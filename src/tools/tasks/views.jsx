@@ -7,6 +7,7 @@ import { DoneSection, FIXED_HINT, FIXED_LABEL, FixedMark, SendButton } from '../
 import { ProjectMark, ProjectName } from '../../components/ProjectField.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import Toggle from '../../components/Toggle.jsx'
+import { ByDay } from '../../components/Upcoming.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Check, DayPicker, Empty, Field, FormSheet, Section, Stats as StatTiles, TextArea, TextInput } from '../../components/ui.jsx'
 import { addDays, formatTime, shortWeekday, useDates, weekdayOf } from '../../core/dates.js'
@@ -15,6 +16,7 @@ import { usePlace } from '../../core/profileContext.js'
 import { isResting, projectOf, setPlaces, takeOut, tasksIn } from '../../core/taskPlaces.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useDraft, useToolData } from '../../core/toolData.js'
+import { useIsLaptop } from '../../core/viewport.js'
 import { countOf, WORDS } from '../../core/words.js'
 import { completeTask, DATA, emptyTask, FIXED, groupTasks, moveTask, REPEATS, reopenTask, saveTask, taskStats, undoComplete } from './logic.js'
 
@@ -82,22 +84,44 @@ function TaskRow({ task, dates, onToggle, onOpen, onSend, showDay, drag }) {
   )
 }
 
-// كلمة تفتح قسمها، وتُسحب إليها المهمة لينتقل موعدها
-function Tab({ label, count, selected, onSelect, onDropTask }) {
+// مكان تُسحب إليه المهمة لينتقل موعدها
+function useDrop(onDropTask) {
   const [over, setOver] = useState(false)
+  return [over, {
+    onDragOver: (event) => { event.preventDefault(); setOver(true) },
+    onDragLeave: (event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOver(false) },
+    onDrop: (event) => {
+      event.preventDefault()
+      setOver(false)
+      onDropTask(event.dataTransfer.getData('text/plain'))
+    },
+  }]
+}
+
+// على اللابتوب الأقسام الثلاثة ظاهرة معاً بدل الكلمات
+function DropSection({ tab, side, onDropTask, children }) {
+  const [over, drop] = useDrop(onDropTask)
+  return (
+    <section className={`section drop-section${side ? ' side-column' : ''}${over ? ' is-over' : ''}`} aria-label={tab.label} {...drop}>
+      <header className="section-head">
+        <h2>{tab.label}</h2>
+        {tab.list.length > 0 && <span className="chip">{num(tab.list.length)}</span>}
+      </header>
+      {tab.list.length ? children : <p className="task-none">{tab.none}</p>}
+    </section>
+  )
+}
+
+// كلمة تفتح قسمها، وتُسحب إليها المهمة
+function Tab({ label, count, selected, onSelect, onDropTask }) {
+  const [over, drop] = useDrop(onDropTask)
   return (
     <button
       type="button"
       className={`word-tab${over ? ' is-over' : ''}`}
       aria-pressed={selected}
       onClick={onSelect}
-      onDragOver={(event) => { event.preventDefault(); setOver(true) }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(event) => {
-        event.preventDefault()
-        setOver(false)
-        onDropTask(event.dataTransfer.getData('text/plain'))
-      }}
+      {...drop}
     >
       {label} {count > 0 && <span className="word-count">{num(count)}</span>}
     </button>
@@ -192,6 +216,7 @@ export function Page() {
   const tasks = useTasks()
   const { place, data, ready, dates, setItems, toggle } = tasks
   const { open } = useDraft('tasks')
+  const isLaptop = useIsLaptop()
   const { onSend, sendSheet } = useSendTask(tasks)
   const [shown, setShown] = useState('today')
   const [doneOpen, setDoneOpen] = useState(false)
@@ -216,10 +241,27 @@ export function Page() {
     setItems((items) => moveTask(items, id, day))
   }
 
+  const rows = (list, showDay = true) => (
+    <ul className="list">
+      {list.map((task) => (
+        <TaskRow key={task.id} task={task} dates={dates} onToggle={toggle} onOpen={edit} onSend={onSend} showDay={showDay && task.day !== today} drag />
+      ))}
+    </ul>
+  )
+  const section = (key, content, side) => <DropSection tab={tabs[key]} side={side} onDropTask={(id) => drop(id, tabs[key].day)}>{content}</DropSection>
+
   return (
     <div className="tool-body stack">
       {isEmpty ? (
         <Empty title={groups.done.length ? 'أنجزت كل شيء' : 'ماذا عليك اليوم؟'} text="اكتب المهمة واحفظها، وكل ما عدا ذلك اختياري." />
+      ) : isLaptop ? (
+        <div className="with-side">
+          <div className="stack">
+            {section('today', rows(tabs.today.list))}
+            {section('someday', rows(tabs.someday.list))}
+          </div>
+          {section('next', <ByDay items={tabs.next.list}>{(list) => rows(list, false)}</ByDay>, true)}
+        </div>
       ) : (
         <div>
           <div className="word-tabs" role="group" aria-label="الموعد">
@@ -229,13 +271,7 @@ export function Page() {
           </div>
           {tabs[shown].list.length === 0 ? (
             <p className="task-none">{tabs[shown].none}</p>
-          ) : (
-            <ul className="list">
-              {tabs[shown].list.map((task) => (
-                <TaskRow key={task.id} task={task} dates={dates} onToggle={toggle} onOpen={edit} onSend={onSend} showDay={task.day !== today} drag />
-              ))}
-            </ul>
-          )}
+          ) : rows(tabs[shown].list)}
         </div>
       )}
 

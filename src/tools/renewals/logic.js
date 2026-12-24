@@ -79,3 +79,7 @@ export function alerts({ items }, now) {
 export const forProject = ({ items }, id) => ({
   rows: byDay(items.filter((item) => item.project === id)).map((item) => ({ id: item.id, title: item.title, day: item.day, ...(item.amount ? { amount: item.amount } : {}) })),
 })
+
+// للأيام القادمة في الرئيسية على اللابتوب (انظر components/Upcoming.jsx)
+// والقريب منها يظهر مع اليوم
+export const nextDays = ({ items }, today) => items.filter((item) => !isNear(item, today)).map(({ id, day, title }) => ({ id, day, title, note: 'تجديد' }))
