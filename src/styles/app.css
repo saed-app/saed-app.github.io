@@ -2009,10 +2009,14 @@ button:active .state-icon-line {
     padding-block: var(--space-l);
   }
 
-  /* عند إغلاق العمود يبقى مكان لزره في الزاوية */
-  .app:not(:has(> .side-nav)) .app-shell,
+  /* عند إغلاق العمود يبقى مكان لزره في الزاوية. والهامش داخل الصفحة لا حولها، حتى تصل كتلة العنوان إلى طرفي الشاشة */
+  .app:not(:has(> .side-nav)) .route-view,
   .app:not(:has(> .side-nav)) .settings-screen {
     padding-inline: 64px;
+  }
+
+  .app:not(:has(> .side-nav)) .write-line {
+    width: calc(100% - 128px);
   }
 
   .side-nav {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
@@ -36,5 +37,19 @@ describe('أيقونة التطبيق', () => {
     const colors = [...favicon.matchAll(/(?:fill|stroke)="(#\w{6})"/g)].map((match) => match[1].toLowerCase())
     expect(colors).toHaveLength(3)
     for (const color of colors) expect(theme).toContain(color)
+  })
+})
+
+describe('وصول الأيقونة الجديدة لمن ثبّت التطبيق', () => {
+  // Chrome لا يحدّث أيقونة التطبيق المثبت إلا إذا تغيّر رابطها، فرابطها يحمل بصمة الرسم نفسه
+  it('رابط كل أيقونة يتغير مع تغير رسمها', async () => {
+    const { manifestIcons } = await import('../scripts/manifest-icons.mjs')
+    const icons = manifestIcons()
+    expect(icons).toHaveLength(4)
+    for (const { src } of icons) {
+      const [file, mark] = src.split('?v=')
+      expect(mark, file).toBe(createHash('sha256').update(readFileSync(`public/${file}`)).digest('hex').slice(0, 8))
+    }
+    expect(read('vite.config.js')).toContain('icons: manifestIcons()')
   })
 })
