@@ -1,6 +1,6 @@
 import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA, forProject, tick } from './logic.js'
-import { Home, Page, Settings, Stats } from './views.jsx'
+import { Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function PomodoroLine(props) {
   return (
@@ -27,6 +27,7 @@ export default {
   Settings,
   Stats,
   Home,
+  useHeadline,
   supportsAdd: true,
   today: true,
   alerts,

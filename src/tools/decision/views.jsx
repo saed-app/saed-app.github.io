@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { CheckIcon, CloseIcon } from '../../components/Icons.jsx'
 import { QuickAdd, RecordBar, RecordCard } from '../../components/TaskParts.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
@@ -68,7 +69,7 @@ export function Page() {
         {current.options.length > 1 && current.criteria.length > 0 && (
           <Section title="قيّم كل خيار">
             <div className="stack-s">
-              <p className="muted">1 ضعيف، و{data.scale} ممتاز.</p>
+              <p className="muted">{num(1)} ضعيف، و{num(data.scale)} ممتاز.</p>
               {current.criteria.map((criterion) => (
                 <div className="card stack-s" key={criterion.id}>
                   <h3>{criterion.text}</h3>
@@ -90,7 +91,7 @@ export function Page() {
               <ul className="list">
                 {rows.map((row, index) => (
                   <li className="item is-stacked" key={row.id}>
-                    <span className="row"><strong className="grow">{row.text}</strong>{index === 0 && !tie && <span className="chip is-accent">الأقرب لك</span>}<strong>{row.percent}%</strong></span>
+                    <span className="row"><strong className="grow">{row.text}</strong>{index === 0 && !tie && <span className="chip is-accent">الأقرب لك</span>}<strong>{num(`${row.percent}%`)}</strong></span>
                     <Progress label={`نتيجة ${row.text}`} value={row.percent} max={100} />
                     <Button kind={current.chosen === row.id ? 'primary' : 'ghost'} aria-pressed={current.chosen === row.id} onClick={() => change({ chosen: row.id, decidedAt: Date.now() })}>{current.chosen === row.id ? <><CheckIcon size={18} />اخترته</> : 'اختره'}</Button>
                   </li>

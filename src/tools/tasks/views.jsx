@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { useState } from 'react'
 import { PlaceFields, whereOf } from '../../components/FillTemplate.jsx'
 import { ChevronStartIcon, RepeatIcon, AlarmIcon } from '../../components/Icons.jsx'
@@ -98,7 +99,7 @@ function Tab({ label, count, selected, onSelect, onDropTask }) {
         onDropTask(event.dataTransfer.getData('text/plain'))
       }}
     >
-      {label} {count > 0 && <span className="word-count">{count}</span>}
+      {label} {count > 0 && <span className="word-count">{num(count)}</span>}
     </button>
   )
 }
@@ -241,7 +242,7 @@ export function Page() {
       {data.keepDone && groups.done.length > 0 && (
         <section>
           <button type="button" className="fold" aria-expanded={doneOpen} onClick={() => setDoneOpen(!doneOpen)}>
-            المنجزة <span className="chip">{groups.done.length}</span>
+            المنجزة <span className="chip">{num(groups.done.length)}</span>
             <ChevronStartIcon size={20} />
           </button>
           {doneOpen && <ul className="list">{groups.done.slice(0, 50).map((task) => <TaskRow key={task.id} task={task} dates={dates} onToggle={toggle} onOpen={edit} />)}</ul>}
@@ -308,4 +309,11 @@ export function Home() {
       {more > 0 && <p className="muted">ومعها {countOf(more, WORDS.task)}</p>}
     </>
   )
+}
+
+export function useHeadline() {
+  const { data, dates } = useTasks()
+  const { late, today } = groupTasks(data.items, dates.today)
+  const count = late.length + today.length
+  return count ? { big: countOf(count, WORDS.task), note: late.length ? `عليك اليوم، والمتأخر منها ${num(late.length)}` : 'عليك اليوم' } : null
 }

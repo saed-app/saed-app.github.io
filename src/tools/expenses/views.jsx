@@ -61,8 +61,13 @@ export function Page() {
         <>
           <MonthNav month={month} max={today} onChange={setMonth} />
           <div className="card stack-s">
-            <span className="muted">صرفت هذا الشهر</span>
-            <span className="big-number">{formatNumber(spent)} {data.currency}</span>
+            {/* الشهر الحالي مجموعه في كتلة العنوان */}
+            {monthKey(month) !== monthKey(today) && (
+              <>
+                <span className="muted">صرفت في {formatMonthName(month)}</span>
+                <span className="big-number">{formatNumber(spent)} {data.currency}</span>
+              </>
+            )}
             <Budget spent={spent} budget={data.budget} currency={data.currency} />
           </div>
           {earns && <StatTiles items={profitTiles(items, data.currency)} />}
@@ -204,4 +209,11 @@ export function Home() {
       <Budget spent={month} budget={data.budget} currency={data.currency} />
     </div>
   )
+}
+
+export function useHeadline() {
+  const [{ items, currency }] = useExpenses()
+  const { today } = useDates()
+  const month = inMonth(items, today)
+  return month.length ? { big: `${formatNumber(sum(spentIn(month)))} ${currency}`, note: 'صرفتها هذا الشهر' } : null
 }

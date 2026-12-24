@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { useState } from 'react'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Button, DayPicker, Empty, Field, FormSheet, Ranks, SearchField, Section, Stats as StatTiles, Stepper, TextArea, TextInput } from '../../components/ui.jsx'
@@ -61,7 +62,7 @@ export function Page() {
           <SearchField label="ابحث بالاسم أو الشركة" value={query} onChange={setQuery} />
           {stages.length > 0 && (
             <div className="chips-scroll">
-              <ToolChoice label="المرحلة" options={[{ value: null, label: 'الكل' }, ...stages.map(({ value, label }) => ({ value, label: `${label} ${inStage(value)}` }))]} value={chosen} onChange={setStage} />
+              <ToolChoice label="المرحلة" options={[{ value: null, label: 'الكل' }, ...stages.map(({ value, label }) => ({ value, label: `${label} ${num(inStage(value))}` }))]} value={chosen} onChange={setStage} />
             </div>
           )}
           {shown.length === 0 && <p className="muted">لا أحد بهذا الاسم.</p>}
@@ -140,4 +141,13 @@ export function Home() {
   const people = [...now, ...late].slice(0, 3)
   if (!people.length) return <p className="muted">لا متابعة اليوم.</p>
   return <ul className="stack-s">{people.map((item) => <li key={item.id}><span className="item-title">{item.name}</span><span className="item-meta">{item.next ? `المتابعة ${relativeDay(item.next)}` : `آخر تواصل: ${relativeDay(item.last)}`}</span></li>)}</ul>
+}
+
+export const todayCount = ({ items }, today) => [followUps(items, today).length, 'followUp']
+
+export function useHeadline() {
+  const [data] = useToolData(DATA.key, DATA.defaults)
+  const { today } = useDates()
+  const [count, word] = todayCount(data, today)
+  return count ? { big: countOf(count, WORDS[word]), note: 'عليك اليوم' } : null
 }

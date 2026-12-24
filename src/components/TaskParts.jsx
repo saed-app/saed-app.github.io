@@ -1,3 +1,4 @@
+import { num } from '../core/numerals.js'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toDay, useDates } from '../core/dates.js'
@@ -90,7 +91,7 @@ export function TaskTray({ tasks, onPick, title = 'من مهامك', startOpen =
   return (
     <section>
       <button type="button" className="fold" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {title} <span className="chip">{tasks.length}</span>
+        {title} <span className="chip">{num(tasks.length)}</span>
         <ChevronStartIcon size={20} />
       </button>
       {open && (

@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { DATA, Home, Page, ranks, Settings, Stats } from './views.jsx'
+import { DATA, Home, Page, ranks, Settings, Stats, useHeadline } from './views.jsx'
 
 function KanbanLine(props) {
   return (
@@ -27,6 +27,7 @@ export default {
   Settings,
   Stats,
   Home,
+  useHeadline,
   supportsAdd: true,
   addLabel: 'أضف مهمة إلى اللوحة',
   today: true,

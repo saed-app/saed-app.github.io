@@ -1,3 +1,4 @@
+import { num } from '../core/numerals.js'
 import { useState } from 'react'
 import { atTime, lastDays, shortWeekday, useDates, weekdayOf } from '../core/dates.js'
 import { useHomeOnce } from '../core/homeOnce.jsx'
@@ -90,9 +91,9 @@ export function createBuckets({ id, DATA, spots: original, layout, daily = false
           {spot.mark && <span className="bucket-mark" aria-hidden="true">{spot.mark}</span>}
           <div className="grow">
             <h2>{spot.label}</h2>
-            {spot.hint && <p>{spot.hint}</p>}
+            {spot.hint && <p>{num(spot.hint)}</p>}
           </div>
-          {max !== undefined && <span className="chip"><span className="ltr-num">{board.used(spot.value)}/{max}</span></span>}
+          {max !== undefined && <span className="chip"><span className="ltr-num">{num(`${board.used(spot.value)}/${max}`)}</span></span>}
           {spot.value !== doneSpot && (
             <IconAction label={`أضف إلى ${spot.label}`} disabled={full} onClick={() => onAdd(spot.value)}>
               <PlusIcon size={20} />
@@ -272,7 +273,13 @@ export function createBuckets({ id, DATA, spots: original, layout, daily = false
   }
 
   const ranks = Object.fromEntries(original.map((spot) => [spot.value, spot.rank]))
-  return { Page, Settings, Stats, Home, ranks }
+  function useHeadline() {
+    const board = useBuckets()
+    const open = board.placed.filter((task) => !task.doneAt).length
+    return open ? { big: countOf(open, WORDS.task), note: 'في انتظارك' } : null
+  }
+
+  return { Page, Settings, Stats, Home, useHeadline, ranks }
 }
 
 export const bucketsData = (key, more) => ({ key: `tool:${key}`, defaults: { keepDone: false, names: {}, ...more } })

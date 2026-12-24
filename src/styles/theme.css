@@ -1,12 +1,13 @@
 /* نظام تصميم ساعد: كل الألوان والأحجام والحركات هنا، وباقي التطبيق يقرأ منها فقط.
-   شكل «المساحات الفاتحة»: خلفية سكرية، وكل قسم على مساحة فاتحة بزوايا ناعمة، والخردلي للمهم فقط. */
+   شكل «العنوان الخردلي»: أعلى كل صفحة كتلة خردلية فيها عنوانها وأهم معلومة، وتحتها قوائم بلا صناديق بفواصل رفيعة.
+   وفي الوضع الداكن العنوان أغمق من الصفحة، وكلامه الكبير وعناوين الأقسام بالخردلي. */
 
 :root {
   color-scheme: light;
 
   /* الألوان */
-  --bg: #f1ede3;
-  --surface: #fffdf8; /* مساحة كل قسم */
+  --bg: #fbf9f4;
+  --surface: #fffdf8; /* الحقول والأزرار وما يطفو فوق الصفحة */
   --surface-2: color-mix(in srgb, var(--text) 6%, var(--surface));
   --text: #1d1b18;
   --text-muted: #645f56;
@@ -17,10 +18,18 @@
   --danger: #a32a20;
   --good: #1f7a4a;
   --hour: 64px;
-  --divider: #e6dfcf;
+  --divider: #e5e0d5;
   --edge: color-mix(in srgb, var(--text) 40%, var(--bg));
   --track: color-mix(in srgb, var(--text) 10%, var(--bg));
   --overlay: rgb(0 0 0 / 0.38);
+
+  /* كتلة العنوان والشريط السفلي */
+  --head: var(--accent);
+  --head-text: var(--on-accent);
+  --head-title: var(--on-accent);
+  --head-mark: #fffdf8; /* نقطة الشعار ولمسة الأيقونة فوق الكتلة */
+  --bar: var(--bg);
+  --section-title: var(--text);
 
   /* الحدود: حد رفيع لما يُضغط أو يُكتب فيه، وفاصل خفيف بين العناصر، وسطر بالحبر تحت الكتابة. ولا ظلال */
   --line: 1px solid var(--edge);
@@ -35,27 +44,30 @@
   --icon-mark: var(--accent);
   --icon-cut: var(--bg);
 
-  /* الخط */
-  --font-heading: 'IBM Plex Sans Arabic', sans-serif;
-  --font-body: 'IBM Plex Sans Arabic', sans-serif;
-  --font-brand: 'IBM Plex Sans Arabic', sans-serif;
+  /* الخط: خط الجهاز نفسه، فيظهر بخط Apple على iPhone وبخط الجهاز على غيره، دون ملفات خط */
+  --font-heading: var(--font-body);
+  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-brand: var(--font-body);
   --fw-label: 400;
   --fw-title: 600;
   --fw-strong: 600;
+  --fw-display: 700; /* الكلام الكبير في كتلة العنوان */
 
+  /* كتلة العنوان كبيرة، والقوائم تحتها أصغر حتى تتسع الشاشة لأشياء أكثر */
   --fs-brand: 1.5625rem; /* اسم «ساعد» */
-  --fs-display: 1.875rem; /* اسم اليوم والأرقام الكبيرة */
-  --fs-title: 1.5625rem; /* عنوان الصفحة */
-  --fs-section: 1.1875rem; /* عنوان القسم */
-  --fs-label: 1.0625rem; /* الأزرار وأسماء العناصر */
-  --fs-body: 1rem; /* النص والتفاصيل */
+  --fs-display: 1.875rem; /* الكلام الكبير في كتلة العنوان */
+  --fs-lead: 1rem; /* السطر الصغير في كتلة العنوان */
+  --fs-title: 1.375rem; /* عناوين النوافذ والأرقام المهمة داخل الصفحة */
+  --fs-section: 0.9375rem; /* عنوان القسم */
+  --fs-label: 0.9375rem; /* الأزرار وأسماء العناصر */
+  --fs-body: 0.9375rem; /* النص */
   --fs-input: max(16px, 1rem); /* أقل من 16 يجعل iPhone يكبّر الصفحة عند الكتابة */
-  --fs-small: max(13px, 0.875rem); /* التواريخ والوسوم الصغيرة */
-  --fs-bar: max(13px, 0.8125rem); /* كلمات الشريط السفلي */
+  --fs-small: max(12px, 0.8125rem); /* التواريخ والوسوم الصغيرة */
+  --fs-bar: max(11px, 0.71875rem); /* كلمات الشريط السفلي */
   --fs-mock: 11px; /* نصوص رسوم الدليل التعريفي */
 
   /* العربية تحتاج ارتفاع سطر أكبر: النصوص لا تقل عن 1.7، والعناوين حوالي 1.25 */
-  --lh-body: 1.8;
+  --lh-body: 1.7;
   --lh-heading: 1.25;
 
   /* الكلمة الإنجليزية داخل نص عربي تصغر قليلاً لتتناسق معه بصرياً */
@@ -102,14 +114,20 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #171512;
-  --surface: #2b2721;
+  --bg: #1f2022;
+  --surface: #2a2b2e;
   --text: #f1ecdf;
   --text-muted: #aaa294;
   --highlight: #73560a;
   --danger: #f29a8c;
   --good: #7fcf9f;
-  --divider: #423d33;
+  --divider: #3a3c3f;
+  --head: #131415;
+  --head-text: #f1ecdf;
+  --head-title: var(--accent);
+  --head-mark: var(--accent);
+  --bar: #131415;
+  --section-title: var(--accent);
   --overlay: rgb(0 0 0 / 0.6);
 }
 

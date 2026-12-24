@@ -72,7 +72,6 @@ export function Page() {
         <Empty title="كم لك وكم عليك؟" text="اكتب المبلغ وصاحبه وموعده، وسجّل الدفعات حتى يكتمل." />
       ) : (
         <>
-          <StatTiles items={[{ label: 'بقي لك', value: formatNumber(totalLeft(data.items, 'in')), hint: data.currency }, { label: 'بقي عليك', value: formatNumber(totalLeft(data.items, 'out')), hint: data.currency }]} />
           <div className="sides">
             {KINDS.map(({ value, label }) => {
               const list = openDues(data.items, value)
@@ -173,4 +172,14 @@ export function Home() {
   const now = openDues(data.items).filter((item) => item.day && item.day <= today)
   if (!now.length) return <p className="muted">لا دفعات موعدها اليوم.</p>
   return <ul className="stack-s">{now.slice(0, 3).map((item) => <li className="home-line" key={item.id}><span>{item.who}</span><span className="muted">{item.kind === 'in' ? 'لك' : 'عليك'} {formatNumber(leftOf(item))} {data.currency}</span></li>)}</ul>
+}
+
+export const todayCount = ({ items }, today) => [openDues(items).filter((item) => item.day && item.day <= today).length, 'payment']
+
+export function useHeadline() {
+  const [{ items, currency }] = useDues()
+  const [mine, theirs] = ['in', 'out'].map((kind) => totalLeft(items, kind))
+  const money = (value) => `${formatNumber(value)} ${currency}`
+  if (mine) return { big: money(mine), note: theirs ? `لك عند غيرك، وعليك ${money(theirs)}` : 'لك عند غيرك' }
+  return theirs ? { big: money(theirs), note: 'عليك لغيرك' } : null
 }

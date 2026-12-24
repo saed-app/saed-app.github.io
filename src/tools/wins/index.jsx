@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { DATA, Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function WinsLine(props) {
   return (
@@ -28,6 +28,7 @@ export default {
   Settings,
   Stats,
   Home,
+  useHeadline,
   supportsAdd: true,
   addLabel: 'سجّل إنجازاً',
   group: 'review',

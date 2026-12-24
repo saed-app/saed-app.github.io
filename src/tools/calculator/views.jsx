@@ -1,3 +1,4 @@
+import { amount, num } from '../../core/numerals.js'
 import { BackspaceIcon } from '../../components/Icons.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
@@ -9,7 +10,9 @@ import { newId, useToolData } from '../../core/toolData.js'
 export const DATA = { key: 'tool:calculator', defaults: { text: '', history: [], tax: 15 } }
 
 const NUMBER = new Intl.NumberFormat('en', { maximumFractionDigits: 8 })
-export const show = (value) => NUMBER.format(value).replace('-', '−')
+// السجل يُحفظ بأرقام 123 دائماً، ويتغير شكلها عند العرض فقط
+const plain = (value) => NUMBER.format(value).replace('-', '−')
+export const show = (value) => amount(plain(value))
 
 // يقبل ما يُكتب من لوحة المفاتيح ومن الأرقام العربية، ويترك ما ليس حساباً
 export const clean = (text) =>
@@ -91,12 +94,12 @@ export function Page() {
           <div className="calc-keys" dir="ltr">
             <button type="button" className="pressable is-wide" onClick={() => update({ text: '' })}>مسح</button>
             <button type="button" className="pressable is-wide" aria-label="حذف آخر رقم" onClick={() => update((state) => ({ text: state.text.slice(0, -1) }))}><BackspaceIcon size={24} /></button>
-            {KEYS.map((key) => <button type="button" key={key} className={`pressable${'÷×−+'.includes(key) ? ' is-sign' : ''}`} aria-label={NAMES[key]} onClick={() => update((state) => ({ text: state.text + key }))}>{key}</button>)}
+            {KEYS.map((key) => <button type="button" key={key} className={`pressable${'÷×−+'.includes(key) ? ' is-sign' : ''}`} aria-label={NAMES[key]} onClick={() => update((state) => ({ text: state.text + key }))}>{num(key)}</button>)}
             <button type="button" className="pressable is-wide is-equal" aria-label="يساوي" onClick={() => finish(result)}>=</button>
           </div>
           <div className="wrap">
-            <Button kind="ghost" disabled={result === null} onClick={() => finish(round(result * (1 + data.tax / 100)), `${show(result)} + ضريبة ${data.tax}%`)}>أضف الضريبة {data.tax}%</Button>
-            <Button kind="ghost" disabled={result === null} onClick={() => finish(round(result / (1 + data.tax / 100)), `${show(result)} دون ضريبة ${data.tax}%`)}>المبلغ دون الضريبة</Button>
+            <Button kind="ghost" disabled={result === null} onClick={() => finish(round(result * (1 + data.tax / 100)), `${plain(result)} + ضريبة ${data.tax}%`)}>أضف الضريبة {num(`${data.tax}%`)}</Button>
+            <Button kind="ghost" disabled={result === null} onClick={() => finish(round(result / (1 + data.tax / 100)), `${plain(result)} دون ضريبة ${data.tax}%`)}>المبلغ دون الضريبة</Button>
             <Button kind="ghost" disabled={result === null} onClick={() => navigator.clipboard?.writeText(String(result)).then(() => showToast('تم النسخ.'), () => showToast('تعذر النسخ.'))}>انسخ الناتج</Button>
           </div>
         </div>
@@ -106,7 +109,7 @@ export function Page() {
               {data.history.slice(0, 20).map((row) => (
                 <li key={row.id}>
                   <button type="button" className="item" onClick={() => write(String(row.value))}>
-                    <span className="muted grow" dir="auto">{row.text}</span>
+                    <span className="muted grow" dir="auto">{amount(row.text)}</span>
                     <strong className="ltr-num">{show(row.value)}</strong>
                   </button>
                 </li>
@@ -134,5 +137,5 @@ export function Home() {
   const [data, , ready] = useToolData(DATA.key, DATA.defaults)
   if (!ready) return null
   const [last] = data.history
-  return last ? <div className="home-line"><span className="muted" dir="auto">{last.text}</span><strong className="ltr-num">{show(last.value)}</strong></div> : <p className="muted">لا عمليات بعد.</p>
+  return last ? <div className="home-line"><span className="muted" dir="auto">{amount(last.text)}</span><strong className="ltr-num">{show(last.value)}</strong></div> : <p className="muted">لا عمليات بعد.</p>
 }

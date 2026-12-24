@@ -1,6 +1,6 @@
 import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA, forProject } from './logic.js'
-import { Home, Page, Settings, Stats } from './views.jsx'
+import { Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function ExpensesLine(props) {
   return (
@@ -28,6 +28,7 @@ export default {
   Settings,
   Stats,
   Home,
+  useHeadline,
   supportsAdd: true,
   addLabel: 'أضف مصروفاً أو دخلاً',
   group: 'basics',

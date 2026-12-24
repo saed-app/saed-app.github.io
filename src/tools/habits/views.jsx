@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { useState } from 'react'
 import { AlarmIcon, BackIcon, CheckIcon, ChevronStartIcon, PlayIcon } from '../../components/Icons.jsx'
 import Toggle from '../../components/Toggle.jsx'
@@ -44,7 +45,7 @@ function HabitTable({ data, update, days, today, onOpen, isWeek }) {
           <tr>
             <th scope="col">العادة</th>
             {days.map((day) => (
-              <th scope="col" key={day} abbr={formatWeekday(day)}>{isWeek ? weekdayLetter(weekdayOf(day)) : Number(day.slice(8))}</th>
+              <th scope="col" key={day} abbr={formatWeekday(day)}>{isWeek ? weekdayLetter(weekdayOf(day)) : num(Number(day.slice(8)))}</th>
             ))}
           </tr>
         </thead>
@@ -178,7 +179,7 @@ export function Stats() {
       <MonthNav month={month} max={today} onChange={setMonth} />
       <Section title="كل العادات هذا الشهر">
         <div className="card stack-s">
-          <div className="home-line"><span>أنجزت {all.done} من {all.due}</span><strong>{all.percent}%</strong></div>
+          <div className="home-line"><span>أنجزت {num(all.done)} من {num(all.due)}</span><strong>{num(`${all.percent}%`)}</strong></div>
           <Progress label="إنجاز كل العادات" value={all.done} max={all.due} />
           <Ranks label="نسبة كل عادة" max={100} format={(value) => `${value}%`} data={data.habits.map((item) => ({ key: item.id, label: item.name, value: rate(data.log, item, days, today).percent }))} />
         </div>
@@ -216,4 +217,12 @@ export function Home() {
   if (!ready) return null
   if (data.habits.length === 0) return <p className="muted">لم تضف عادة بعد.</p>
   return <TodayList data={data} update={update} today={today} limit={4} />
+}
+
+export function useHeadline() {
+  const [data] = useHabits()
+  const { today } = useDates()
+  const due = data.habits.filter((habit) => isDue(habit, today))
+  if (!due.length) return null
+  return { big: num(`${due.filter((habit) => isDone(data.log, habit, today)).length} من ${due.length}`), note: 'من عادات اليوم' }
 }

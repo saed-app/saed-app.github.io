@@ -1,3 +1,4 @@
+import { num } from '../core/numerals.js'
 
 // أدوات بناء إعدادات الأدوات: كل إعداد بعنوانه وتحته خياراته كلمات تُختار، يفصل بينها خط رفيع.
 //
@@ -24,7 +25,7 @@ export function ToolSetting({ label, hint, wide, children }) {
   return (
     <div className={`tool-setting${wide ? ' is-wide' : ''}`}>
       <span className="tool-setting-label">{label}</span>
-      {hint && <span className="tool-setting-hint">{hint}</span>}
+      {hint && <span className="tool-setting-hint">{num(hint)}</span>}
       <div className="tool-setting-control">{children}</div>
     </div>
   )
@@ -44,7 +45,8 @@ export function ToolChoice({ label, options, value, onChange }) {
             className={`tool-choice-option pressable${selected ? ' is-selected' : ''}`}
             onClick={() => onChange(option.value)}
           >
-            {option.label}
+            {/* ما قيمته رقم كتبه التطبيق، مثل «قبله بـ3 أيام». وما قيمته نص قد يكون من كتابة المستخدم */}
+            {typeof option.value === 'number' ? num(option.label) : option.label}
           </button>
         )
       })}

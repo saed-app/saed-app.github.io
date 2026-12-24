@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { useState } from 'react'
 import { ChevronStartIcon, CloseIcon, EditIcon } from '../../components/Icons.jsx'
 import { showToast } from '../../components/Toast.jsx'
@@ -92,7 +93,7 @@ export function Page() {
       {data.showDone && done.length > 0 && (
         <section>
           <button type="button" className="fold" aria-expanded={doneOpen} onClick={() => setDoneOpen(!doneOpen)}>
-            أهداف حققتها <span className="chip">{done.length}</span>
+            أهداف حققتها <span className="chip">{num(done.length)}</span>
             <ChevronStartIcon size={20} />
           </button>
           {doneOpen && (
@@ -170,4 +171,10 @@ export function Home() {
   const goals = openGoals(data.items).slice(0, 3)
   if (goals.length === 0) return <p className="muted">لم تضف هدفاً بعد.</p>
   return <Ranks label="أهدافك" max={100} format={(value) => `${value}%`} data={goals.map((goal) => ({ key: goal.id, label: goal.title, value: progress(goal).percent }))} />
+}
+
+export function useHeadline() {
+  const [data] = useGoals()
+  const count = openGoals(data.items).length
+  return count ? { big: countOf(count, WORDS.goal), note: 'قيد العمل' } : null
 }

@@ -123,3 +123,12 @@ export function Home() {
   const list = data.items.filter((item) => item.day === today && isWritten(item))
   return list.length ? <><p>{list[0].title || 'اجتماع بلا عنوان'}</p>{list.length > 1 && <p className="muted">ومعه {countOf(list.length - 1, WORDS.meeting)}</p>}</> : <p className="muted">لا اجتماعات اليوم.</p>
 }
+
+export const todayCount = ({ items }, today) => [items.filter((item) => item.day === today && isWritten(item)).length, 'meeting']
+
+export function useHeadline() {
+  const [data] = useToolData(DATA.key, DATA.defaults)
+  const { today } = useDates()
+  const [count, word] = todayCount(data, today)
+  return count && !data.openId ? { big: countOf(count, WORDS[word]), note: 'اليوم' } : null
+}

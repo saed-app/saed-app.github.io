@@ -28,6 +28,9 @@ export const titleOf = (tool, profiles, profile) => (profiles.length > 1 ? `${to
 
 export const profileData = (tool, profile) => toolStore(`tool:${placeOf(tool.id, profile)}`, tool.data.defaults)
 
+// بيانات كل أوضاع الأداة، ولو لم تُفتح صفحتها
+export const storesOf = (saved, tool) => profilesOf(saved, tool.id).map((profile) => profileData(tool, profile.id))
+
 export const selectProfile = (toolId, id) => profileStore().update((saved) => ({ [toolId]: { ...saved[toolId], active: id } }))
 
 export const useSavedProfiles = () => useToolData(KEY, NONE)

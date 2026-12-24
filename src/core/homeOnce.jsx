@@ -6,8 +6,9 @@ const HomeOnceContext = createContext(null)
 
 //   order   ترتيب القسم في الرئيسية
 //   shown   { [ترتيب القسم]: أرقام المهام التي عرضها }
+//   onShow  (ترتيب القسم، أرقام ما عرضه، أرقام كل ما عنده حتى ما لم يتسع له)
 export function HomeOnce({ order, shown, onShow, children }) {
-  const report = useCallback((ids) => onShow(order, ids), [order, onShow])
+  const report = useCallback((ids, all) => onShow(order, ids, all), [order, onShow])
   const value = useMemo(() => {
     const before = Object.entries(shown).filter(([at]) => Number(at) < order)
     return { taken: new Set(before.flatMap(([, ids]) => ids.split(' '))), report }
@@ -22,7 +23,8 @@ export function useHomeOnce(items, limit = Infinity) {
   const fresh = scope ? items.filter(({ id }) => !scope.taken.has(id)) : items
   const shown = fresh.slice(0, limit)
   const ids = shown.map(({ id }) => id).join(' ')
-  useLayoutEffect(() => report?.(ids), [ids, report])
-  useLayoutEffect(() => () => report?.(''), [report])
+  const all = items.map(({ id }) => id).join(' ')
+  useLayoutEffect(() => report?.(ids, all), [ids, all, report])
+  useLayoutEffect(() => () => report?.('', ''), [report])
   return { shown, more: fresh.length - shown.length }
 }

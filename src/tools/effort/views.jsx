@@ -2,7 +2,7 @@ import { bucketsData, createBuckets } from '../../components/TaskBuckets.jsx'
 
 export const DATA = bucketsData('effort')
 
-export const { Page, Settings, Stats, Home, ranks } = createBuckets({
+export const { Page, Settings, Stats, Home, useHeadline, ranks } = createBuckets({
   id: 'effort',
   DATA,
   spots: [

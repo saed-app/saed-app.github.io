@@ -9,7 +9,7 @@ export const SPOTS = [
   { value: 'drop', label: 'لا مهم ولا عاجل', hint: 'اتركه', tone: 'soft', rank: 0.9 },
 ]
 
-export const { Page, Settings, Stats, Home, ranks } = createBuckets({
+export const { Page, Settings, Stats, Home, useHeadline, ranks } = createBuckets({
   id: 'matrix',
   DATA,
   spots: SPOTS,

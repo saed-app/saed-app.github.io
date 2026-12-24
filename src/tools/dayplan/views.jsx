@@ -10,7 +10,7 @@ import { useHomeOnce } from '../../core/homeOnce.jsx'
 import { usePlacedTasks } from '../../core/placedTasks.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useToolData } from '../../core/toolData.js'
-import { countAfter, WORDS } from '../../core/words.js'
+import { countOf, countAfter, WORDS } from '../../core/words.js'
 
 // days: { [اليوم]: { startedAt, closedAt, note, mood } }، ومكان المهمة { spot: 'top' أو 'rest', day }
 export const DATA = { key: 'tool:dayplan', defaults: { days: {}, top: 3, evening: 15 } }
@@ -181,4 +181,10 @@ export function Home() {
   if (!open.length) return <p className="muted">أنجزت أهم مهام اليوم.</p>
   if (!shown.length) return <p className="muted">أهم مهام اليوم</p>
   return <ul>{shown.map((task) => <TaskLine key={task.id} task={task} onToggle={state.toggle} />)}</ul>
+}
+
+export function useHeadline() {
+  const { ready, now, late } = useDayPlan()
+  const count = ready ? now.length + late.length : 0
+  return count ? { big: countOf(count, WORDS.task), note: 'في خطة اليوم' } : null
 }

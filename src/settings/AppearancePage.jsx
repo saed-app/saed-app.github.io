@@ -13,6 +13,11 @@ const DATE_TYPES = [
   { value: 'gregorian', label: 'ميلادي' },
 ]
 
+const NUMERALS = [
+  { value: 'latin', label: '123' },
+  { value: 'arabic', label: '١٢٣' },
+]
+
 const WEEK_DAYS = [
   { value: 'saturday', label: 'السبت' },
   { value: 'sunday', label: 'الأحد' },
@@ -45,7 +50,7 @@ function SelectRow({ label, value, options, onChange }) {
 }
 
 export default function AppearancePage() {
-  const { fontSize, weekStart, homeDate, theme, updateSettings } = useSettings()
+  const { fontSize, weekStart, homeDate, numerals, theme, updateSettings } = useSettings()
 
   return (
     <div className="settings-stack">
@@ -75,6 +80,12 @@ export default function AppearancePage() {
           value={homeDate}
           options={DATE_TYPES}
           onChange={(value) => updateSettings({ homeDate: value })}
+        />
+        <SelectRow
+          label="شكل الأرقام"
+          value={numerals}
+          options={NUMERALS}
+          onChange={(value) => updateSettings({ numerals: value })}
         />
       </div>
     </div>

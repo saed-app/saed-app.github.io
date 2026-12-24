@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { useState } from 'react'
 import { PauseIcon, PlayIcon } from '../../components/Icons.jsx'
 import { ProjectField } from '../../components/ProjectField.jsx'
@@ -9,7 +10,7 @@ import { clock, lastDays, minutesOn, shortWeekday, toDay, useDates, weekdayOf } 
 import { useStopOthers } from '../../core/profiles.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useInterval, useToolData, useToolStore } from '../../core/toolData.js'
-import { countAfter, WORDS } from '../../core/words.js'
+import { countOf, countAfter, WORDS } from '../../core/words.js'
 import { DATA, lengthOf, MODES, pause, remaining, setMode, start, tick } from './logic.js'
 
 function usePomodoro() {
@@ -45,7 +46,7 @@ export function Page() {
   return (
     <div className="tool-body center">
       <ToolChoice label="نوع الجلسة" options={Object.entries(MODES).map(([value, label]) => ({ value, label }))} value={timer.mode} onChange={(mode) => update((state) => setMode(state, mode))} />
-      <TimerDial ratio={left / total} time={clock(left)} caption={timer.mode === 'work' ? `الدورة ${timer.round} من ${data.rounds}` : MODES[timer.mode]} />
+      <TimerDial ratio={left / total} time={clock(left)} caption={timer.mode === 'work' ? num(`الدورة ${timer.round} من ${data.rounds}`) : MODES[timer.mode]} />
       <div className="row">
         {running ? (
           <Button onClick={() => update((state) => pause(state, Date.now()))}><PauseIcon size={20} />إيقاف مؤقت</Button>
@@ -54,7 +55,7 @@ export function Page() {
         )}
         {(running || timer.left !== null) && <Button kind="ghost" onClick={() => update((state) => setMode(state, state.timer.mode))}>من البداية</Button>}
       </div>
-      <p className="muted">{minutes ? `عملت اليوم ${countAfter(minutes, WORDS.minute)}` : 'لم تبدأ جلسة اليوم بعد.'}</p>
+      {!minutes && <p className="muted">لم تبدأ جلسة اليوم بعد.</p>}
       <ProjectField value={data.project} onChange={(project) => update({ project })} />
     </div>
   )
@@ -114,4 +115,10 @@ export function Home() {
   const minutes = minutesOn(data.sessions, today)
   if (running) return <div className="home-line"><span>{MODES[data.timer.mode]}</span><strong className="ltr-num">{clock(remaining(data, now))}</strong></div>
   return <p className="muted">{minutes ? `عملت اليوم ${countAfter(minutes, WORDS.minute)}` : 'لم تبدأ جلسة اليوم بعد.'}</p>
+}
+
+export function useHeadline() {
+  const [{ sessions }] = useToolData(DATA.key, DATA.defaults)
+  const minutes = minutesOn(sessions, useDates().today)
+  return minutes ? { big: countOf(minutes, WORDS.minute), note: 'عملتها اليوم' } : null
 }

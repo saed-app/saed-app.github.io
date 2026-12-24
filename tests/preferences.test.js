@@ -15,6 +15,7 @@ describe('تحميل الإعدادات', () => {
       notifications: false,
       tourSeen: false,
       homeDate: 'hijri',
+      numerals: 'latin',
     })
   })
 

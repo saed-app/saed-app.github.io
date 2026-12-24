@@ -110,3 +110,10 @@ export function Home() {
   const month = data.items.filter((item) => monthKey(item.day) === monthKey(today)).length
   return <p className="muted">{month ? `لك هذا الشهر ${countOf(month, WORDS.win)}.` : 'لم تسجل إنجازاً هذا الشهر بعد.'}</p>
 }
+
+export function useHeadline() {
+  const [{ items }] = useToolData(DATA.key, DATA.defaults)
+  const { today } = useDates()
+  const count = items.filter((item) => monthKey(item.day) === monthKey(today)).length
+  return count ? { big: countOf(count, WORDS.win), note: 'هذا الشهر' } : null
+}

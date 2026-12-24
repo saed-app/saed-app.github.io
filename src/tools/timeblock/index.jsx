@@ -1,6 +1,6 @@
 import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA } from './logic.js'
-import { Home, Page, Settings, Stats } from './views.jsx'
+import { Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function TimeblockLine(props) {
   return (
@@ -28,6 +28,7 @@ export default {
   Settings,
   Stats,
   Home,
+  useHeadline,
   supportsAdd: true,
   addLabel: 'فترة جديدة',
   today: true,

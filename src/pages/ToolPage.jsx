@@ -1,5 +1,6 @@
 import { Navigate, useParams } from 'react-router-dom'
 import ComingSoon from '../components/ComingSoon.jsx'
+import Headline from '../components/Headline.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { ProfileScope, ProfileSettings, ProfileTabs } from '../components/Profiles.jsx'
 import ToolActions from '../components/ToolActions.jsx'
@@ -44,7 +45,9 @@ export default function ToolPage() {
 
   return (
     <div className={`page${tool.wide ? ' is-wide' : ''}`}>
-      <PageHeader title={tool.name} tool={tool} action={isLaptop ? <ToolActions tool={tool} /> : undefined} />
+      <PageHeader title={tool.name} tool={tool} action={isLaptop ? <ToolActions tool={tool} /> : undefined}>
+        <Headline key={tool.id} tool={tool} />
+      </PageHeader>
       <InProfile key={tool.id} tool={tool}><tool.Page /></InProfile>
     </div>
   )

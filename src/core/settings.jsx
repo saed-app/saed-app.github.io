@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 import { storage } from '../data/storage.js'
+import { setNumerals } from './numerals.js'
 
 const STORAGE_KEY = 'settings'
 const SettingsContext = createContext(null)
@@ -12,6 +13,7 @@ const DEFAULTS = {
   notifications: false,
   tourSeen: false,
   homeDate: 'hijri',
+  numerals: 'latin',
   theme: 'light',
 }
 
@@ -32,14 +34,16 @@ export function applyFontSize(fontSize) {
 export function applyTheme(theme) {
   const root = document.documentElement
   root.dataset.theme = theme
-  // شريط المتصفح في الجوال بلون خلفية التطبيق
-  const background = getComputedStyle(root).getPropertyValue('--bg').trim()
+  // شريط المتصفح في الجوال يكمل كتلة العنوان
+  const background = getComputedStyle(root).getPropertyValue('--head').trim()
   if (background) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', background)
 }
 
 // الإعدادات العامة للتطبيق كله. أما إعدادات كل أداة فتبقى في صفحتها
 export function SettingsProvider({ initialSettings, children }) {
   const [settings, setSettings] = useState(initialSettings)
+  // قبل رسم أي صفحة، حتى تظهر كل الأرقام بالشكل المختار
+  setNumerals(settings.numerals)
   // آخر قيمة دائماً، حتى لا يضيع تعديل إذا جاء تعديلان في اللحظة نفسها
   const latest = useRef(initialSettings)
 

@@ -2,6 +2,7 @@ import { RepeatIcon } from '../../components/Icons.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Check, DayPicker, Empty, Field, FormSheet, Section, Stats as StatTiles, TextInput } from '../../components/ui.jsx'
+import { countOf, WORDS } from '../../core/words.js'
 import { addDays, atTime, formatTime, nextRepeat, toDay, useDates } from '../../core/dates.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { newId, patchItem, removeWithUndo, useDraft, useToolData } from '../../core/toolData.js'
@@ -127,4 +128,13 @@ export function Home() {
   const next = sorted(data.items, Date.now()).filter((item) => item.next <= today)
   if (!next.length) return <p className="muted">لا تذكيرات اليوم.</p>
   return <ul className="stack-s">{next.map((item) => <li key={item.id}><span className="item-title">{item.text}</span><span className="item-meta">{formatTime(item.time)}</span></li>)}</ul>
+}
+
+export const todayCount = ({ items }, today) => [sorted(items, Date.now()).filter((item) => item.next <= today).length, 'reminder']
+
+export function useHeadline() {
+  const [data] = useToolData(DATA.key, DATA.defaults)
+  const { today } = useDates()
+  const [count, word] = todayCount(data, today)
+  return count ? { big: countOf(count, WORDS[word]), note: 'اليوم' } : null
 }

@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import FillTemplate, { useTaskSheet } from '../../components/FillTemplate.jsx'
 import { useSendTask } from '../../components/SendTask.jsx'
 import { DoneSection, QuickAdd, RecordBar, RecordCard, TaskLine, TaskTray } from '../../components/TaskParts.jsx'
@@ -35,7 +36,7 @@ function deadlineText(day, today, relativeDay) {
 }
 
 // 90 دقيقة تُكتب 1:30
-const hours = (minutes) => <span className="ltr-num">{`${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`}</span>
+const hours = (minutes) => <span className="ltr-num">{num(`${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`)}</span>
 
 // وقت المشروع وما صُرف عليه. وإذا اختلفت العملات فلكل عملة مجموعها
 const moneyOf = (linked, key) => {
@@ -109,7 +110,7 @@ export function Page() {
         <RecordBar back="كل المشاريع" onBack={records.close} onDelete={removeProject} />
         <TextInput className="title-field" aria-label="اسم المشروع" placeholder="اسم المشروع" maxLength={80} value={current.title} onChange={(event) => change({ title: event.target.value })} />
         <ToolChoice label="حالة المشروع" options={STATES} value={current.state} onChange={(state) => change({ state })} />
-        {total > 0 && <div className="stack-s"><Progress label="تقدم المشروع" value={done} max={total} /><p className="muted">{done} من {countAfter(total, WORDS.task)}</p></div>}
+        {total > 0 && <div className="stack-s"><Progress label="تقدم المشروع" value={done} max={total} /><p className="muted">{num(done)} من {countAfter(total, WORDS.task)}</p></div>}
         <Totals linked={parts} />
         {next && (
           <Section title="الخطوة التالية">
@@ -140,7 +141,7 @@ export function Page() {
             {group.list.map((project) => {
               const { total, done, next } = projectTasks(tasks.items, data.place, project.id)
               return (
-                <RecordCard key={project.id} title={project.title} badge={total ? `${Math.round((done / total) * 100)}%` : undefined} meta={deadlineText(project.state === 'done' ? null : project.day, today, relativeDay)} onOpen={() => records.open(project.id)}>
+                <RecordCard key={project.id} title={project.title} badge={total ? num(`${Math.round((done / total) * 100)}%`) : undefined} meta={deadlineText(project.state === 'done' ? null : project.day, today, relativeDay)} onOpen={() => records.open(project.id)}>
                   {project.state === 'active' && <span className="muted">{next ? `التالي: ${next.text}` : 'أضف الخطوة التالية'}</span>}
                 </RecordCard>
               )
@@ -181,4 +182,10 @@ export function Home() {
   if (!tasks.ready) return null
   if (!shown.length) return <p className="muted">لا خطوات في مشاريعك الآن.</p>
   return <ul>{shown.map(({ project, task }) => <TaskLine key={task.id} task={task} onToggle={tasks.toggle} meta={project.title} />)}</ul>
+}
+
+export function useHeadline() {
+  const [{ items, openId }] = useToolData(DATA.key, DATA.defaults)
+  const active = items.filter((item) => item.state === 'active').length
+  return active && !openId ? { big: countOf(active, WORDS.project), note: 'قيد العمل' } : null
 }

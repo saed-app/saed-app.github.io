@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { ChevronDownIcon, ChevronUpIcon, CloseIcon, RefreshIcon } from '../../components/Icons.jsx'
 import { useState } from 'react'
 import { QuickAdd, RecordBar, RecordCard } from '../../components/TaskParts.jsx'
@@ -52,7 +53,7 @@ export function Page() {
               const locked = data.inOrder && !checked && index > 0 && !current.checked.includes(current.steps[index - 1].id)
               return (
                 <li className={`item${checked && !edit ? ' is-done' : ''}${locked && !edit ? ' is-locked' : ''}`} key={step.id}>
-                  {edit ? <span className="rank-number">{index + 1}</span> : <Check checked={checked} label={step.text} onChange={() => !locked && change((list) => tickStep(list, step.id))} />}
+                  {edit ? <span className="rank-number">{num(index + 1)}</span> : <Check checked={checked} label={step.text} onChange={() => !locked && change((list) => tickStep(list, step.id))} />}
                   <span className="item-title grow">{step.text}</span>
                   {edit && (
                     <span className="rank-tools">
@@ -110,6 +111,6 @@ export function Home() {
   const [data, , ready] = useToolData(DATA.key, DATA.defaults)
   if (!ready) return null
   const active = data.items.find((list) => list.checked.length && list.checked.length < list.steps.length)
-  if (active) return <div className="home-line"><span>{active.title || 'إجراء بلا اسم'}</span><strong>{active.checked.length} من {active.steps.length}</strong></div>
+  if (active) return <div className="home-line"><span>{active.title || 'إجراء بلا اسم'}</span><strong>{num(active.checked.length)} من {num(active.steps.length)}</strong></div>
   return <p className="muted">{data.items.length ? 'لا إجراء مفتوح الآن.' : 'لم تكتب أي إجراء بعد.'}</p>
 }

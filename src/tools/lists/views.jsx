@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { CloseIcon } from '../../components/Icons.jsx'
 import { QuickAdd, RecordBar, RecordCard } from '../../components/TaskParts.jsx'
 import Toggle from '../../components/Toggle.jsx'
@@ -7,7 +8,7 @@ import { showToast } from '../../components/Toast.jsx'
 import { useRecords } from '../../core/records.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { newId, patchItem, useToolData } from '../../core/toolData.js'
-import { countAfter, WORDS } from '../../core/words.js'
+import { countOf, countAfter, WORDS } from '../../core/words.js'
 
 // كل قائمة: { title, rows: [{ id, text, done }] }
 export const DATA = { key: 'tool:lists', defaults: { items: [], openId: null, sink: true } }
@@ -67,7 +68,7 @@ export function Page() {
           {records.items.map((item) => {
             const left = item.rows.filter((row) => !row.done)
             return (
-              <RecordCard key={item.id} title={nameOf(item)} badge={item.rows.length ? <span className="ltr-num">{item.rows.length - left.length}/{item.rows.length}</span> : undefined} onOpen={() => records.open(item.id)}>
+              <RecordCard key={item.id} title={nameOf(item)} badge={item.rows.length ? <span className="ltr-num">{num(`${item.rows.length - left.length}/${item.rows.length}`)}</span> : undefined} onOpen={() => records.open(item.id)}>
                 <span className="muted">{left.length ? left.slice(0, 3).map((row) => row.text).join('، ') : item.rows.length ? 'انتهت كلها.' : 'فارغة'}</span>
               </RecordCard>
             )
@@ -95,4 +96,10 @@ export function Home() {
   const open = data.items.map((item) => ({ item, left: item.rows.filter((row) => !row.done).length })).filter((row) => row.left).slice(0, 3)
   if (!open.length) return <p className="muted">لا شيء باقٍ في قوائمك.</p>
   return <ul className="stack-s">{open.map(({ item, left }) => <li className="home-line" key={item.id}><span>{nameOf(item)}</span><span className="muted">بقي {countAfter(left, WORDS.thing)}</span></li>)}</ul>
+}
+
+export function useHeadline() {
+  const [{ items, openId }] = useToolData(DATA.key, DATA.defaults)
+  const left = items.flatMap((item) => item.rows).filter((row) => !row.done).length
+  return left && !openId ? { big: countOf(left, WORDS.thing), note: 'في انتظارك' } : null
 }

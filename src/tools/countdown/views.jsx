@@ -91,3 +91,11 @@ export function Home() {
   if (!next.length) return <p className="muted">لا مواعيد تعد لها.</p>
   return <ul className="stack-s">{next.map((item) => <li className="home-line" key={item.id}><span>{item.title}</span><span className="muted">{item.day === today ? 'اليوم' : countOf(daysBetween(today, item.day), WORDS.day)}</span></li>)}</ul>
 }
+
+// أقرب يوم تنتظره
+export function useHeadline() {
+  const [{ items }] = useToolData(DATA.key, DATA.defaults)
+  const { today } = useDates()
+  const [next] = items.filter((item) => item.day >= today).sort((a, b) => a.day.localeCompare(b.day))
+  return next ? { big: next.day === today ? 'اليوم' : `بقي ${countOf(daysBetween(today, next.day), WORDS.day)}`, note: next.title } : null
+}

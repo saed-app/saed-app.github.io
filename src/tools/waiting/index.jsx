@@ -1,6 +1,6 @@
 import { SolidSvg } from '../../components/Icons.jsx'
 import { alerts, DATA } from './logic.js'
-import { Home, Page, Settings, Stats } from './views.jsx'
+import { Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
 
 function WaitingLine(props) {
   return (
@@ -28,6 +28,8 @@ export default {
   Settings,
   Stats,
   Home,
+  todayCount,
+  useHeadline,
   supportsAdd: true,
   addLabel: 'أضف طلباً',
   today: true,

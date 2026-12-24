@@ -2,6 +2,7 @@ import { Navigate, useParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import ToolTile from '../components/ToolTile.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
+import { num } from '../core/numerals.js'
 import { getTool } from '../tools/registry.js'
 
 // صفحة الأداة في المتجر: التعريف بها وزر الإضافة أو الإزالة ظاهر دائماً أسفل الشاشة
@@ -19,20 +20,20 @@ export default function StoreToolPage() {
 
       <div className="store-hero">
         <ToolTile tool={tool} size="large" />
-        <p>{tool.description}</p>
+        <p>{num(tool.description)}</p>
       </div>
 
       {tool.details && (
         <section className="store-about">
           <h3>عن الأداة</h3>
-          <p>{tool.details}</p>
+          <p>{num(tool.details)}</p>
         </section>
       )}
 
       {tool.how && (
         <section className="store-about">
           <h3>كيف تستخدمها؟</h3>
-          <ol className="store-how">{tool.how.map((step) => <li key={step}>{step}</li>)}</ol>
+          <ol className="store-how">{tool.how.map((step) => <li key={step}>{num(step)}</li>)}</ol>
         </section>
       )}
 

@@ -95,7 +95,8 @@ describe('التجديدات', () => {
     const day = addDays(today, 10)
     save('tool:renewals', { items: [renewal('a', { day, amount: 1200 })] })
     const { unmount } = await renderApp({ tools: ['renewals'], route: '/tool/renewals' })
-    expect(await screen.findByText('بقي 10 أيام')).toBeTruthy()
+    // في كتلة العنوان وفي سطر الرخصة
+    expect(await screen.findAllByText('بقي 10 أيام')).toHaveLength(2)
     clickButton('جددته: السجل التجاري')
     await screen.findByRole('dialog', { name: 'تجديد: السجل التجاري' })
     clickButton('جددته')
@@ -160,7 +161,7 @@ describe('المصروفات والدخل', () => {
   it('من لم يسجل دخلاً لا يرى الربح', async () => {
     save('tool:expenses', { items: [spent('a', 100)] })
     await renderApp({ tools: ['expenses'], route: '/tool/expenses' })
-    expect(await screen.findByText('صرفت هذا الشهر')).toBeTruthy()
+    expect(await screen.findByText('صرفتها هذا الشهر')).toBeTruthy()
     expect(screen.queryByText('الربح')).toBeNull()
   })
 

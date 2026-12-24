@@ -1,34 +1,48 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import PageHeader from '../components/PageHeader.jsx'
 import { EachProfile } from '../components/Profiles.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
-import { fromDay, useToday } from '../core/dates.js'
+import { formatFullDay, formatWeekday, useToday } from '../core/dates.js'
+import { num } from '../core/numerals.js'
 import { HomeOnce } from '../core/homeOnce.jsx'
-import { selectProfile } from '../core/profiles.js'
+import { selectProfile, storesOf, useSavedProfiles } from '../core/profiles.js'
 import { useSettings } from '../core/settings.jsx'
+import { useToolStores } from '../core/toolData.js'
+import { countOf, WORDS } from '../core/words.js'
 import Starter from '../components/Starter.jsx'
 import ToolTile from '../components/ToolTile.jsx'
 
-const HIJRI = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-})
-const GREGORIAN = new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-})
-const WEEKDAY = new Intl.DateTimeFormat('ar', { weekday: 'long' })
+// ما على المستخدم اليوم في سطر واحد: «عندك 3 مهام وموعد واحد ودفعتان».
+// tasks عدد المهام من كل الأدوات، والبقية من todayCount في ملف كل أداة: [العدد، الكلمة من WORDS]
+function useTodayLine(tools, tasks, today) {
+  const [saved] = useSavedProfiles()
+  const counted = tools.filter((tool) => tool.todayCount).flatMap((tool) => storesOf(saved, tool).map((store) => ({ tool, store })))
+  const values = useToolStores(counted.map(({ store }) => store))
+  const totals = new Map([['task', tasks]])
+  counted.forEach(({ tool }, index) => {
+    const [count, word] = tool.todayCount(values[index], today)
+    totals.set(word, (totals.get(word) ?? 0) + count)
+  })
+  const parts = [...totals].filter(([, count]) => count > 0).map(([word, count]) => countOf(count, WORDS[word]))
+  return parts.length ? `عندك ${parts.join(' و')}` : ''
+}
 
 export default function HomePage() {
   const navigate = useNavigate()
   const { enabledTools } = useEnabledTools()
-  const { name, homeDate } = useSettings()
-  const today = fromDay(useToday())
+  const { name, homeDate, updateSettings } = useSettings()
+  const today = useToday()
   // ما عرضه كل قسم من المهام، حتى لا تتكرر المهمة في قسم بعده
   const [shown, setShown] = useState({})
-  const onShow = useCallback((order, ids) => setShown((old) => ((old[order] ?? '') === ids ? old : { ...old, [order]: ids })), [])
+  const [all, setAll] = useState({})
+  const onShow = useCallback((order, ids, every) => {
+    const put = (value) => (old) => ((old[order] ?? '') === value ? old : { ...old, [order]: value })
+    setShown(put(ids))
+    setAll(put(every))
+  }, [])
+  const tasks = new Set(Object.values(all).flatMap((ids) => ids.split(' ')).filter(Boolean)).size
+  const line = useTodayLine(enabledTools, tasks, today)
   const isEmpty = enabledTools.length === 0
   const trimmedName = name.trim()
   const greeting = trimmedName ? `أهلاً يا ${trimmedName}` : 'أهلاً بك'
@@ -43,10 +57,19 @@ export default function HomePage() {
 
   return (
     <div className="page home">
-      {trimmedName && <p className="home-greeting">{greeting}</p>}
-      <h1>{WEEKDAY.format(today)}</h1>
-      {/* نوع التاريخ يُختار من الإعدادات: المظهر */}
-      <p className="today-date">{(homeDate === 'gregorian' ? GREGORIAN : HIJRI).format(today)}</p>
+      <PageHeader title={formatWeekday(today)}>
+        {trimmedName && <p className="home-greeting">{greeting}</p>}
+        {/* الضغط على التاريخ يبدله بين هجري وميلادي، وهو نفسه «نوع التاريخ» في إعدادات المظهر */}
+        <button
+          type="button"
+          className="today-date"
+          aria-label={`${formatFullDay(today, homeDate)}، اضغط لتبديل نوع التاريخ`}
+          onClick={() => updateSettings({ homeDate: homeDate === 'gregorian' ? 'hijri' : 'gregorian' })}
+        >
+          {formatFullDay(today, homeDate)}
+        </button>
+        {line && <p className="today-line">{line}</p>}
+      </PageHeader>
 
       {/* ما يخص اليوم فقط، بترتيب المستخدم. والأداة التي ليس فيها شيء اليوم يخفيها التنسيق (app.css) */}
       <div className="home-sections">
@@ -89,7 +112,7 @@ export default function HomePage() {
               <ToolTile tool={tool} />
               <span className="store-row-text">
                 <span className="store-row-name">{tool.name}</span>
-                <span className="store-row-description">{tool.description}</span>
+                <span className="store-row-description">{num(tool.description)}</span>
               </span>
             </button>
           ))}

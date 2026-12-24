@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { num } from '../core/numerals.js'
 import PageHeader from '../components/PageHeader.jsx'
 import ToolTile from '../components/ToolTile.jsx'
 import { SearchField } from '../components/ui.jsx'
@@ -55,7 +56,7 @@ export default function StorePage() {
             <ToolTile tool={tool} />
             <span className="store-row-text">
               <span className="store-row-name">{tool.name}</span>
-              <span className="store-row-description">{tool.description}</span>
+              <span className="store-row-description">{num(tool.description)}</span>
             </span>
           </button>
         ))}

@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { DATA, forProject, Home, Page, Settings, Stats } from './views.jsx'
+import { DATA, forProject, Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
 
 function MeetingsLine(props) {
   return (
@@ -26,6 +26,8 @@ export default {
   Settings,
   Stats,
   Home,
+  todayCount,
+  useHeadline,
   supportsAdd: true,
   addLabel: 'اجتماع جديد',
   today: true,

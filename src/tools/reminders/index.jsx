@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { alerts, DATA, Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
 
 function RemindersLine(props) {
   return (
@@ -24,6 +24,8 @@ export default {
   Settings,
   Stats,
   Home,
+  todayCount,
+  useHeadline,
   supportsAdd: true,
   addLabel: 'تذكير جديد',
   today: true,

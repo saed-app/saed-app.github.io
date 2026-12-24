@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { DATA, Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function InboxLine(props) {
   return (
@@ -26,6 +26,7 @@ export default {
   Settings,
   Stats,
   Home,
+  useHeadline,
   supportsAdd: true,
   group: 'flow',
   order: 40,

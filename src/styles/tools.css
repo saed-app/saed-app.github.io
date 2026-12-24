@@ -142,8 +142,8 @@ dd {
 .check::before {
   content: '';
   grid-area: 1 / 1;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border: var(--line-check);
   border-radius: var(--radius-check);
 }
@@ -163,12 +163,12 @@ dd {
   display:flex;
   align-items:center;
   gap:var(--space-s);
-  min-height:44px;
-  margin-bottom: var(--space-xs);
+  min-height:34px;
 }
 
 .section-head h2 {
   flex: 1;
+  color: var(--section-title);
   font-size: var(--fs-section);
 }
 
@@ -178,7 +178,8 @@ dd {
 
 .card {
   border:0;
-  padding: var(--space-l);
+  padding: 0;
+  background: none;
 }
 
 .card p {
@@ -190,25 +191,13 @@ dd {
   font-size: var(--fs-label);
 }
 
-.list,
-.home-section-body {
-  padding: var(--space-xs) var(--space-l);
-}
-
-/* ما كان داخل مساحة لا يأخذ مساحة ثانية */
-:is(.card, .bucket, .hero-card, .home-section-body, .store-about) :is(.list, .stats, .bars, .ranks, .card, .empty, .calendar) {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
 .item {
   display: flex;
   align-items: center;
   gap: var(--space-m);
   width: 100%;
-  min-height: 56px;
-  padding: var(--space-s) 0;
+  min-height: 46px;
+  padding: var(--space-xs) 0;
 }
 
 .list > .item + .item,
@@ -281,12 +270,12 @@ dd {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-s);
-  padding: var(--space-l);
+  gap: var(--space-xs);
+  padding: var(--space-s) 0;
 }
 
 .empty h2 {
-  font-size: var(--fs-section);
+  font-size: var(--fs-title);
 }
 
 .empty p {
@@ -496,7 +485,6 @@ textarea.field {
   display:grid;
   grid-template-columns:repeat(auto-fit, minmax(96px, 1fr));
   gap:var(--space-l) var(--space-m);
-  padding: var(--space-l);
 }
 
 /* أربعة أرقام: اثنان في كل سطر */
@@ -518,7 +506,7 @@ textarea.field {
 
 .stat dd {
   font-family: var(--font-heading);
-  font-size: var(--fs-display);
+  font-size: var(--fs-title);
   font-weight: var(--fw-title);
   line-height: var(--lh-heading);
 }
@@ -540,7 +528,6 @@ textarea.field {
 .bars {
   display: flex;
   gap: var(--space-xs);
-  padding: var(--space-m) var(--space-l);
 }
 
 .bars li {
@@ -585,7 +572,6 @@ textarea.field {
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
-  padding: var(--space-l);
 }
 
 .ranks li {
@@ -776,7 +762,15 @@ textarea.field {
 .note-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  gap: var(--space-l);
+  gap: 0 var(--space-xl);
+}
+
+/* العناصر الكبيرة يفصل بينها خط رفيع بدل الصندوق */
+.note-card,
+.record-card,
+.card.contact {
+  padding-block: var(--space-m);
+  border-bottom: var(--line-thin);
 }
 
 .note-card {
@@ -847,7 +841,6 @@ textarea.field {
 .habit-scroll {
   overflow-x: auto;
   scrollbar-width: thin;
-  padding: var(--space-s) var(--space-m);
 }
 
 .habit-table th {
@@ -873,7 +866,7 @@ textarea.field {
   font-weight: 400;
   text-align: start;
   white-space: normal;
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .habit-table td {
@@ -951,7 +944,7 @@ textarea.field {
 /* ===== المصروفات والمؤقتات ===== */
 .big-number {
   font-family: var(--font-heading);
-  font-size: var(--fs-display);
+  font-size: var(--fs-title);
   line-height: var(--lh-heading);
   font-weight: var(--fw-title);
 }
@@ -1001,7 +994,6 @@ textarea.field {
 .calendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  padding: var(--space-s);
 }
 
 .calendar-name {
@@ -1104,7 +1096,6 @@ textarea.field {
 
   .btn.is-ghost:hover,
   .icon-action:hover,
-  .note-card:hover,
   .calendar-day:not(.is-selected):hover,
   .stepper button:hover {
     background: var(--surface-2);
@@ -1133,7 +1124,9 @@ textarea.field {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-m);
-  padding: var(--space-m) var(--space-l);
+  padding: var(--space-s) var(--space-m);
+  border: var(--line-thin);
+  border-radius: var(--radius-s);
 }
 
 .notice p {
@@ -1212,10 +1205,11 @@ button.item {
   gap: var(--space-m);
   margin: 0;
   overflow-wrap: anywhere;
-  padding: var(--space-l);
 }
 
 .hero-card.is-accent {
+  padding: var(--space-l);
+  border-radius: var(--radius);
   background:var(--highlight);
 }
 
@@ -1312,15 +1306,14 @@ button.item {
 /* ===== المهام الموزعة على أجزاء ===== */
 .buckets {
   display: grid;
-  gap: var(--space-m);
+  gap: var(--space-xl);
 }
 
 .bucket {
   display:flex;
   flex-direction:column;
   min-width:0;
-  padding-inline: var(--space-l);
-  border: 1px solid transparent;
+  border-top: var(--line-ink);
 }
 
 .bucket.is-over {
@@ -1336,6 +1329,7 @@ button.item {
 }
 
 .bucket-head h2 {
+  color: var(--section-title);
   font-size: var(--fs-label);
 }
 
@@ -1362,12 +1356,7 @@ button.item {
 }
 
 .bucket[data-tone='soft'] {
-  border-color: var(--divider);
-  background: none;
-}
-
-.bucket ul {
-  border-top: var(--line-thin);
+  border-color: var(--edge);
 }
 
 .bucket .item + .item {
@@ -1377,17 +1366,11 @@ button.item {
 /* المربعات الأربعة تبقى مربعات حتى في الجوال */
 .buckets.is-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-s);
+  gap: var(--space-l);
 }
 
 .buckets.is-grid .bucket {
   min-height: 176px;
-  padding-inline: var(--space-m);
-}
-
-.buckets.is-grid .bucket[data-tone='accent'] .bucket-head h2 {
-  text-decoration: underline var(--accent) 2px;
-  text-underline-offset: 6px;
 }
 
 @container tool (max-width: 539px) {
@@ -1409,10 +1392,6 @@ button.item {
     width: 32px;
     margin-inline-start: calc(-1 * var(--space-s));
     margin-inline-end: -4px;
-  }
-
-  .buckets.is-grid .bucket {
-    padding-inline: var(--space-s);
   }
 }
 
@@ -1628,8 +1607,8 @@ button.item {
   padding: var(--space-s) var(--space-l);
   text-align: start;
   cursor: pointer;
-  border: 0;
-  border-radius: var(--radius);
+  border: var(--line);
+  border-radius: var(--radius-s);
   background: var(--surface);
 }
 
@@ -1693,8 +1672,7 @@ button.item {
 @media (hover: hover) and (pointer: fine) {
   .tray-item:hover,
   .choice:hover,
-  .day-hour:hover,
-  .record-card:hover {
+  .day-hour:hover {
     background: var(--surface-2);
   }
 
@@ -1746,7 +1724,7 @@ button.item {
   overflow-wrap:anywhere;
   padding: var(--space-s) var(--space-m);
   border-radius: var(--radius-s);
-  background: var(--surface);
+  background: var(--surface-2);
 }
 
 .week-item span {
@@ -1776,6 +1754,10 @@ button.item {
 
 /* ===== العد التنازلي وجهات العمل ===== */
 .record-card.is-near {
+  margin-block: var(--space-xs);
+  padding: var(--space-m);
+  border-color: transparent;
+  border-radius: var(--radius-s);
   background:var(--highlight);
 }
 
@@ -1805,7 +1787,7 @@ a.tray-item {
 .calc-screen output {
   display: block;
   color: var(--text-muted);
-  font-size: var(--fs-section);
+  font-size: var(--fs-title);
   font-weight: var(--fw-strong);
   text-align: right;
   overflow-wrap: anywhere;
@@ -1823,10 +1805,10 @@ a.tray-item {
   place-items: center;
   min-height: 56px;
   padding: 0;
-  border: 0;
+  border: var(--line-thin);
   background: var(--surface);
   font-family: var(--font-heading);
-  font-size: var(--fs-section);
+  font-size: var(--fs-title);
 }
 
 .calc-keys .is-wide {
@@ -1860,19 +1842,14 @@ a.tray-item {
 }
 
 /* ===== الرئيسية: ما يخص اليوم فقط ===== */
-.home-greeting {
-  order: -1;
-}
-
 .home-sections {
   width: 100%;
-  margin-top: var(--space-l);
 }
 
 /* القسم الفارغ لا يظهر */
 .home-section {
   display: none;
-  margin-bottom: var(--space-xl);
+  margin-bottom: var(--space-l);
 }
 
 .home-section:has(> .home-section-body > :not(p.muted)) {
@@ -1884,19 +1861,29 @@ a.tray-item {
   align-items: center;
   gap: var(--space-s);
   width: 100%;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0;
   border: 0;
   background: none;
   text-align: start;
   cursor: pointer;
-  color: var(--text);
+  color: var(--section-title);
   font-size: var(--fs-label);
   font-weight: var(--fw-strong);
 }
 
 .home-section-body p {
   margin: var(--space-s) 0;
+}
+
+/* سطور الملخص متقاربة، ومثلها سطور القوائم */
+.home-section-body .stack-s {
+  gap: 0;
+}
+
+.home-section-body li:not(.item) {
+  margin-block: 0;
+  padding-block: 7px;
 }
 
 .home-section-body li + li {
@@ -1913,7 +1900,8 @@ a.tray-item {
 }
 
 .home-none h2 {
-  margin-bottom: var(--space-s);
+  margin-bottom: var(--space-xs);
+  color: var(--section-title);
   font-size: var(--fs-label);
 }
 

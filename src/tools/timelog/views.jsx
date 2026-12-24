@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { useState } from 'react'
 import { PlayIcon } from '../../components/Icons.jsx'
 import { ProjectField, ProjectName } from '../../components/ProjectField.jsx'
@@ -23,7 +24,7 @@ export function stopRun({ run, items, round }, now) {
   return { run: null, items: [...items, { id: newId(), name: run.name, day: toDay(new Date(run.startedAt)), at: run.startedAt, minutes, ...(run.project ? { project: run.project } : {}) }] }
 }
 
-export const length = (minutes) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`
+export const length = (minutes) => num(`${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`)
 const sum = (items) => items.reduce((total, item) => total + item.minutes, 0)
 
 export const forProject = ({ items }, id) => ({ minutes: sum(items.filter((item) => item.project === id)) })
@@ -142,4 +143,11 @@ export function Home() {
   if (data.run) return <div className="home-line"><span>{data.run.name}</span><strong className="ltr-num">{clock(Math.max(0, now - data.run.startedAt))}</strong></div>
   const minutes = sum(data.items.filter((item) => item.day === today))
   return <p className="muted">{minutes ? <>سجلت اليوم <span className="ltr-num">{length(minutes)}</span></> : 'لم تسجل وقتاً اليوم.'}</p>
+}
+
+export function useHeadline() {
+  const [{ items }] = useToolData(DATA.key, DATA.defaults)
+  const { today } = useDates()
+  const minutes = sum(items.filter((item) => item.day === today))
+  return minutes ? { big: length(minutes), note: 'ساعات عملك اليوم' } : null
 }

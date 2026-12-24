@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { addDays, addMonths, formatMonth, monthKey, useDates, weekdayName, WEEK_DAYS } from '../core/dates.js'
+import { latinDigits, num } from '../core/numerals.js'
 import { CheckIcon, ChevronStartIcon, BackIcon, CloseIcon, DeleteIcon, PlusIcon } from './Icons.jsx'
 import { ToolChoice } from './ToolSettings.jsx'
 
 // القطع المشتركة بين كل الأدوات، وتنسيقها في styles/tools.css
+
+// النص تتغير أرقامه حسب إعداد المستخدم، والعنصر الجاهز يبقى كما هو
+const shown = (value) => (typeof value === 'string' || typeof value === 'number' ? num(value) : value)
 
 export function Button({ kind = 'primary', className = '', children, ...props }) {
   return (
@@ -45,8 +49,8 @@ export function Section({ title, count, action, children, className = '' }) {
   return (
     <section className={`section ${className}`}>
       <header className="section-head">
-        <h2>{title}</h2>
-        {count !== undefined && <span className="chip">{count}</span>}
+        <h2>{shown(title)}</h2>
+        {count !== undefined && <span className="chip">{num(count)}</span>}
         {action}
       </header>
       {children}
@@ -59,7 +63,7 @@ export function Empty({ title, text }) {
   return (
     <div className="empty">
       <h2>{title}</h2>
-      {text && <p>{text}</p>}
+      {text && <p>{shown(text)}</p>}
     </div>
   )
 }
@@ -70,7 +74,7 @@ export function Field({ label, hint, children, group = false }) {
     <Root className="form-field" {...(group ? { role: 'group', 'aria-label': label } : {})}>
       <span className="form-label">{label}</span>
       {children}
-      {hint && <span className="form-hint">{hint}</span>}
+      {hint && <span className="form-hint">{shown(hint)}</span>}
     </Root>
   )
 }
@@ -97,7 +101,7 @@ export function Stepper({ value, onChange, min = 0, max = 999, step = 1, label, 
       <button type="button" className="pressable" aria-label={`إنقاص ${label}`} disabled={value <= min} onClick={() => move(value - step)}>
         −
       </button>
-      <output>{format(value)}</output>
+      <output>{shown(format(value))}</output>
       <button type="button" className="pressable" aria-label={`زيادة ${label}`} disabled={value >= max} onClick={() => move(value + step)}>
         +
       </button>
@@ -123,7 +127,7 @@ export function DayPicker({ value, onChange, allowNone = false, past = false, la
   if (allowNone) quick.push({ value: null, label: 'بلا موعد' })
 
   function handleAfter(event) {
-    const text = event.target.value.replace(/\D/g, '').slice(0, 4)
+    const text = latinDigits(event.target.value).replace(/\D/g, '').slice(0, 4)
     setAfter(text)
     if (text) onChange(addDays(today, Number(text)))
   }
@@ -300,9 +304,9 @@ export function Stats({ items }) {
     <dl className="stats">
       {items.map((item) => (
         <div className="stat" key={item.label}>
-          <dt>{item.label}</dt>
-          <dd>{item.value}</dd>
-          {item.hint && <span>{item.hint}</span>}
+          <dt>{num(item.label)}</dt>
+          <dd>{shown(item.value)}</dd>
+          {item.hint && <span>{shown(item.hint)}</span>}
         </div>
       ))}
     </dl>
@@ -316,12 +320,12 @@ export function Bars({ data, label, format = String }) {
   return (
     <ul className="bars" aria-label={label}>
       {data.map((item) => (
-        <li key={item.key ?? item.label} title={`${item.title ?? item.label}: ${format(item.value)}`}>
-          <span className="bars-value">{item.value > 0 ? format(item.value) : ''}</span>
+        <li key={item.key ?? item.label} title={num(`${item.title ?? item.label}: ${format(item.value)}`)}>
+          <span className="bars-value">{item.value > 0 ? num(format(item.value)) : ''}</span>
           <span className="bars-track" aria-hidden="true">
             <span className={item.highlight ? 'is-highlight' : ''} style={{ height: `${(item.value / max) * 100}%` }} />
           </span>
-          <span className="bars-label">{item.label}</span>
+          <span className="bars-label">{num(item.label)}</span>
         </li>
       ))}
     </ul>
@@ -336,7 +340,7 @@ export function Ranks({ data, label, format = String, max }) {
       {data.map((item) => (
         <li key={item.key ?? item.label}>
           <span className="ranks-label">{item.label}</span>
-          <span className="ranks-value">{format(item.value)}</span>
+          <span className="ranks-value">{num(format(item.value))}</span>
           <span className="ranks-track" aria-hidden="true">
             <span style={{ width: `${Math.min(100, (item.value / top) * 100)}%` }} />
           </span>

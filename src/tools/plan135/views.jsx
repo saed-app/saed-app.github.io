@@ -4,7 +4,7 @@ import { Stepper } from '../../components/ui.jsx'
 
 export const DATA = bucketsData('plan135', { big: 1, mid: 3, small: 5 })
 
-export const { Page, Settings, Stats, Home, ranks } = createBuckets({
+export const { Page, Settings, Stats, Home, useHeadline, ranks } = createBuckets({
   id: 'plan135',
   DATA,
   spots: [

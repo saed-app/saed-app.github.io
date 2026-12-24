@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useEnabledTools } from '../core/enabledTools.jsx'
+import { num } from '../core/numerals.js'
 import { getTool } from '../tools/registry.js'
 import { JOBS } from '../tools/starters.js'
 import { CheckIcon, PlusIcon } from './Icons.jsx'
+import PageHeader from './PageHeader.jsx'
 import { showToast } from './Toast.jsx'
 import ToolTile from './ToolTile.jsx'
 
@@ -19,8 +21,9 @@ function Question({ greeting }) {
   const navigate = useNavigate()
   return (
     <>
-      <h1>{greeting}</h1>
-      <p>ما شغلك؟ نقترح لك أدوات تبدأ بها.</p>
+      <PageHeader title={greeting}>
+        <p>ما شغلك؟ نقترح لك أدوات تبدأ بها.</p>
+      </PageHeader>
       <div className="starter-jobs">
         {JOBS.map((job) => (
           <button type="button" key={job.id} className="choice pressable" onClick={() => navigate('/', { state: { job: job.id } })}>
@@ -59,8 +62,9 @@ function Suggested({ job }) {
 
   return (
     <>
-      <h1>أدوات تناسبك</h1>
-      <p>ألغِ ما لا تحتاجه. وتجد غيرها في المتجر متى شئت.</p>
+      <PageHeader title="أدوات تناسبك">
+        <p>ألغِ ما لا تحتاجه. وتجد غيرها في المتجر متى شئت.</p>
+      </PageHeader>
       <div className="store-list starter-tools">
         {tools.map((tool) => {
           const on = picked.includes(tool)
@@ -76,7 +80,7 @@ function Suggested({ job }) {
               <ToolTile tool={tool} />
               <span className="store-row-text">
                 <span className="store-row-name">{tool.name}</span>
-                <span className="store-row-description">{tool.description}</span>
+                <span className="store-row-description">{num(tool.description)}</span>
               </span>
               <span className={`check${on ? ' is-checked' : ''}`} aria-hidden="true">{on && <CheckIcon size={18} />}</span>
             </button>

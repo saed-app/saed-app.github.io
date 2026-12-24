@@ -85,7 +85,7 @@ export function Page() {
           )}
           {run && <Button kind="ghost" onClick={() => update((state) => stop(state, Date.now()))}>إنهاء</Button>}
         </div>
-        <p className="muted">{minutes ? `ركزت اليوم ${countAfter(minutes, WORDS.minute)}` : 'لم تبدأ جلسة اليوم بعد.'}</p>
+        {!minutes && <p className="muted">لم تبدأ جلسة اليوم بعد.</p>}
       </div>
       {!run && (
         <Field label="المدة" group>
@@ -137,4 +137,10 @@ export function Home() {
   if (running) return <div className="home-line"><span>تعمل الآن</span><strong className="ltr-num">{clock(data.run.length ? data.run.length - passed : passed)}</strong></div>
   const minutes = minutesOn(data.sessions, today)
   return <p className="muted">{minutes ? `ركزت اليوم ${countAfter(minutes, WORDS.minute)}` : 'لم تبدأ جلسة اليوم بعد.'}</p>
+}
+
+export function useHeadline() {
+  const [{ sessions }] = useToolData(DATA.key, DATA.defaults)
+  const minutes = minutesOn(sessions, useDates().today)
+  return minutes ? { big: countOf(minutes, WORDS.minute), note: 'ركزت فيها اليوم' } : null
 }

@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { DATA, forProject, Home, Page, Settings, Stats } from './views.jsx'
+import { DATA, forProject, Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function TimelogLine(props) {
   return (
@@ -26,6 +26,7 @@ export default {
   Settings,
   Stats,
   Home,
+  useHeadline,
   supportsAdd: true,
   today: true,
   group: 'time',

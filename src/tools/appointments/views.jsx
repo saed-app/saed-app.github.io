@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { useState } from 'react'
 import { LocationIcon, PlusIcon } from '../../components/Icons.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
@@ -48,7 +49,7 @@ function Calendar({ items, month, setMonth, selected, onSelect, today, weekStart
               aria-label={`${formatDay(day)}، ${onDay(items, day).length ? countOf(onDay(items, day).length, WORDS.appointment) : 'لا مواعيد'}`}
               onClick={() => onSelect(day)}
             >
-              {Number(day.slice(8))}
+              {num(Number(day.slice(8)))}
               <span className={`calendar-dot${onDay(items, day).length ? ' is-on' : ''}`} />
             </button>
           ) : (
@@ -169,3 +170,13 @@ export function Home() {
     </ul>
   )
 }
+
+// أقرب موعد
+export function useHeadline() {
+  const [data] = useAppointments()
+  const { relativeDay } = useDates()
+  const [next] = upcoming(data.items, Date.now())
+  return next ? { big: `${relativeDay(next.day)} ${formatTime(next.time)}`, note: next.title } : null
+}
+
+export const todayCount = ({ items }, today) => [upcoming(items, Date.now()).filter((item) => item.day === today).length, 'appointment']

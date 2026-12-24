@@ -1,3 +1,4 @@
+import { num } from '../core/numerals.js'
 import { useEffect, useState } from 'react'
 import { PIN_LENGTH } from '../core/lock.jsx'
 import { BackspaceIcon } from './Icons.jsx'
@@ -54,12 +55,12 @@ export default function PinPad({ title, error, onComplete, extra }) {
       <div className="pinpad-keys">
         {DIGITS.map((digit) => (
           <button key={digit} type="button" className="pinpad-key pressable" onClick={() => press(digit)}>
-            {digit}
+            {num(digit)}
           </button>
         ))}
         <span />
         <button type="button" className="pinpad-key pressable" onClick={() => press('0')}>
-          0
+          {num(0)}
         </button>
         <button
           type="button"

@@ -147,3 +147,13 @@ export function Home() {
   if (!now.length) return <p className="muted">لا شيء يحتاج تجديداً.</p>
   return <ul className="stack-s">{now.map((item) => <li className="home-line" key={item.id}><span>{item.title}</span><span className="muted">{leftText(item.day, today)}</span></li>)}</ul>
 }
+
+export const todayCount = ({ items }, today) => [items.filter((item) => isNear(item, today)).length, 'renewal']
+
+// أقرب ما ينتهي
+export function useHeadline() {
+  const [{ items }] = useRenewals()
+  const { today } = useDates()
+  const [next] = byDay(items)
+  return next ? { big: leftText(next.day, today), note: next.title } : null
+}

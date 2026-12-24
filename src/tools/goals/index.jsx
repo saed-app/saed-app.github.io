@@ -1,6 +1,6 @@
 import { SolidSvg } from '../../components/Icons.jsx'
 import { DATA } from './logic.js'
-import { Home, Page, Settings, Stats } from './views.jsx'
+import { Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function GoalsLine(props) {
   return (
@@ -25,6 +25,7 @@ export default {
   Settings,
   Stats,
   Home,
+  useHeadline,
   supportsAdd: true,
   addLabel: 'هدف جديد',
   group: 'basics',

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { num } from './numerals.js'
 import { useSettings } from './settings.jsx'
 
 // اليوم يُحفظ نصاً مثل 2026-12-22 حسب توقيت الجهاز، والوقت مثل 09:30.
@@ -97,9 +98,9 @@ const MONTH_NAME = gregorian({ month: 'long' })
 const TIME = new Intl.DateTimeFormat('ar-u-nu-latn', { hour: 'numeric', minute: '2-digit' })
 
 export const formatWeekday = (day) => WEEKDAY.format(fromDay(day))
-export const formatMonth = (day) => MONTH.format(fromDay(day))
+export const formatMonth = (day) => num(MONTH.format(fromDay(day)))
 export const formatMonthName = (day) => MONTH_NAME.format(fromDay(day))
-export const formatTime = (time) => TIME.format(atTime('2026-01-01', time))
+export const formatTime = (time) => num(TIME.format(atTime('2026-01-01', time)))
 export const weekdayName = (index) => WEEKDAY.format(new Date(2026, 0, 4 + index, 12))
 // «الأحد» تصبح «أحد» في الأعمدة الضيقة
 export const shortWeekday = (index) => weekdayName(index).replace(/^ال/, '')
@@ -110,8 +111,11 @@ export const weekdayLetter = (index) => NARROW.format(new Date(2026, 0, 4 + inde
 
 export function formatDay(day, today = toDay(), type = 'hijri') {
   const format = FORMATS[type] ?? FORMATS.hijri
-  return Math.abs(daysBetween(today, day)) > 300 ? format.long.format(fromDay(day)) : format.short.format(fromDay(day))
+  return num((Math.abs(daysBetween(today, day)) > 300 ? format.long : format.short).format(fromDay(day)))
 }
+
+// التاريخ كاملاً بسنته، مثل تاريخ اليوم في الرئيسية
+export const formatFullDay = (day, type = 'hijri') => num((FORMATS[type] ?? FORMATS.hijri).long.format(fromDay(day)))
 
 export function relativeDay(day, today = toDay(), type = 'hijri') {
   const distance = daysBetween(today, day)
@@ -156,7 +160,7 @@ export function clock(ms) {
   const two = (number) => String(number).padStart(2, '0')
   const hours = Math.floor(seconds / 3600)
   const rest = `${two(Math.floor((seconds % 3600) / 60))}:${two(seconds % 60)}`
-  return hours ? `${hours}:${rest}` : rest
+  return num(hours ? `${hours}:${rest}` : rest)
 }
 
 // دقائق جلسات يوم واحد: [{ at, minutes }]

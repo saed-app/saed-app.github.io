@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { useState } from 'react'
 import { DeleteIcon } from '../../components/Icons.jsx'
 import { focusQuickAdd, QuickAdd } from '../../components/TaskParts.jsx'
@@ -59,7 +60,7 @@ export function Page() {
     return (
       <div className="tool-body stack">
         <div className="hero-card is-accent">
-          <span className="chip">باقي {data.items.length}</span>
+          <span className="chip">باقي {num(data.items.length)}</span>
           <h2 className="hero-title">{item.text}</h2>
           <p>ماذا ستفعل بها؟</p>
         </div>
@@ -130,4 +131,9 @@ export function Home() {
       {data.items.length > 0 && <p className="muted">في الصندوق {countOf(data.items.length, WORDS.thing)}.</p>}
     </div>
   )
+}
+
+export function useHeadline() {
+  const [{ items }] = useToolData(DATA.key, DATA.defaults)
+  return items.length ? { big: countOf(items.length, WORDS.thing), note: 'بانتظار الفرز' } : null
 }

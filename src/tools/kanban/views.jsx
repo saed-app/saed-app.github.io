@@ -5,7 +5,7 @@ import { Stepper } from '../../components/ui.jsx'
 // ما بدأه المستخدم فعلاً لا نستطيع تخمينه، فالتعبئة التلقائية تضع كل شيء في «للتنفيذ»
 export const DATA = bucketsData('kanban', { limit: 3, showDone: true })
 
-export const { Page, Settings, Stats, Home, ranks } = createBuckets({
+export const { Page, Settings, Stats, Home, useHeadline, ranks } = createBuckets({
   id: 'kanban',
   DATA,
   spots: [

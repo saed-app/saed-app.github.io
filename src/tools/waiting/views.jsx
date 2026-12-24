@@ -1,3 +1,4 @@
+import { num } from '../../core/numerals.js'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
 import { showToast } from '../../components/Toast.jsx'
 import { Button, Check, DayPicker, Empty, Field, FormSheet, Ranks, Section, Stats as StatTiles, Stepper, TextInput } from '../../components/ui.jsx'
@@ -106,4 +107,14 @@ export function Home() {
   const now = openItems(data.items).filter((item) => item.day <= today)
   if (!now.length) return <p className="muted">لا متابعة اليوم.</p>
   return <ul>{now.slice(0, 3).map((item) => <li key={item.id}><span className="item-title"><strong>{item.who}</strong>: {item.what}</span></li>)}</ul>
+}
+
+export const todayCount = ({ items }, today) => [openItems(items).filter((item) => item.day <= today).length, 'followUp']
+
+export function useHeadline() {
+  const [data] = useToolData(DATA.key, DATA.defaults)
+  const { today } = useDates()
+  const open = openItems(data.items).length
+  const [now] = todayCount(data, today)
+  return open ? { big: countOf(open, WORDS.request), note: now ? `بانتظار رد غيرك، والمتابعة اليوم ${num(now)}` : 'بانتظار رد غيرك' } : null
 }

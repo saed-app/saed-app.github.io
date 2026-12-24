@@ -149,3 +149,12 @@ export function Home() {
     </>
   )
 }
+
+// الفترة الحالية أو التالية اليوم
+export function useHeadline() {
+  const [{ items }] = useToolData(DATA.key, DATA.defaults)
+  const { today } = useDates()
+  const time = toTime(Math.floor((Date.now() - atTime(today)) / 60000))
+  const next = onDay(items, today).find((block) => block.to > time)
+  return next ? { big: formatTime(next.from), note: next.title } : null
+}
