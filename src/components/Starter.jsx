@@ -11,17 +11,17 @@ import ToolTile from './ToolTile.jsx'
 
 // الرئيسية لمن ليس عنده أدوات: سؤال واحد عن شغله، ثم أدوات تناسبه يضيفها بضغطة.
 // الشغل المختار في سجل التنقل، فزر الرجوع في الجوال يعيد إلى السؤال
-export default function Starter({ greeting }) {
+export default function Starter({ greeting, action }) {
   const { state } = useLocation()
   const job = JOBS.find((item) => item.id === state?.job)
-  return job ? <Suggested key={job.id} job={job} /> : <Question greeting={greeting} />
+  return job ? <Suggested key={job.id} job={job} action={action} /> : <Question greeting={greeting} action={action} />
 }
 
-function Question({ greeting }) {
+function Question({ greeting, action }) {
   const navigate = useNavigate()
   return (
     <>
-      <PageHeader title={greeting}>
+      <PageHeader title={greeting} action={action}>
         <p>ما شغلك؟ نقترح لك أدوات تبدأ بها.</p>
       </PageHeader>
       <div className="starter-jobs">
@@ -41,7 +41,7 @@ function Question({ greeting }) {
   )
 }
 
-function Suggested({ job }) {
+function Suggested({ job, action }) {
   const navigate = useNavigate()
   const { addTools } = useEnabledTools()
   const tools = job.tools.map(getTool).filter(Boolean)
@@ -62,7 +62,7 @@ function Suggested({ job }) {
 
   return (
     <>
-      <PageHeader title="أدوات تناسبك">
+      <PageHeader title="أدوات تناسبك" action={action}>
         <p>ألغِ ما لا تحتاجه. وتجد غيرها في المتجر متى شئت.</p>
       </PageHeader>
       <div className="store-list starter-tools">

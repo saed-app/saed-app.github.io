@@ -18,7 +18,7 @@ const STEPS = [
   {
     screen: 'store',
     on: 'store',
-    hand: { x: 60, y: 25 },
+    hand: { x: 60, y: 27 },
     title: 'المتجر',
     text: 'اضغط أي أداة، ثم أضفها إلى أدواتك.',
   },
@@ -50,7 +50,7 @@ const STEPS = [
   },
   {
     screen: 'home',
-    hand: { x: 90, y: 7 },
+    hand: { x: 11, y: 14 },
     title: 'إعدادات التطبيق',
     text: 'من الترس أعلى الرئيسية: المظهر والقفل والدعم.',
   },
@@ -110,7 +110,8 @@ const LIST_TOOLS = tools.slice(0, 4)
 
 const MockLine = ({ short }) => <span className={`mock-line${short ? ' is-short' : ''}`} />
 
-function MockContent({ screen, drag }) {
+// gear: ترس الإعدادات في سطر العنوان، في الجوال فقط
+function MockContent({ screen, drag, gear }) {
   if (screen === 'store') {
     return (
       <>
@@ -141,14 +142,14 @@ function MockContent({ screen, drag }) {
   if (screen === 'empty') {
     return (
       <>
-        <span className="mock-title">أهلاً بك</span>
+        <span className="mock-title">أهلاً بك{gear}</span>
         {JOBS.map((job) => <span className="mock-job" key={job.id}>{job.label}</span>)}
       </>
     )
   }
   return (
     <>
-      <span className="mock-title">{screen === 'tool' ? tools[0]?.name : 'اليوم'}</span>
+      <span className="mock-title">{screen === 'tool' ? tools[0]?.name : 'اليوم'}{screen !== 'tool' && gear}</span>
       {[0, 1, 2].map((row) => (
         <span className="mock-row" key={row}>
           <span className="mock-box" />
@@ -165,10 +166,9 @@ function MockPhone({ screen, drag, on }) {
   return (
     <>
       <div className="mock-top">
-        {['empty', 'home', 'dock'].includes(screen) && <span className="mock-gear"><GearIcon size={16} active /></span>}
         <BrandName />
       </div>
-      <div className="mock-page"><MockContent screen={screen} drag={drag} /></div>
+      <div className="mock-page"><MockContent screen={screen} drag={drag} gear={<GearIcon size={16} active />} /></div>
       {screen === 'dock' && (
         <div className="mock-dock">
           {GRID_TOOLS.slice(0, 7).map((tool, index) => (

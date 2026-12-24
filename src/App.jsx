@@ -79,12 +79,12 @@ export default function App() {
     <div className="app">
       {isLaptop && navOpen && <SideNav settingsOpen={settingsOpen} onOpenSettings={openSettings} inert={tourOpen} />}
       <div className={`app-shell${addLabel ? ' has-add' : ''}`} hidden={settingsOpen} inert={settingsOpen || tourOpen}>
-        {!isLaptop && <TopBar onOpenSettings={openSettings} />}
+        {!isLaptop && <TopBar />}
         <main className="app-main">
           {/* المفتاح يبدأ كل صفحة من أعلاها */}
           <div className="route-view" key={location.pathname}>
             <Routes>
-              <Route path="/" element={<HomePage />} />
+              <Route path="/" element={<HomePage onOpenSettings={openSettings} />} />
               <Route path="/tools" element={<ToolsPage />} />
               <Route path="/stats" element={<DayStatsPage />} />
               <Route path="/store" element={<StorePage />} />

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { GearIcon } from '../components/Icons.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { EachProfile } from '../components/Profiles.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
@@ -9,6 +10,7 @@ import { HomeOnce } from '../core/homeOnce.jsx'
 import { selectProfile, storesOf, useSavedProfiles } from '../core/profiles.js'
 import { useSettings } from '../core/settings.jsx'
 import { useToolStores } from '../core/toolData.js'
+import { useIsLaptop } from '../core/viewport.js'
 import { countOf, WORDS } from '../core/words.js'
 import Starter from '../components/Starter.jsx'
 import ToolTile from '../components/ToolTile.jsx'
@@ -28,8 +30,9 @@ function useTodayLine(tools, tasks, today) {
   return parts.length ? `عندك ${parts.join(' و')}` : ''
 }
 
-export default function HomePage() {
+export default function HomePage({ onOpenSettings }) {
   const navigate = useNavigate()
+  const isLaptop = useIsLaptop()
   const { enabledTools } = useEnabledTools()
   const { name, homeDate, updateSettings } = useSettings()
   const today = useToday()
@@ -47,17 +50,24 @@ export default function HomePage() {
   const trimmedName = name.trim()
   const greeting = trimmedName ? `أهلاً يا ${trimmedName}` : 'أهلاً بك'
 
+  // إعدادات التطبيق في سطر العنوان، وعلى اللابتوب مكانها أسفل عمود القائمة
+  const gear = isLaptop ? undefined : (
+    <button type="button" className="icon-button home-gear pressable" aria-label="الإعدادات" onClick={onOpenSettings}>
+      <GearIcon active />
+    </button>
+  )
+
   if (isEmpty) {
     return (
       <div className="page home">
-        <Starter greeting={greeting} />
+        <Starter greeting={greeting} action={gear} />
       </div>
     )
   }
 
   return (
     <div className="page home">
-      <PageHeader title={formatWeekday(today)}>
+      <PageHeader title={formatWeekday(today)} action={gear}>
         {trimmedName && <p className="home-greeting">{greeting}</p>}
         {/* الضغط على التاريخ يبدله بين هجري وميلادي، وهو نفسه «نوع التاريخ» في إعدادات المظهر */}
         <button

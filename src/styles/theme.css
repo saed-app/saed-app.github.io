@@ -26,6 +26,7 @@
   /* كتلة العنوان والشريط السفلي */
   --head: var(--accent);
   --head-text: var(--on-accent);
+  --head-line: rgb(29 27 24 / 0.3); /* يفصل اسم التطبيق عن عنوان الصفحة */
   --head-title: var(--on-accent);
   --head-mark: #fffdf8; /* نقطة الشعار ولمسة الأيقونة فوق الكتلة */
   --bar: var(--bg);
@@ -124,6 +125,7 @@
   --divider: #3a3c3f;
   --head: #131415;
   --head-text: #f1ecdf;
+  --head-line: #3a3c3f;
   --head-title: var(--accent);
   --head-mark: var(--accent);
   --bar: #131415;

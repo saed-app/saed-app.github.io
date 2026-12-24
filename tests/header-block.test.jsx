@@ -99,6 +99,18 @@ describe('كتلة العنوان', () => {
   })
 })
 
+describe('ترس الإعدادات في سطر العنوان', () => {
+  it('في الرئيسية وشاشة البداية بجانب العنوان، والشريط العلوي للاسم وزر الرجوع فقط', async () => {
+    const { unmount } = await renderApp()
+    expect(screen.getByRole('button', { name: 'الإعدادات' }).closest('.page-header')).toBeTruthy()
+    expect(document.querySelector('.topbar button')).toBeNull()
+    unmount()
+    await renderApp({ tools: ['notes'] })
+    fireEvent.click(screen.getByRole('button', { name: 'الإعدادات' }))
+    expect(await screen.findByRole('heading', { name: 'الإعدادات' })).toBeTruthy()
+  })
+})
+
 describe('شكل الأرقام', () => {
   it('الأعداد والمبالغ بالشكل المختار، وما يُكتب بأي شكل يُحسب', () => {
     setNumerals('arabic')

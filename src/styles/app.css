@@ -410,7 +410,7 @@ h3 {
   }
 }
 
-/* أعلى الجوال والتابلت: زر الرجوع يميناً واسم التطبيق في المنتصف */
+/* أعلى الجوال والتابلت: زر الرجوع يميناً واسم التطبيق في المنتصف، وتحته خط يفصله عن الصفحة */
 .topbar {
   direction:rtl;
   display:grid;
@@ -419,6 +419,7 @@ h3 {
   align-items:center;
   justify-items:center;
   min-height:44px;
+  border-bottom: 1px solid var(--head-line);
   background: var(--head);
   color: var(--head-text);
   padding:calc(var(--space-s) + env(safe-area-inset-top)) calc(var(--space-s) + env(safe-area-inset-right)) 0 calc(var(--space-s) + env(safe-area-inset-left));
@@ -456,7 +457,7 @@ h3 {
 .page-header {
   width: 100%;
   margin-bottom: var(--space-l);
-  padding-block: var(--space-xs) 20px;
+  padding-block: var(--space-m) 20px;
 }
 
 .page-header-row {
@@ -491,6 +492,12 @@ h3 {
   font-weight: var(--fw-display);
   line-height: var(--lh-heading);
   overflow-wrap: anywhere;
+}
+
+/* ترس الإعدادات في نهاية سطر العنوان، وطرفه على حد الصفحة */
+.page-header .home-gear {
+  margin-block: -4px;
+  margin-inline-end: -10px;
 }
 
 .page-header .icon-button,
@@ -1710,9 +1717,14 @@ button:active .state-icon-line {
 .mock-top {
   display: flex;
   justify-content: center;
-  padding: 10px 12px 4px;
+  padding: 10px 12px 6px;
+  border-bottom: 1px solid var(--head-line);
   background: var(--head);
   color: var(--head-text);
+}
+
+.mock-top,
+.mock-title {
   --icon-ink: var(--head-text);
   --icon-mark: var(--head-mark);
   --icon-cut: var(--head);
@@ -1734,8 +1746,11 @@ button:active .state-icon-line {
 }
 
 .mock-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin: 0 -14px 4px;
-  padding: 0 14px 9px;
+  padding: 7px 14px 9px;
   background: var(--head);
   color: var(--head-title);
   font-size: calc(var(--fs-mock) * 1.5);
@@ -1811,12 +1826,6 @@ button:active .state-icon-line {
 
 .mock-arrow.is-open {
   transform: rotate(180deg);
-}
-
-.mock-gear {
-  position: absolute;
-  top: 10px;
-  right: 12px;
 }
 
 .mock-foot {
