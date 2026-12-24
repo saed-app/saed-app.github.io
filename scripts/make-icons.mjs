@@ -4,14 +4,15 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
-// الشعار على شبكة 100: خط مائل ونقطة خردلية قريبة منه دون أن تلمسه، ويُقرآن معاً علامة صح
+// الشعار على شبكة 100: خط مائل ونقطة قريبة منه دون أن تلمسه، ويُقرآن معاً علامة صح.
+// الرسم نفسه بجانب اسم التطبيق في src/components/BrandName.jsx
 const DOT = 'cx="25" cy="53" r="14"'
 const STROKE = 'd="M47 74L78 26" stroke-width="22"'
 
 // scale: حجم الشعار نسبة إلى الأيقونة. الأيقونة القابلة للقص (maskable) تحتاج هامشاً أكبر
 function iconSvg(scale, radius = 0) {
   const offset = Number((50 - 50 * scale).toFixed(2))
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100"${radius ? ` rx="${radius}"` : ''} fill="#1D1B18"/><g transform="translate(${offset} ${offset}) scale(${scale})"><circle fill="#DBA511" ${DOT}/><path fill="none" stroke="#FFFDF8" stroke-linecap="round" ${STROKE}/></g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100"${radius ? ` rx="${radius}"` : ''} fill="#DBA511"/><g transform="translate(${offset} ${offset}) scale(${scale})"><circle fill="#FFFDF8" ${DOT}/><path fill="none" stroke="#1D1B18" stroke-linecap="round" ${STROKE}/></g></svg>`
 }
 
 const ICONS = [

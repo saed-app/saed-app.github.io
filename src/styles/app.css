@@ -1306,15 +1306,30 @@ button:active .state-icon-line {
 
 /* ===== اسم «ساعد» ===== */
 .brand {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
   font-family: var(--font-brand);
   font-size: var(--fs-brand);
+  font-weight: var(--fw-strong);
   line-height: var(--lh-heading);
   white-space: nowrap;
 }
 
-.brand-stretch {
-  color: var(--accent);
+.brand-mark {
+  flex: none;
+  width: auto;
+  height: 0.74em;
+}
+
+.brand-mark circle {
+  fill: var(--accent);
+}
+
+.brand-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
 }
 
 .splash .brand {

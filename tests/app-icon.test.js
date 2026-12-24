@@ -13,6 +13,12 @@ describe('أيقونة التطبيق', () => {
     for (const shape of shapes) expect(favicon).toContain(shape)
   })
 
+  it('الشعار بجانب اسم «ساعد» من الرسم نفسه', () => {
+    const brand = read('src/components/BrandName.jsx')
+    expect(brand).toContain(script.match(/^const DOT = '(.+)'$/m)[1])
+    expect(brand).toContain(script.match(/^const STROKE = '(d="[^"]+")/m)[1])
+  })
+
   it('النقطة قريبة من الخط ولا تلمسه', () => {
     const [cx, cy, r] = favicon.match(/cx="(\d+)" cy="(\d+)" r="(\d+)"/).slice(1).map(Number)
     const [x1, y1, x2, y2, width] = favicon
