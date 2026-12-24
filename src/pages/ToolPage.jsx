@@ -3,6 +3,7 @@ import ComingSoon from '../components/ComingSoon.jsx'
 import Headline from '../components/Headline.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import { ProfileScope, ProfileSettings, ProfileTabs } from '../components/Profiles.jsx'
+import { RemoveToolButton } from '../components/RemoveTool.jsx'
 import ToolActions from '../components/ToolActions.jsx'
 import { ToolSettingsPanel } from '../components/ToolSettings.jsx'
 import { useEnabledTools } from '../core/enabledTools.jsx'
@@ -64,6 +65,7 @@ export function ToolSettingsPage() {
       <PageHeader title={tool.settingsTitle ?? `ضبط إعدادات ${tool.name}`} inner action={isLaptop ? <ToolActions tool={tool} /> : undefined} />
       <InProfile key={tool.id} tool={tool}><SettingsOf tool={tool} /></InProfile>
       <ProfileSettings key={`profiles-${tool.id}`} tool={tool} />
+      <RemoveToolButton tool={tool} />
     </div>
   )
 }

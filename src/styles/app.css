@@ -384,6 +384,11 @@ h3 {
   background: var(--surface);
 }
 
+/* آخر صفحة «ضبط» */
+.remove-tool {
+  margin-top: var(--space-2xl);
+}
+
 /* شاشة البداية */
 .splash {
   position: fixed;
@@ -2074,6 +2079,37 @@ button:active .state-icon-line {
     font-weight: var(--fw-strong);
   }
 
+  /* × لإزالة الأداة، فوق آخر سطرها */
+  .side-tool {
+    position: relative;
+  }
+
+  .side-remove {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+  }
+
+  .side-tool:hover .side-remove,
+  .side-remove:focus-visible {
+    opacity: 1;
+  }
+
+  .side-remove:hover {
+    color: var(--text);
+  }
+
+  .side-remove:focus-visible,
   .side-link:focus-visible {
     outline-offset: -3px;
   }
@@ -2124,5 +2160,12 @@ button:active .state-icon-line {
 @container main (max-width: 679px) {
   .store-list {
     display: flex;
+  }
+}
+
+/* شاشة لمس بمقاس اللابتوب: لا مرور بالفأرة، فالإزالة من «ضبط» */
+@media (hover: none) {
+  .side-remove {
+    display: none;
   }
 }

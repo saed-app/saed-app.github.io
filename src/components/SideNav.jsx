@@ -3,8 +3,9 @@ import { useEnabledTools } from '../core/enabledTools.jsx'
 import { useActiveTool } from '../core/navigation.js'
 import { MUSAID_SOON } from './BottomBar.jsx'
 import BrandName from './BrandName.jsx'
-import { DayIcon, MineIcon, PlusIcon, TallyIcon, TuneIcon } from './Icons.jsx'
+import { CloseIcon, DayIcon, MineIcon, PlusIcon, TallyIcon, TuneIcon } from './Icons.jsx'
 import Logo from './Logo.jsx'
+import { useRemoveTool } from './RemoveTool.jsx'
 import { showToast } from './Toast.jsx'
 import ToolTile from './ToolTile.jsx'
 
@@ -14,6 +15,7 @@ export default function SideNav({ settingsOpen, onOpenSettings, inert }) {
   const { pathname } = useLocation()
   const { enabledTools } = useEnabledTools()
   const active = useActiveTool()
+  const remove = useRemoveTool()
 
   // وأنت داخل الإعدادات لا يُعلَّم أي مكان آخر
   const here = (on) => (on && !settingsOpen ? 'page' : undefined)
@@ -43,10 +45,16 @@ export default function SideNav({ settingsOpen, onOpenSettings, inert }) {
       </nav>
       <nav className="side-tools" aria-label="أدواتك">
         {enabledTools.map((tool) => (
-          <button key={tool.id} type="button" className="side-link" aria-current={here(active?.id === tool.id)} onClick={() => navigate(`/tool/${tool.id}`)}>
-            <ToolTile tool={tool} size="small" />
-            {tool.name}
-          </button>
+          <div className="side-tool" key={tool.id}>
+            <button type="button" className="side-link" aria-current={here(active?.id === tool.id)} onClick={() => navigate(`/tool/${tool.id}`)}>
+              <ToolTile tool={tool} size="small" />
+              {tool.name}
+            </button>
+            {/* تظهر عند المرور بالفأرة أو الوصول إليها من لوحة المفاتيح */}
+            <button type="button" className="side-remove" aria-label={`إزالة ${tool.name}`} title="إزالة الأداة" onClick={() => remove(tool)}>
+              <CloseIcon size={18} />
+            </button>
+          </div>
         ))}
         <button type="button" className="side-link" aria-current={here(pathname.startsWith('/store'))} onClick={() => navigate('/store')}>
           <PlusIcon size={22} />
