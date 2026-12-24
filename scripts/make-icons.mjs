@@ -11,7 +11,7 @@ const STROKE = 'd="M47 74L78 26" stroke-width="22"'
 // scale: حجم الشعار نسبة إلى الأيقونة. الأيقونة القابلة للقص (maskable) تحتاج هامشاً أكبر
 function iconSvg(scale, radius = 0) {
   const offset = Number((50 - 50 * scale).toFixed(2))
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100"${radius ? ` rx="${radius}"` : ''} fill="#1D1B18"/><g transform="translate(${offset} ${offset}) scale(${scale})"><circle fill="#DBA511" ${DOT}/><path fill="none" stroke="#F8F5EE" stroke-linecap="round" ${STROKE}/></g></svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100"${radius ? ` rx="${radius}"` : ''} fill="#1D1B18"/><g transform="translate(${offset} ${offset}) scale(${scale})"><circle fill="#DBA511" ${DOT}/><path fill="none" stroke="#FFFDF8" stroke-linecap="round" ${STROKE}/></g></svg>`
 }
 
 const ICONS = [

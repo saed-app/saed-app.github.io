@@ -123,15 +123,16 @@ h3 {
   font-family: var(--font-heading);
   font-size: var(--fs-label);
   font-weight: var(--fw-strong);
+  border-radius: var(--radius-s);
 }
 
 /* تحت سؤال الشغل: اختيار ثانٍ، فلا يأخذ اللون الخردلي */
 .add-tools.is-second {
   margin-top: var(--space-s);
   border: var(--line);
-  background: none;
   color: var(--text);
   font-weight: var(--fw-label);
+  background: var(--surface);
 }
 
 /* أول استخدام: سؤال الشغل، ثم الأدوات المقترحة */
@@ -185,6 +186,7 @@ h3 {
 .tool-settings-grid {
   display: flex;
   flex-direction: column;
+  padding-inline: var(--space-l);
 }
 
 .tool-setting {
@@ -274,6 +276,42 @@ h3 {
   color:var(--text);
 }
 
+/* ===== المساحات الفاتحة: كل قسم أو قائمة على مساحة واحدة ===== */
+.list,
+.card,
+.empty,
+.stats,
+.bars,
+.ranks,
+.notice,
+.bucket,
+.calendar,
+.day-grid,
+.hero-card,
+.tools-grid,
+.store-list,
+.store-about,
+.habit-scroll,
+.settings-group,
+.tool-settings-grid,
+.home-section-body {
+  --icon-cut: var(--surface);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+/* الصفوف التي تملأ المساحة إلى أطرافها */
+.store-list,
+.settings-group {
+  overflow: clip;
+}
+
+.store-row:focus-visible,
+.settings-link:focus-visible,
+.faq-item summary:focus-visible {
+  outline-offset: -3px;
+}
+
 /* المتجر */
 .store-list {
   display:flex;
@@ -285,13 +323,17 @@ h3 {
   align-items:center;
   gap:var(--space-l);
   width:100%;
-  padding:var(--space-m) 0;
   border:0;
   border-bottom:var(--line-thin);
   background:none;
   color:inherit;
   text-align:start;
   cursor:pointer;
+  padding: var(--space-m) var(--space-l);
+}
+
+.store-row:last-child {
+  border-bottom: 0;
 }
 
 .store-row-text {
@@ -322,8 +364,8 @@ h3 {
 }
 
 .store-about {
-  padding-top: var(--space-l);
-  border-top: var(--line-thin);
+  padding: var(--space-l);
+  margin-top: var(--space-l);
 }
 
 .store-about h3 {
@@ -359,13 +401,14 @@ h3 {
   font-family: var(--font-heading);
   font-size: var(--fs-label);
   font-weight: var(--fw-strong);
+  border-radius: var(--radius-s);
 }
 
 .store-action.is-remove {
-  background: none;
   color: var(--text);
   border: var(--line);
   font-weight: var(--fw-label);
+  background: var(--surface);
 }
 
 /* شاشة البداية */
@@ -416,6 +459,7 @@ h3 {
   border: 0;
   background: none;
   color: var(--text);
+  border-radius: var(--radius-s);
 }
 
 /* عنوان الصفحة. زر الرجوع في الشريط العلوي، وهو ثابت */
@@ -516,8 +560,8 @@ h3 {
   display: flex;
   align-items: center;
   gap: var(--space-m);
-  padding: var(--space-m) 0;
   border-top: var(--line-thin);
+  padding: var(--space-m) var(--space-l);
 }
 
 .support-email-address {
@@ -542,6 +586,7 @@ h3 {
   font-family: var(--font-heading);
   font-size: var(--fs-label);
   font-weight: var(--fw-strong);
+  border-radius: var(--radius-s);
 }
 
 /* الدليل التعريفي */
@@ -582,8 +627,8 @@ h3 {
   width: 216px;
   height: 420px;
   padding: 10px;
-  border-radius: 14px;
   background: var(--text);
+  border-radius: 28px;
 }
 
 .tour-screen {
@@ -591,12 +636,14 @@ h3 {
   height: 100%;
   overflow: hidden;
   background: var(--bg);
+  border-radius: 19px;
 }
 
 .mock-line {
   width: 110px;
   height: 9px;
   background: var(--track);
+  border-radius: 999px;
 }
 
 .mock-line.is-short {
@@ -717,6 +764,7 @@ h3 {
 .tour-next,
 .tour-prev {
   flex: 1;
+  border-radius: var(--radius-s);
   min-height: 48px;
   font-size: var(--fs-label);
 }
@@ -753,18 +801,18 @@ h3 {
 }
 
 .settings-hint-top {
-  margin: 0 4px 12px;
+  margin: 0 0 12px;
 }
 
 .settings-input {
   display: block;
   width: 100%;
   min-height: 52px;
-  padding: var(--space-s) 0;
   border: 0;
   font-size: var(--fs-input);
   background: none;
   outline-offset: -2px;
+  padding: var(--space-s) var(--space-l);
 }
 
 .settings-input::placeholder {
@@ -773,12 +821,12 @@ h3 {
 
 .settings-link {
   width: 100%;
-  padding-inline: 0;
   border: 0;
   background: none;
   color: inherit;
   text-align: start;
   text-decoration: none;
+  padding-inline: var(--space-l);
 }
 
 .settings-link.pressable:active {
@@ -801,17 +849,17 @@ h3 {
 }
 
 .faq-item summary {
-  padding: var(--space-m) 0;
   font-family: var(--font-heading);
   font-size: var(--fs-label);
   font-weight: var(--fw-label);
   cursor: pointer;
+  padding: var(--space-m) var(--space-l);
 }
 
 .faq-item p {
   margin: 0;
-  padding: 0 0 var(--space-m);
   color: var(--text-muted);
+  padding: 0 var(--space-l) var(--space-m);
 }
 
 /* حول التطبيق */
@@ -833,6 +881,7 @@ h3 {
 .danger-button,
 .cancel-button {
   min-height: 48px;
+  border-radius: var(--radius-s);
   padding: 0 var(--space-l);
   font-family: var(--font-heading);
   font-size: var(--fs-label);
@@ -854,8 +903,9 @@ h3 {
 
 .wipe-confirm {
   padding: var(--space-l);
-  border: var(--line);
   background: var(--surface);
+  border: 0;
+  border-radius: var(--radius);
 }
 
 .wipe-confirm p {
@@ -981,16 +1031,13 @@ h3 {
   width: min(100%, 340px);
 }
 
-.settings-group {
-  border-block:var(--line-thin);
-}
-
 .settings-row {
   display: flex;
   align-items: center;
   gap: var(--space-m);
   min-height: 56px;
   padding-block: var(--space-s);
+  padding-inline: var(--space-l);
 }
 
 .settings-row-icon {
@@ -1165,7 +1212,7 @@ h3 {
 .tour-phone.is-laptop {
   width: 560px;
   height: 340px;
-  border-radius: 8px;
+  border-radius: 14px;
 }
 
 @media (max-height: 700px) {
@@ -1382,15 +1429,15 @@ button:active .state-icon-line {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  border-bottom: var(--line-ink);
-  background: none;
   color: var(--text-muted);
   font-size: var(--fs-label);
   text-align: start;
   cursor: pointer;
+  min-height: 50px;
+  padding: 0 var(--space-l);
+  border: var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
 }
 
 .write-line > button svg {
@@ -1411,8 +1458,9 @@ button:active .state-icon-line {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   padding: var(--space-xs) var(--bar-side) calc(var(--space-xs) + env(safe-area-inset-bottom));
   border-top: var(--line-thin);
-  background: var(--bg);
   overflow: clip;
+  background: var(--surface);
+  --icon-cut: var(--surface);
 }
 
 /* خارج الأدوات يقترب السهم والمتجر من الوسط بمقدار خانة، ويعودان إلى الطرفين عند فتح أداة */
@@ -1493,11 +1541,13 @@ button:active .state-icon-line {
   z-index: 9;
   width: 72px;
   max-height: calc(100% - var(--dock-top) - 77px - env(safe-area-inset-bottom));
-  border: var(--line);
-  background: var(--bg);
   visibility: hidden;
   clip-path: inset(100% 0 0 0);
   transition: clip-path var(--dur-slide) var(--ease-out), right var(--dur-slide) var(--ease-out), visibility 0s linear var(--dur-slide);
+  border: var(--line-thin);
+  border-radius: var(--radius);
+  background: var(--surface);
+  --icon-cut: var(--surface);
 }
 
 .tools-dock.in-tool {
@@ -1557,6 +1607,7 @@ button:active .state-icon-line {
 
 /* ===== صفحة أدواتي على اللابتوب ===== */
 .tools-grid {
+  padding: var(--space-m);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: var(--space-l) var(--space-s);
@@ -1577,6 +1628,7 @@ button:active .state-icon-line {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  border-radius: var(--radius-s);
 }
 
 .grid-tool .tool-tile {
@@ -1638,17 +1690,21 @@ button:active .state-icon-line {
 
 .mock-job {
   padding: 6px 10px;
-  border: var(--line);
   font-size: var(--fs-mock);
   text-align: start;
+  border: 0;
+  border-radius: 7px;
+  background: var(--surface);
 }
 
 .mock-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-block: 8px;
-  border-bottom: var(--line-thin);
+  --icon-cut: var(--surface);
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--surface);
 }
 
 .mock-box {
@@ -1695,8 +1751,10 @@ button:active .state-icon-line {
   width: 36px;
   margin-right: -18px;
   padding-block: 10px;
-  border: var(--line);
-  background: var(--bg);
+  border: var(--line-thin);
+  border-radius: 9px;
+  background: var(--surface);
+  --icon-cut: var(--surface);
 }
 
 .mock-arrow.is-open {
@@ -1713,18 +1771,20 @@ button:active .state-icon-line {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  background: var(--bg);
+  background: var(--surface);
+  --icon-cut: var(--surface);
 }
 
 .mock-write {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 0 14px 8px;
-  padding-bottom: 4px;
-  border-bottom: var(--line-ink);
   color: var(--text-muted);
   font-size: var(--fs-mock);
+  margin: 8px 10px 0;
+  padding: 5px 8px;
+  border: var(--line);
+  border-radius: 7px;
 }
 
 .mock-bar {
@@ -1810,7 +1870,6 @@ button:active .state-icon-line {
   .store-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-2xl);
   }
 }
 
@@ -1918,15 +1977,17 @@ button:active .state-icon-line {
     min-height: 42px;
     padding: 0 var(--space-m);
     border: 0;
+    border-radius: var(--radius-s);
     background: none;
     color: var(--text);
     text-align: start;
     cursor: pointer;
   }
 
-  /* المكان المفتوح: خط خردلي بجانبه */
+  /* المكان المفتوح على مساحة فاتحة */
   .side-link[aria-current='page'] {
-    box-shadow: inset -2px 0 0 var(--accent);
+    --icon-cut: var(--surface);
+    background: var(--surface);
     font-weight: var(--fw-strong);
   }
 
@@ -1974,7 +2035,6 @@ button:active .state-icon-line {
 
   .store-about {
     margin-top: var(--space-xl);
-    padding-top: var(--space-xl);
   }
 }
 

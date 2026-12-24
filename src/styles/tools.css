@@ -59,13 +59,14 @@ dd {
   font-size: var(--fs-label);
   text-align: center;
   font-weight: var(--fw-strong);
+  border-radius: var(--radius-s);
 }
 
 .btn.is-ghost {
   border-color:var(--edge);
-  background:none;
   color:var(--text);
   font-weight:var(--fw-label);
+  background: var(--surface);
 }
 
 .btn:disabled,
@@ -84,6 +85,7 @@ dd {
   border: 0;
   background: none;
   color: var(--text);
+  border-radius: var(--radius-s);
 }
 
 .icon-action.is-danger {
@@ -98,6 +100,13 @@ dd {
   padding: 0 var(--space-s);
   background: var(--surface-2);
   font-size: var(--fs-small);
+  border-radius: 6px;
+}
+
+/* العدد بجانب عنوان على خلفية الصفحة */
+.section-head .chip,
+.fold .chip {
+  background: var(--track);
 }
 
 .chip.is-accent {
@@ -155,8 +164,7 @@ dd {
   align-items:center;
   gap:var(--space-s);
   min-height:44px;
-  border-bottom:var(--line-thin);
-  margin-bottom:var(--space-s);
+  margin-bottom: var(--space-xs);
 }
 
 .section-head h2 {
@@ -169,10 +177,8 @@ dd {
 }
 
 .card {
-  padding:var(--space-l) 0;
   border:0;
-  border-top:var(--line-thin);
-  background:none;
+  padding: var(--space-l);
 }
 
 .card p {
@@ -182,6 +188,18 @@ dd {
 .card h2,
 .card h3 {
   font-size: var(--fs-label);
+}
+
+.list,
+.home-section-body {
+  padding: var(--space-xs) var(--space-l);
+}
+
+/* ما كان داخل مساحة لا يأخذ مساحة ثانية */
+:is(.card, .bucket, .hero-card, .home-section-body, .store-about) :is(.list, .stats, .bars, .ranks, .card, .empty, .calendar) {
+  padding: 0;
+  border-radius: 0;
+  background: none;
 }
 
 .item {
@@ -264,7 +282,7 @@ dd {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-s);
-  padding: var(--space-l) 0;
+  padding: var(--space-l);
 }
 
 .empty h2 {
@@ -281,13 +299,12 @@ dd {
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: var(--space-s) 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
   font-size: var(--fs-input);
   appearance: none;
-  border-bottom: var(--line-ink);
+  padding: var(--space-s) var(--space-m);
+  border: var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
 }
 
 .field::placeholder {
@@ -296,8 +313,8 @@ dd {
 }
 
 .field:focus {
-  outline:none;
-  border-bottom-color:var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
 }
 
 textarea.field {
@@ -359,6 +376,9 @@ textarea.field {
   display: inline-flex;
   align-items: stretch;
   border: var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  overflow: clip;
 }
 
 .stepper button {
@@ -416,10 +436,10 @@ textarea.field {
   max-width: 640px;
   max-height: calc(100dvh - 24px - env(safe-area-inset-top));
   overflow-y: auto;
-  border-top: var(--line-thick);
   background: var(--bg);
   outline: none;
   animation: sheet-up var(--dur-slide) var(--ease-out);
+  border-radius: 20px 20px 0 0;
 }
 
 @keyframes sheet-up {
@@ -476,6 +496,7 @@ textarea.field {
   display:grid;
   grid-template-columns:repeat(auto-fit, minmax(96px, 1fr));
   gap:var(--space-l) var(--space-m);
+  padding: var(--space-l);
 }
 
 /* أربعة أرقام: اثنان في كل سطر */
@@ -505,6 +526,8 @@ textarea.field {
 .progress {
   height:8px;
   background:var(--track);
+  border-radius: 999px;
+  overflow: clip;
 }
 
 .progress span {
@@ -517,6 +540,7 @@ textarea.field {
 .bars {
   display: flex;
   gap: var(--space-xs);
+  padding: var(--space-m) var(--space-l);
 }
 
 .bars li {
@@ -544,6 +568,7 @@ textarea.field {
 .bars-track span {
   width: 100%;
   background: var(--text);
+  border-radius: 5px 5px 0 0;
 }
 
 .bars-track span.is-highlight {
@@ -560,6 +585,7 @@ textarea.field {
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
+  padding: var(--space-l);
 }
 
 .ranks li {
@@ -576,6 +602,8 @@ textarea.field {
   grid-column: 1 / -1;
   height: 10px;
   background: var(--track);
+  border-radius: 999px;
+  overflow: clip;
 }
 
 .ranks-track span {
@@ -602,6 +630,7 @@ textarea.field {
   background: var(--text);
   color: var(--on-ink);
   animation: toast-in var(--dur-slide) var(--ease-out);
+  border-radius: var(--radius-s);
 }
 
 @keyframes toast-in {
@@ -641,6 +670,7 @@ textarea.field {
   border: var(--line-thick);
   background: var(--surface);
   animation: reminder-in var(--dur-slide) var(--ease-out);
+  border-radius: var(--radius);
 }
 
 @keyframes reminder-in {
@@ -707,6 +737,7 @@ textarea.field {
   border: var(--line-thick);
   background: var(--surface);
   text-align: center;
+  border-radius: var(--radius);
 }
 
 .alarm-card h2 {
@@ -816,6 +847,7 @@ textarea.field {
 .habit-scroll {
   overflow-x: auto;
   scrollbar-width: thin;
+  padding: var(--space-s) var(--space-m);
 }
 
 .habit-table th {
@@ -837,11 +869,11 @@ textarea.field {
   min-width: 96px;
   max-width: 180px;
   padding-inline: 0 var(--space-s);
-  background: var(--bg);
   font-size: var(--fs-body);
   font-weight: 400;
   text-align: start;
   white-space: normal;
+  background: var(--surface);
 }
 
 .habit-table td {
@@ -969,6 +1001,7 @@ textarea.field {
 .calendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: var(--space-s);
 }
 
 .calendar-name {
@@ -989,6 +1022,7 @@ textarea.field {
   border: 1px solid transparent;
   background: none;
   cursor: pointer;
+  border-radius: var(--radius-s);
 }
 
 .calendar-day.is-today {
@@ -1054,7 +1088,7 @@ textarea.field {
   .sheet {
     width: 560px;
     max-height: calc(100dvh - 48px);
-    border: var(--line-thick);
+    border-radius: 20px;
     animation-name: toast-in;
   }
 
@@ -1100,7 +1134,6 @@ textarea.field {
   align-items: center;
   gap: var(--space-m);
   padding: var(--space-m) var(--space-l);
-  background: var(--surface-2);
 }
 
 .notice p {
@@ -1158,11 +1191,12 @@ button.item {
   max-width: 100%;
   min-height: 44px;
   padding: var(--space-xs) var(--space-m);
-  border: var(--line);
-  background: none;
   overflow-wrap: anywhere;
   text-align: start;
   cursor: pointer;
+  border: var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
 }
 
 .tray-item span {
@@ -1177,14 +1211,11 @@ button.item {
   align-items: flex-start;
   gap: var(--space-m);
   margin: 0;
-  padding: var(--space-l) 0;
   overflow-wrap: anywhere;
-  border-block: var(--line-thin);
+  padding: var(--space-l);
 }
 
 .hero-card.is-accent {
-  padding:var(--space-l);
-  border:0;
   background:var(--highlight);
 }
 
@@ -1281,14 +1312,15 @@ button.item {
 /* ===== المهام الموزعة على أجزاء ===== */
 .buckets {
   display: grid;
-  gap: var(--space-xl) var(--space-l);
+  gap: var(--space-m);
 }
 
 .bucket {
   display:flex;
   flex-direction:column;
   min-width:0;
-  border-top:var(--line-ink);
+  padding-inline: var(--space-l);
+  border: 1px solid transparent;
 }
 
 .bucket.is-over {
@@ -1326,11 +1358,12 @@ button.item {
 }
 
 .bucket[data-tone='accent'] {
-  border-top-color:var(--accent);
+  border-color: var(--accent);
 }
 
 .bucket[data-tone='soft'] {
-  border-top-color:var(--divider);
+  border-color: var(--divider);
+  background: none;
 }
 
 .bucket ul {
@@ -1344,14 +1377,12 @@ button.item {
 /* المربعات الأربعة تبقى مربعات حتى في الجوال */
 .buckets.is-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
+  gap: var(--space-s);
 }
 
 .buckets.is-grid .bucket {
   min-height: 176px;
   padding-inline: var(--space-m);
-  border: var(--line-thin);
-  margin: 0 0 -1px -1px;
 }
 
 .buckets.is-grid .bucket[data-tone='accent'] .bucket-head h2 {
@@ -1430,6 +1461,9 @@ button.item {
 .item.is-active {
   padding-inline:var(--space-s);
   background:var(--highlight);
+  margin-inline: calc(-1 * var(--space-s));
+  width: auto;
+  border-radius: var(--radius-s);
 }
 
 .item.is-active .check.is-checked::before {
@@ -1443,6 +1477,7 @@ button.item {
 /* ===== تقسيم اليوم ===== */
 .day-grid {
   position: relative;
+  padding-block: var(--space-s);
 }
 
 .day-hour {
@@ -1478,6 +1513,7 @@ button.item {
   line-height: 1.7;
   text-align: start;
   cursor: pointer;
+  border-radius: 8px;
 }
 
 .day-block > * {
@@ -1552,10 +1588,11 @@ button.item {
   min-height: 44px;
   padding: 0 var(--space-l);
   border: var(--line);
-  background: none;
   color: var(--text-muted);
   font-size: var(--fs-label);
   cursor: pointer;
+  border-radius: var(--radius-s);
+  background: var(--surface);
 }
 
 .profile-tab[aria-pressed='true'] {
@@ -1589,10 +1626,11 @@ button.item {
   justify-content: center;
   min-height: 60px;
   padding: var(--space-s) var(--space-l);
-  border: var(--line);
-  background: none;
   text-align: start;
   cursor: pointer;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .choice strong {
@@ -1681,8 +1719,8 @@ button.item {
 .week-day {
   display: none;
   flex-direction: column;
-  gap: var(--space-m);
   min-width: 0;
+  gap: var(--space-s);
 }
 
 .week-day.is-selected {
@@ -1703,12 +1741,12 @@ button.item {
   display:flex;
   flex-direction:column;
   width:100%;
-  padding:var(--space-xs) 0 var(--space-s);
   border:0;
-  border-bottom:var(--line-thin);
-  background:none;
   text-align:start;
   overflow-wrap:anywhere;
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-s);
+  background: var(--surface);
 }
 
 .week-item span {
@@ -1738,7 +1776,6 @@ button.item {
 
 /* ===== العد التنازلي وجهات العمل ===== */
 .record-card.is-near {
-  padding-inline:var(--space-m);
   background:var(--highlight);
 }
 
@@ -1781,12 +1818,13 @@ a.tray-item {
 }
 
 .calc-keys button {
+  border-radius: var(--radius-s);
   display: grid;
   place-items: center;
   min-height: 56px;
   padding: 0;
   border: 0;
-  background: var(--surface-2);
+  background: var(--surface);
   font-family: var(--font-heading);
   font-size: var(--fs-section);
 }
@@ -1806,9 +1844,11 @@ a.tray-item {
 
 /* ===== قلم التظليل: للمهمة المتأخرة ===== */
 .marker {
-  background: linear-gradient(transparent 50%, var(--highlight) 50%, var(--highlight) 90%, transparent 90%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+  padding-inline: 4px;
+  border-radius: 5px;
+  background: var(--highlight);
 }
 
 /* ===== المهمة الجديدة ===== */
@@ -1847,25 +1887,33 @@ a.tray-item {
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-bottom: var(--line-thin);
   background: none;
-  color: var(--text-muted);
-  font-size: var(--fs-body);
-  font-weight: var(--fw-label);
   text-align: start;
   cursor: pointer;
+  color: var(--text);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-strong);
 }
 
 .home-section-body p {
-  margin: var(--space-s) 0 0;
+  margin: var(--space-s) 0;
 }
 
 .home-section-body li + li {
   border-top: var(--line-thin);
 }
 
-.home > .home-none {
-  margin-top: var(--space-s);
+.home-none {
+  width: 100%;
+}
+
+.home-none p {
+  margin: 0 0 var(--space-xl);
+  font-size: var(--fs-label);
+}
+
+.home-none h2 {
+  margin-bottom: var(--space-s);
   font-size: var(--fs-label);
 }
 
@@ -1878,7 +1926,7 @@ a.tray-item {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-m);
-  margin-top: var(--space-s);
+  margin-block: var(--space-s);
 }
 
 .home-line strong {

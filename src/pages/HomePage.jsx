@@ -79,7 +79,22 @@ export default function HomePage() {
             </EachProfile>
           ))}
       </div>
-      <p className="home-none">لا شيء عليك اليوم.</p>
+      {/* يوم بلا شيء: أدوات المستخدم أمامه بدل صفحة فارغة */}
+      <div className="home-none">
+        <p>لا شيء عليك اليوم.</p>
+        <h2>افتح أداة</h2>
+        <div className="store-list">
+          {enabledTools.slice(0, 6).map((tool) => (
+            <button type="button" className="store-row" key={tool.id} onClick={() => navigate(`/tool/${tool.id}`)}>
+              <ToolTile tool={tool} />
+              <span className="store-row-text">
+                <span className="store-row-name">{tool.name}</span>
+                <span className="store-row-description">{tool.description}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

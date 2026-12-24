@@ -1,24 +1,24 @@
 /* نظام تصميم ساعد: كل الألوان والأحجام والحركات هنا، وباقي التطبيق يقرأ منها فقط.
-   شكل «قلم التظليل»: ورقة سكرية وكتابة بالحبر، وفواصل رفيعة بدل البطاقات، والخردلي للمهم فقط. */
+   شكل «المساحات الفاتحة»: خلفية سكرية، وكل قسم على مساحة فاتحة بزوايا ناعمة، والخردلي للمهم فقط. */
 
 :root {
   color-scheme: light;
 
   /* الألوان */
-  --bg: #f8f5ee;
-  --surface: var(--bg);
-  --surface-2: color-mix(in srgb, var(--text) 5%, var(--bg));
+  --bg: #f1ede3;
+  --surface: #fffdf8; /* مساحة كل قسم */
+  --surface-2: color-mix(in srgb, var(--text) 6%, var(--surface));
   --text: #1d1b18;
   --text-muted: #645f56;
   --accent: #dba511;
   --on-accent: #1d1b18;
-  --highlight: #efca5c; /* قلم التظليل خلف الكتابة */
+  --highlight: #f8e3a4; /* قلم التظليل خلف الكتابة */
   --on-ink: var(--bg);
   --danger: #a32a20;
   --good: #1f7a4a;
   --hour: 64px;
-  --divider: #e0dacb;
-  --edge: color-mix(in srgb, var(--text) 55%, var(--bg));
+  --divider: #e6dfcf;
+  --edge: color-mix(in srgb, var(--text) 40%, var(--bg));
   --track: color-mix(in srgb, var(--text) 10%, var(--bg));
   --overlay: rgb(0 0 0 / 0.38);
 
@@ -36,12 +36,12 @@
   --icon-cut: var(--bg);
 
   /* الخط */
-  --font-heading: 'Samim', sans-serif;
-  --font-body: 'Samim', sans-serif;
-  --font-brand: 'Reem Kufi', 'Samim', sans-serif;
+  --font-heading: 'IBM Plex Sans Arabic', sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', sans-serif;
+  --font-brand: 'Reem Kufi', 'IBM Plex Sans Arabic', sans-serif;
   --fw-label: 400;
-  --fw-title: 700;
-  --fw-strong: 700;
+  --fw-title: 600;
+  --fw-strong: 600;
 
   --fs-brand: 1.5625rem; /* اسم «ساعد» */
   --fs-display: 1.875rem; /* اسم اليوم والأرقام الكبيرة */
@@ -70,8 +70,10 @@
   --space-2xl: 40px;
   --page-gutter: 20px;
 
-  /* كل الزوايا حادة، إلا الدوائر ومربع الإنجاز */
-  --radius-check: 3px;
+  /* الزوايا: للمساحات والنوافذ، ثم للأزرار والحقول، ثم لمربع الإنجاز */
+  --radius: 14px;
+  --radius-s: 10px;
+  --radius-check: 6px;
 
   /* مفتاح التشغيل */
   --switch-on: #1f7a4a;
@@ -100,13 +102,14 @@
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #191714;
+  --bg: #171512;
+  --surface: #2b2721;
   --text: #f1ecdf;
   --text-muted: #aaa294;
   --highlight: #73560a;
   --danger: #f29a8c;
   --good: #7fcf9f;
-  --divider: #37332b;
+  --divider: #423d33;
   --overlay: rgb(0 0 0 / 0.6);
 }
 
