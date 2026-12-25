@@ -24,7 +24,8 @@
 //   today       اختياري: true إذا كان ملخصها مما يخص اليوم، فيظهر في الرئيسية
 //   useHeadline اختياري: خطاف يعيد أهم معلومة في الأداة { big, note } لكتلة عنوانها، أو null (انظر components/Headline.jsx)
 //   todayCount  اختياري: (data, today) => [العدد، الكلمة من WORDS] لسطر «عندك…» في الرئيسية. والمهام تُعد وحدها
-//   upcoming    اختياري: (data, today) => [{ id, day, time, title, note }] ما له موعد بعد اليوم، ويظهر في الرئيسية على اللابتوب (انظر components/Upcoming.jsx)
+//   upcoming    اختياري: (data, today) => [{ id, day, time, title, note }] ما له موعد بعد اليوم (انظر components/Upcoming.jsx، ولا يُعرض في الرئيسية الآن)
+//   money       اختياري: (data, today) => [{ label, value }] أسطر المال في الرئيسية على اللابتوب (انظر components/WorkSide.jsx)
 //   alerts      اختياري: (data, now, store) تعيد التذكيرات التي حان وقتها، ويعرضها components/Reminders.jsx
 //   tick        اختياري: (store, now) تُستدعى كل ثوانٍ والتطبيق مفتوح، مثل انتهاء جلسة التركيز
 //   Background  اختياري: مكوّن دون شكل يعمل ما دامت الأداة مضافة، مثل صوت التركيز

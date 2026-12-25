@@ -1,6 +1,6 @@
 import { addMonths, monthKey } from '../../core/dates.js'
 import { newId } from '../../core/toolData.js'
-import { parseNumber } from '../../core/words.js'
+import { formatNumber, parseNumber } from '../../core/words.js'
 
 export const DATA = {
   key: 'tool:expenses',
@@ -38,6 +38,17 @@ export const forProject = ({ items, currency }, id) => {
 }
 
 export const inMonth = (items, month) => items.filter((item) => monthKey(item.day) === monthKey(month))
+
+// لعمود الرئيسية على اللابتوب (انظر components/WorkSide.jsx). ما كان صفراً لا يظهر
+export const money = ({ items, currency }, today) => {
+  const month = inMonth(items, today)
+  return [
+    ['دخلك هذا الشهر', sum(earnedIn(month))],
+    ['صرفت هذا الشهر', sum(spentIn(month))],
+  ]
+    .filter(([, amount]) => amount > 0)
+    .map(([label, amount]) => ({ label, value: `${formatNumber(amount)} ${currency}` }))
+}
 
 export function byCategory(items) {
   const names = [...new Set(items.map((item) => item.category))]

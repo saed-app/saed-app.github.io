@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, forProject, nextDays } from './logic.js'
+import { alerts, DATA, forProject, money, nextDays } from './logic.js'
 import { Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
 
 function DuesLine(props) {
@@ -30,6 +30,7 @@ export default {
   Stats,
   Home,
   upcoming: nextDays,
+  money,
   todayCount,
   useHeadline,
   supportsAdd: true,

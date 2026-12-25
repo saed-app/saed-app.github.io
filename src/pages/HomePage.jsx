@@ -14,7 +14,7 @@ import { useIsLaptop } from '../core/viewport.js'
 import { countOf, WORDS } from '../core/words.js'
 import Starter from '../components/Starter.jsx'
 import ToolTile from '../components/ToolTile.jsx'
-import Upcoming from '../components/Upcoming.jsx'
+import WorkSide from '../components/WorkSide.jsx'
 
 // ما على المستخدم اليوم في سطر واحد: «عندك 3 مهام وموعد واحد ودفعتان».
 // tasks عدد المهام من كل الأدوات، والبقية من todayCount في ملف كل أداة: [العدد، الكلمة من WORDS]
@@ -48,7 +48,6 @@ export default function HomePage({ onOpenSettings }) {
   const tasks = new Set(Object.values(all).flatMap((ids) => ids.split(' ')).filter(Boolean)).size
   const line = useTodayLine(enabledTools, tasks, today)
   const isEmpty = enabledTools.length === 0
-  const dated = enabledTools.filter((tool) => tool.upcoming)
   const trimmedName = name.trim()
   const greeting = trimmedName ? `أهلاً يا ${trimmedName}` : 'أهلاً بك'
 
@@ -133,8 +132,8 @@ export default function HomePage({ onOpenSettings }) {
             </div>
           </div>
         </div>
-        {/* على اللابتوب: الأيام القادمة بجانب اليوم */}
-        {isLaptop && dated.length > 0 && <Upcoming tools={dated} />}
+        {/* على اللابتوب: المشاريع والمال بجانب اليوم */}
+        {isLaptop && <WorkSide tools={enabledTools} />}
       </div>
     </div>
   )

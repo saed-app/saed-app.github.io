@@ -1846,13 +1846,23 @@ a.tray-item {
   width: 100%;
 }
 
-.side-column > h2 {
+.side-column > h2,
+.side-group > h2 {
   margin-bottom: var(--space-s);
   color: var(--section-title);
   font-size: var(--fs-section);
 }
 
-.side-column > p {
+.side-group + .side-group {
+  margin-top: var(--space-2xl);
+}
+
+.side-group li + li {
+  border-top: var(--line-thin);
+}
+
+.side-column > p,
+.side-group > p {
   margin: var(--space-s) 0 0;
 }
 
@@ -1885,6 +1895,21 @@ a.tray-item {
   color: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+.next-row strong {
+  font-weight: var(--fw-strong);
+}
+
+/* شريط التقدم تحت اسم المشروع */
+.project-row {
+  flex-wrap: wrap;
+  row-gap: var(--space-xs);
+}
+
+.project-row .progress {
+  flex-basis: 100%;
+  height: 4px;
 }
 
 .drop-section.is-over {
@@ -2014,6 +2039,11 @@ a.tray-item {
 }
 
 .home:has(.home-section > .home-section-body > :not(p.muted)) .home-none {
+  display: none;
+}
+
+/* أدواته ظاهرة في عمود اللابتوب، فلا تتكرر هنا */
+.home:has(.side-group.is-tools) .home-none :is(h2, .store-list) {
   display: none;
 }
 

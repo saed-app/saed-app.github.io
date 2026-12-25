@@ -60,6 +60,16 @@ export const forProject = ({ items }, id) => ({
     .map((item) => ({ id: item.id, title: `${item.kind === 'in' ? 'لك' : 'عليك'}: ${item.who}${leftOf(item) ? '' : '، اكتمل'}`, day: item.day, amount: leftOf(item) || item.amount })),
 })
 
+// لعمود الرئيسية على اللابتوب (انظر components/WorkSide.jsx). ما كان صفراً لا يظهر
+export const money = ({ items, currency }, today) =>
+  [
+    ['دفعات وصلتك هذا الشهر', paidInMonth(items, 'in', today)],
+    ['بقي لك', totalLeft(items, 'in')],
+    ['بقي عليك', totalLeft(items, 'out')],
+  ]
+    .filter(([, amount]) => amount > 0)
+    .map(([label, amount]) => ({ label, value: `${formatNumber(amount)} ${currency}` }))
+
 // للأيام القادمة في الرئيسية على اللابتوب (انظر components/Upcoming.jsx)
 export const nextDays = ({ items, currency }, today) =>
   openDues(items)
