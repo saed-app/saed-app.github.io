@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useEnabledTools } from '../core/enabledTools.jsx'
 import { notifier } from '../core/notifier.js'
+import { isPhoneApp } from '../core/phone.js'
 import { profileData, profilesOf, profileStore, selectProfile, useSavedProfiles } from '../core/profiles.js'
 import { useSettings } from '../core/settings.jsx'
 import { toolStore, useInterval } from '../core/toolData.js'
@@ -65,6 +66,9 @@ export function dismiss(alerts) {
   })
 }
 
+// في تطبيق الجوال والمستخدم خارجه يكفي إشعار الجوال وصوته، فلا يتكرر الصوت
+const phoneRings = () => isPhoneApp() && document.hidden
+
 const snooze = (alert) =>
   alertStore().update(({ snoozed }) => ({ snoozed: { ...snoozed, [alert.id]: Date.now() + SNOOZE_MS } }))
 
@@ -109,12 +113,12 @@ export default function Reminders() {
     const fresh = due.filter((alert) => !known.current.has(alert.id))
     known.current = new Set(due.map((alert) => alert.id))
     if (fresh.length === 0) return
-    if (sounds && fresh.some((alert) => alert.kind !== 'alarm')) notifier.playSound('drops')
+    if (sounds && !phoneRings() && fresh.some((alert) => alert.kind !== 'alarm')) notifier.playSound('drops')
     if (notifications && document.hidden) fresh.forEach((alert) => notifier.notify(alert.title, alert.text))
   }, [due, sounds, notifications])
 
   useEffect(() => {
-    if (!alarmId || !sounds) return undefined
+    if (!alarmId || !sounds || phoneRings()) return undefined
     notifier.startAlarm(alarmSound)
     return () => notifier.stopAlarm()
   }, [alarmId, alarmSound, sounds])

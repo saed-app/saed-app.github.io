@@ -163,6 +163,42 @@ describe('داخل تطبيق الجوال', () => {
     await waitFor(() => expect(schedule).toHaveBeenCalledWith([], { sound: true }))
   })
 
+  it('يشرح إذن الوقت الدقيق مرة واحدة، ولا يفتح إعدادات الجوال إلا بضغطة', async () => {
+    vi.spyOn(phone, 'exactTiming').mockResolvedValue('denied')
+    const ask = vi.spyOn(phone, 'requestExactTiming').mockResolvedValue()
+    save('tool:reminders', { items: [reminder] })
+    await renderApp({ tools: ['reminders'] })
+    expect(await screen.findByRole('dialog', { name: 'تذكيرات في وقتها بالضبط' })).toBeTruthy()
+    await waitFor(() => expect(schedule).toHaveBeenCalled())
+    expect(ask).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'افتح الإعدادات' }))
+    expect(ask).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('dialog', { name: 'تذكيرات في وقتها بالضبط' })).toBeNull()
+    await waitFor(() => expect(readSaved('settings').exactAsked).toBe(true))
+    await act(async () => new Promise((done) => setTimeout(done, 500)))
+    expect(screen.queryByRole('dialog', { name: 'تذكيرات في وقتها بالضبط' })).toBeNull()
+  })
+
+  it('من رفض الوقت الدقيق يجده في صفحة الصوت والإشعارات', async () => {
+    permission = 'granted'
+    vi.spyOn(phone, 'exactTiming').mockResolvedValue('denied')
+    const ask = vi.spyOn(phone, 'requestExactTiming').mockResolvedValue()
+    await renderApp({ ui: <SoundPage /> })
+    fireEvent.click(await screen.findByRole('button', { name: 'اسمح بالوقت الدقيق' }))
+    expect(ask).toHaveBeenCalledTimes(1)
+  })
+
+  it('من رفض الإشعارات لا يُجدول له شيء ولا يُسأل عن الوقت الدقيق', async () => {
+    permission = 'denied'
+    const exact = vi.spyOn(phone, 'exactTiming').mockResolvedValue('denied')
+    save('tool:reminders', { items: [reminder] })
+    await renderApp({ tools: ['reminders'] })
+    await waitFor(() => expect(phone.permission).toHaveBeenCalled())
+    await act(async () => new Promise((done) => setTimeout(done, 50)))
+    expect(schedule).not.toHaveBeenCalled()
+    expect(exact).not.toHaveBeenCalled()
+  })
+
   it('صفحة الصوت والإشعارات تتكلم عن الجوال', async () => {
     permission = 'denied'
     await renderApp({ ui: <SoundPage /> })

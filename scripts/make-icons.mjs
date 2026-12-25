@@ -34,5 +34,21 @@ for (const icon of ICONS) {
   console.log(`public/icons/${icon.file}`)
 }
 
+// أيقونات أندرويد رسوم متجهة. الجوال يقص أطراف أيقونة التطبيق بشكله، فالشعار فيها أصغر.
+// وأيقونة الإشعار بيضاء، والجوال يلوّنها
+const circlePath = (cx, cy, r) => `M${cx - r},${cy}a${r},${r} 0,1 0,${2 * r} 0a${r},${r} 0,1 0,${-2 * r} 0`
+const androidVector = (size, scale, dot, line) => `<?xml version="1.0" encoding="utf-8"?>
+<!-- يصنعه scripts/make-icons.mjs فلا تعدّله هنا -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="${size}dp" android:height="${size}dp" android:viewportWidth="100" android:viewportHeight="100">
+    <group android:pivotX="50" android:pivotY="50" android:scaleX="${scale}" android:scaleY="${scale}">
+        <path android:fillColor="${dot}" android:pathData="${circlePath(25, 53, 14)}" />
+        <path android:strokeColor="${line}" android:strokeWidth="22" android:strokeLineCap="round" android:pathData="M47,74L78,26" />
+    </group>
+</vector>
+`
+const ANDROID = 'android/app/src/main/res/drawable'
+await writeFile(`${ANDROID}/ic_launcher_foreground.xml`, androidVector(108, 0.48, '#FFFDF8', '#1D1B18'))
+await writeFile(`${ANDROID}/ic_stat_saed.xml`, androidVector(24, 1, '#FFFFFF', '#FFFFFF'))
+
 // أيقونة تطبيق iPhone: مربعة كاملة بلا شفافية، والجوال يدوّر زواياها
 await sharp('public/icons/pwa-1024.png').removeAlpha().png().toFile('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addDays, toDay } from '../core/dates.js'
 import { useEnabledTools } from '../core/enabledTools.jsx'
@@ -6,6 +6,7 @@ import { isPhoneApp, phone } from '../core/phone.js'
 import { profileStore, selectProfile, useSavedProfiles } from '../core/profiles.js'
 import { useSettings } from '../core/settings.jsx'
 import { alerting, alertStore, dismiss, inProfile } from './Reminders.jsx'
+import { Button, Sheet } from './ui.jsx'
 
 // iPhone يحفظ 64 إشعاراً قادماً لكل تطبيق، فنجدول الأقرب ونترك هامشاً
 const MAX_ALERTS = 60
@@ -55,7 +56,8 @@ export function collectComing(tools, now) {
 
 function PhoneScheduler() {
   const { enabledTools } = useEnabledTools()
-  const { sounds, notifications, numerals, homeDate } = useSettings()
+  const { sounds, notifications, numerals, homeDate, exactAsked, updateSettings } = useSettings()
+  const [askExact, setAskExact] = useState(false)
   const [savedProfiles] = useSavedProfiles()
   const navigate = useNavigate()
   const last = useRef(null)
@@ -71,14 +73,20 @@ function PhoneScheduler() {
     queue.current = queue.current
       .then(async () => {
         // نطلب الإذن عند أول تذكير، فيفهم المستخدم سبب الطلب
-        if (list.length && (await phone.permission()) === 'default') await phone.requestPermission()
+        if (list.length) {
+          let permission = await phone.permission()
+          if (permission === 'default') permission = await phone.requestPermission()
+          if (permission !== 'granted') return
+          // نشرح سبب إذن الوقت الدقيق مرة واحدة، ثم يبقى في صفحة الصوت والإشعارات
+          if (!exactAsked && (await phone.exactTiming()) !== 'granted') setAskExact(true)
+        }
         await phone.schedule(list, { sound: sounds })
       })
       .catch((error) => {
         last.current = null
         console.warn('تعذرت جدولة التذكيرات', error)
       })
-  }, [enabledTools, notifications, sounds, numerals, homeDate])
+  }, [enabledTools, notifications, sounds, numerals, homeDate, exactAsked])
 
   useEffect(() => {
     let timer
@@ -110,6 +118,14 @@ function PhoneScheduler() {
     phone.clearDelivered().catch(() => {})
   }, [])
 
+  useEffect(
+    () =>
+      phone.onArrive(() => {
+        if (!document.hidden) phone.clearDelivered().catch(() => {})
+      }),
+    [],
+  )
+
   // الضغط على الإشعار مثل «افتح» في التذكير داخل التطبيق
   useEffect(
     () =>
@@ -121,7 +137,31 @@ function PhoneScheduler() {
     [navigate],
   )
 
-  return null
+  if (!askExact) return null
+  const close = () => {
+    setAskExact(false)
+    updateSettings({ exactAsked: true })
+  }
+  return (
+    <Sheet title="تذكيرات في وقتها بالضبط" onClose={close}>
+      <div className="form-body">
+        <p>قد يؤخر جوالك التذكيرات ليوفر البطارية. افتح الإعدادات واسمح لساعد بالمنبهات والتذكيرات.</p>
+      </div>
+      <footer className="form-actions">
+        <Button
+          onClick={() => {
+            close()
+            phone.requestExactTiming().catch(() => {})
+          }}
+        >
+          افتح الإعدادات
+        </Button>
+        <Button kind="ghost" onClick={close}>
+          ليس الآن
+        </Button>
+      </footer>
+    </Sheet>
+  )
 }
 
 // في تطبيق الجوال فقط: يعطي الجوال التذكيرات القادمة ليطلقها في وقتها والتطبيق مغلق

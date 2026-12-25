@@ -5,7 +5,9 @@
   "backgroundColor": "#fbf9f4",
   "plugins": {
     "LocalNotifications": {
-      "presentationOptions": []
+      "presentationOptions": [],
+      "smallIcon": "ic_stat_saed",
+      "iconColor": "#1d1b18"
     }
   }
 }
