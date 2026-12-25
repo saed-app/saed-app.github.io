@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, Home, Page, Settings, Stats, todayCount, useHeadline, nextDays } from './views.jsx'
+import { alerts, alertTimes, DATA, Home, Page, Settings, Stats, todayCount, useHeadline, nextDays } from './views.jsx'
 
 function ContactsLine(props) {
   return (
@@ -32,6 +32,7 @@ export default {
   addLabel: 'أضف شخصاً',
   today: true,
   alerts,
+  alertTimes,
   wide: true,
   group: 'flow',
   order: 15,

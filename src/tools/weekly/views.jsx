@@ -4,6 +4,7 @@ import Toggle from '../../components/Toggle.jsx'
 import { ToolSetting } from '../../components/ToolSettings.jsx'
 import { Button, Check, Field, IconAction, Section, Stats as StatTiles, TextArea, WeekdayPicker } from '../../components/ui.jsx'
 import { addDays, atTime, startOfWeek, useDates, weekdayName, weekdayOf } from '../../core/dates.js'
+import { isPhoneApp } from '../../core/phone.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { useToolData } from '../../core/toolData.js'
 import { DATA as TASKS, groupTasks } from '../tasks/logic.js'
@@ -25,6 +26,9 @@ const QUESTIONS = [
   { id: 'next', label: 'أهم ثلاثة أشياء للأسبوع القادم' },
 ]
 const BLANK = { steps: [], went: '', stuck: '', learned: '', next: '', doneAt: null }
+
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ time }, days) => days.map((day) => atTime(day, time))
 
 export function alerts({ remind, day, time, weeks, setAt }, now) {
   if (!remind) return []
@@ -86,7 +90,7 @@ export function Settings() {
   const change = (patch) => update({ ...patch, setAt: Date.now() })
   return (
     <>
-      <ToolSetting label="ذكّرني كل أسبوع" hint="وساعد مفتوح"><Toggle label="ذكّرني كل أسبوع" checked={data.remind} onChange={(remind) => change({ remind })} /></ToolSetting>
+      <ToolSetting label="ذكّرني كل أسبوع" hint={isPhoneApp() ? undefined : 'وساعد مفتوح'}><Toggle label="ذكّرني كل أسبوع" checked={data.remind} onChange={(remind) => change({ remind })} /></ToolSetting>
       {data.remind && (
         <>
           <ToolSetting label="يوم المراجعة" hint={weekdayName(data.day)}>

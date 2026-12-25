@@ -15,6 +15,9 @@ export const askAgain = (items, id, today, days) =>
 
 export const openItems = (items) => items.filter((item) => !item.doneDay).sort((a, b) => a.day.localeCompare(b.day))
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ items, time }) => openItems(items).map((item) => atTime(item.day, time))
+
 export function alerts({ items, time }, now) {
   return openItems(items)
     .map((item) => ({ item, at: atTime(item.day, time) }))

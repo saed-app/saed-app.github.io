@@ -6,6 +6,7 @@ import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Bars, Button, Check, Empty, Field, FormSheet, IconAction, MonthNav, Progress, Ranks, Section, Stats as StatTiles, TextInput, WeekdayPicker } from '../../components/ui.jsx'
 import { addDays, firstOfMonth, formatTime, formatWeekday, monthDays, startOfWeek, useDates, weekdayLetter, weekdayOf, weekOf } from '../../core/dates.js'
 import { notifier, SOUND_OPTIONS } from '../../core/notifier.js'
+import { isPhoneApp } from '../../core/phone.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { removeWithUndo, useDraft, useToolData } from '../../core/toolData.js'
 import { useIsLaptop } from '../../core/viewport.js'
@@ -137,7 +138,7 @@ export function Page() {
               {draft.time && <input type="time" className="field" aria-label="وقت المنبه" value={draft.time} onChange={(event) => event.target.value && patch({ time: event.target.value })} />}
               <Toggle label="منبه" checked={Boolean(draft.time)} onChange={(on) => patch({ time: on ? '07:00' : null })} />
             </div>
-            {draft.time && <span className="form-hint">يرن وساعد مفتوح.</span>}
+            {draft.time && <span className="form-hint">{isPhoneApp() ? 'يرن وساعد مفتوح، ويصلك إشعار وهو مغلق.' : 'يرن وساعد مفتوح.'}</span>}
           </div>
         </FormSheet>
       )}

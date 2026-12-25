@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, forProject, money, nextDays } from './logic.js'
+import { alerts, alertTimes, DATA, forProject, money, nextDays } from './logic.js'
 import { Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
 
 function DuesLine(props) {
@@ -37,6 +37,7 @@ export default {
   addLabel: 'أضف مبلغاً لك أو عليك',
   today: true,
   alerts,
+  alertTimes,
   wide: true,
   group: 'flow',
   order: 17,

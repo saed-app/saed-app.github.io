@@ -43,6 +43,9 @@ export function byPerson(items, kind) {
   return [...totals].map(([label, value]) => ({ key: label, label, value })).sort((a, b) => b.value - a.value)
 }
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ items }) => openDues(items).filter((item) => item.day).map((item) => atTime(item.day, '09:00'))
+
 export function alerts({ items, currency, remind }, now) {
   if (!remind) return []
   return openDues(items)

@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.saedapp.saed",
+  "appName": "ساعد",
+  "webDir": "dist",
+  "backgroundColor": "#fbf9f4",
+  "plugins": {
+    "LocalNotifications": {
+      "presentationOptions": []
+    }
+  }
+}

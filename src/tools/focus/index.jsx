@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, forProject, tick } from './logic.js'
+import { alerts, alertTimes, DATA, forProject, tick } from './logic.js'
 import { Background, Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function FocusLine(props) {
@@ -34,6 +34,7 @@ export default {
   supportsAdd: true,
   today: true,
   alerts,
+  alertTimes,
   tick,
   group: 'basics',
   order: 6,

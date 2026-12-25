@@ -27,6 +27,7 @@
 //   upcoming    اختياري: (data, today) => [{ id, day, time, title, note }] ما له موعد بعد اليوم (انظر components/Upcoming.jsx، ولا يُعرض في الرئيسية الآن)
 //   money       اختياري: (data, today) => [{ label, value }] أسطر المال في الرئيسية على اللابتوب (انظر components/WorkSide.jsx)
 //   alerts      اختياري: (data, now, store) تعيد التذكيرات التي حان وقتها، ويعرضها components/Reminders.jsx
+//   alertTimes  لازم مع alerts: (data, أيام الشهر القادم) تعيد أوقات تذكيراتها، ليجدولها الجوال فتصل والتطبيق مغلق (انظر components/PhoneAlerts.jsx)
 //   tick        اختياري: (store, now) تُستدعى كل ثوانٍ والتطبيق مفتوح، مثل انتهاء جلسة التركيز
 //   Background  اختياري: مكوّن دون شكل يعمل ما دامت الأداة مضافة، مثل صوت التركيز
 //   wide        اختياري: true إذا كانت الأداة تملأ عرض اللابتوب بنفسها. ومن دونه يظهر تقريرها بجانبها هناك

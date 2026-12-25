@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MailIcon } from '../components/Icons.jsx'
 import { SUPPORT_EMAIL } from '../config.js'
+import { isPhoneApp } from '../core/phone.js'
 
 const FAQ = [
   {
@@ -18,10 +19,12 @@ const FAQ = [
   {
     question: 'أين تُحفظ بياناتي؟',
     answer: 'على جهازك فقط. وإن مسحت بيانات المتصفح مُسحت معها.',
+    phoneAnswer: 'على جوالك فقط. وإن حذفت التطبيق حُذفت معه.',
   },
   {
     question: 'هل تصلني التذكيرات وساعد مغلق؟',
     answer: 'لا، تعمل وهو مفتوح فقط. وما فاتك تجده عند فتحه.',
+    phoneAnswer: 'نعم، إذا سمحت بالإشعارات. وافتح ساعد مرة كل أسبوع على الأقل، حتى تتجدد التذكيرات المتكررة.',
   },
   {
     question: 'نسيت رمز القفل، ماذا أفعل؟',
@@ -64,7 +67,7 @@ export default function SupportPage() {
           {FAQ.map((item) => (
             <details className="faq-item" key={item.question}>
               <summary>{item.question}</summary>
-              <p>{item.answer}</p>
+              <p>{(isPhoneApp() && item.phoneAnswer) || item.answer}</p>
             </details>
           ))}
         </div>

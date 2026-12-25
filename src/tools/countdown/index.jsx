@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, Home, Page, Settings, Stats, useHeadline } from './views.jsx'
+import { alerts, alertTimes, DATA, Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function CountdownLine(props) {
   return (
@@ -30,6 +30,7 @@ export default {
   addLabel: 'أضف موعداً مهماً',
   today: true,
   alerts,
+  alertTimes,
   wide: true,
   group: 'time',
   order: 13,

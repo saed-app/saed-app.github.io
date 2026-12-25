@@ -1,5 +1,7 @@
-// واجهة الصوت والإشعارات والمنبه. كل التطبيق يستدعي notifier فقط،
-// فعند التحول إلى تطبيق حقيقي (Capacitor) نستبدل ما في هذا الملف بتنفيذ أصلي يعمل والتطبيق مغلق.
+import { isPhoneApp, phone } from './phone.js'
+
+// واجهة الصوت والإشعارات والمنبه والتطبيق مفتوح.
+// أما التذكيرات التي تصل وهو مغلق ففي تطبيق الجوال فقط، من components/PhoneAlerts.jsx و core/phone.js.
 // الأصوات مولّدة بالكود، فلا ملفات صوت ولا حقوق لأحد.
 
 // كل نغمة: [التردد، وقت البداية بالثواني، المدة]
@@ -66,7 +68,11 @@ export const notifier = {
   // granted أو denied أو default أو unsupported
   permission: () => ('Notification' in window ? Notification.permission : 'unsupported'),
 
+  // الإذن الحالي، ومن الجوال نفسه داخل تطبيق الجوال
+  currentPermission: async () => (isPhoneApp() ? phone.permission() : notifier.permission()),
+
   async requestPermission() {
+    if (isPhoneApp()) return phone.requestPermission()
     if (!('Notification' in window)) return 'unsupported'
     return Notification.permission === 'default' ? Notification.requestPermission() : Notification.permission
   },

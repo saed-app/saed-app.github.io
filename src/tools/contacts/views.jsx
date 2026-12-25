@@ -24,6 +24,9 @@ const stageName = (stage) => STAGES.find((item) => item.value === stage)?.label
 export const phoneLink = (phone) => `tel:${phone.replace(/[٠-٩]/g, (digit) => digit.charCodeAt(0) - 0x660).replace(/[^\d+]/g, '')}`
 export const followUps = (items, today) => items.filter((item) => item.next && item.next <= today).sort((a, b) => a.next.localeCompare(b.next))
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ items }) => items.filter((item) => item.next).map((item) => atTime(item.next, '09:00'))
+
 export const alerts = ({ items }, now) =>
   items
     .filter((item) => item.next)

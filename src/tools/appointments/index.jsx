@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, nextDays } from './logic.js'
+import { alerts, alertTimes, DATA, nextDays } from './logic.js'
 import { Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
 
 function AppointmentsLine(props) {
@@ -38,6 +38,7 @@ export default {
   addLabel: 'موعد جديد',
   today: true,
   alerts,
+  alertTimes,
   wide: true,
   group: 'basics',
   order: 3,

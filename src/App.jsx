@@ -6,6 +6,7 @@ import BottomBar from './components/BottomBar.jsx'
 import AddLine, { useAddLabel } from './components/AddLine.jsx'
 import SettingsScreen from './components/SettingsScreen.jsx'
 import SideNav from './components/SideNav.jsx'
+import PhoneAlerts from './components/PhoneAlerts.jsx'
 import Reminders from './components/Reminders.jsx'
 import ToastHost from './components/Toast.jsx'
 import Tour from './components/Tour.jsx'
@@ -121,6 +122,7 @@ export default function App() {
         </button>
       )}
       {!tourOpen && <Reminders />}
+      <PhoneAlerts />
       {enabledTools.map((tool) => tool.Background && <EachProfile key={tool.id} tool={tool}>{() => <tool.Background />}</EachProfile>)}
       <ToastHost />
       {tourOpen && <Tour onClose={closeTour} />}

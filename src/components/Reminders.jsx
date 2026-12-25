@@ -16,15 +16,23 @@ const KEEP_MS = 40 * 24 * 60 * 60 * 1000
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
 const NOTHING = { seen: {}, snoozed: {} }
 
-const alertStore = () => toolStore('alerts', NOTHING)
+export const alertStore = () => toolStore('alerts', NOTHING)
 
 // تذكيرات كل الأوضاع تصل، لا المفتوح وحده
-const alerting = (tools) =>
+export const alerting = (tools) =>
   tools.flatMap((tool) => {
     if (!tool.alerts) return []
     const profiles = profilesOf(profileStore().value, tool.id)
     return (tool.shared ? profiles.slice(0, 1) : profiles).map((profile) => ({ tool, profiles, profile: profile.id, store: profileData(tool, profile.id) }))
   })
+
+// رقم التذكير يحمل وضعه، ونصه يبدأ باسم الوضع إذا كان للأداة أكثر من وضع
+export function inProfile(found, tool, profile, profiles) {
+  const alert = { profile, ...found, tool }
+  if (profile) alert.id = `${profile}:${found.id}`
+  if (profiles.length > 1) alert.text = `${(profiles.find((item) => item.id === alert.profile) ?? profiles[0]).name}: ${found.text}`
+  return alert
+}
 
 // يجمع ما حان وقته من كل الأدوات المضافة. الأداة تعرّف alerts(data, now, store) وتعيد [{ id, at, title, text, kind }]
 export function collectDue(tools, now) {
@@ -35,9 +43,7 @@ export function collectDue(tools, now) {
     if (!store.ready) continue
     tool.tick?.(store, now)
     for (const found of tool.alerts(store.value, now, store)) {
-      const alert = { profile, ...found, tool }
-      if (profile) alert.id = `${profile}:${found.id}`
-      if (profiles.length > 1) alert.text = `${(profiles.find((item) => item.id === alert.profile) ?? profiles[0]).name}: ${found.text}`
+      const alert = inProfile(found, tool, profile, profiles)
       if (alert.at < now - MAX_AGE_MS) continue
       if (state.value.seen[alert.id] || (state.value.snoozed[alert.id] ?? alert.at) > now) continue
       due.push(alert)
@@ -46,7 +52,7 @@ export function collectDue(tools, now) {
   return due.sort((a, b) => a.at - b.at)
 }
 
-function dismiss(alerts) {
+export function dismiss(alerts) {
   const now = Date.now()
   alertStore().update(({ seen, snoozed }) => {
     const fresh = Object.fromEntries(Object.entries(seen).filter(([, time]) => now - time < KEEP_MS))
@@ -62,7 +68,8 @@ function dismiss(alerts) {
 const snooze = (alert) =>
   alertStore().update(({ snoozed }) => ({ snoozed: { ...snoozed, [alert.id]: Date.now() + SNOOZE_MS } }))
 
-// التذكيرات تعمل والتطبيق مفتوح. وما فات وهو مغلق يظهر عند فتحه
+// التذكيرات تعمل والتطبيق مفتوح. وما فات وهو مغلق يظهر عند فتحه.
+// وفي تطبيق الجوال تصل وهو مغلق أيضاً من PhoneAlerts.jsx
 export default function Reminders() {
   const { enabledTools } = useEnabledTools()
   const { sounds, notifications } = useSettings()

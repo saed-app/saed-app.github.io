@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA } from './logic.js'
+import { alerts, alertTimes, DATA } from './logic.js'
 import { Home, Page, Settings, Stats, useHeadline } from './views.jsx'
 
 function HabitsLine(props) {
@@ -30,6 +30,7 @@ export default {
   addLabel: 'عادة جديدة',
   today: true,
   alerts,
+  alertTimes,
   wide: true,
   group: 'basics',
   order: 4,

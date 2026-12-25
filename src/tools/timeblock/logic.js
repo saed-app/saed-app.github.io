@@ -48,6 +48,9 @@ export function minutesByKind(items) {
   }))
 }
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ items }) => items.map((item) => atTime(item.day, item.from))
+
 export function alerts({ items, remind }, now) {
   if (!remind) return []
   return items

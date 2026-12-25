@@ -10,6 +10,9 @@ export const DATA = { key: 'tool:countdown', defaults: { items: [], before: 7 } 
 
 const BEFORE = [{ value: null, label: 'دون تذكير' }, { value: 1, label: 'قبله بيوم' }, { value: 3, label: 'قبله بـ3 أيام' }, { value: 7, label: 'قبله بأسبوع' }, { value: 30, label: 'قبله بـ30 يوماً' }]
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ items }) => items.filter((item) => item.before !== null).map((item) => atTime(addDays(item.day, -item.before), '09:00'))
+
 export function alerts({ items }, now) {
   return items
     .filter((item) => item.before !== null)

@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, nextDays } from './logic.js'
+import { alerts, alertTimes, DATA, nextDays } from './logic.js'
 import { Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
 
 function WaitingLine(props) {
@@ -35,6 +35,7 @@ export default {
   addLabel: 'أضف طلباً',
   today: true,
   alerts,
+  alertTimes,
   group: 'flow',
   order: 43,
 }

@@ -33,6 +33,10 @@ export function lastTime(item, now) {
   return atTime(before === next ? day : before, time)
 }
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ items }, days) =>
+  items.filter((item) => !item.doneAt).flatMap((item) => (item.repeat ? [nextDay(item, Date.now()), ...days] : [item.day]).map((day) => atTime(day, item.time)))
+
 export function alerts({ items }, now) {
   return items
     .filter((item) => !item.doneAt)

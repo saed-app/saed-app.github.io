@@ -29,6 +29,9 @@ const byTime = (a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.ti
 export const onDay = (items, day) => items.filter((item) => item.day === day).sort(byTime)
 export const upcoming = (items, now) => items.filter((item) => atTime(item.day, item.time) >= now).sort(byTime)
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ items }) => items.filter((item) => item.before !== null).map((item) => atTime(item.day, item.time) - item.before * 60000)
+
 export function alerts({ items }, now) {
   const today = toDay(new Date(now))
   return items

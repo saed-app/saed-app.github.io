@@ -64,6 +64,9 @@ export function totalRate(log, habits, days, today) {
 
 const LATE_MS = 30 * 60000
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ habits }, days) => habits.filter((habit) => habit.time).flatMap((habit) => days.map((day) => atTime(day, habit.time)))
+
 export function alerts({ habits, log, sound, scene }, now, store) {
   const today = toDay(new Date(now))
   return habits

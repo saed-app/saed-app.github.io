@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { isPhoneApp } from './phone.js'
 
 // المتصفح يرسل حدث beforeinstallprompt مرة واحدة عند فتح الصفحة، فنلتقطه مبكراً ونحفظه
 let savedPrompt = null
@@ -16,7 +17,7 @@ window.addEventListener('appinstalled', () => {
 })
 
 export function isInstalled() {
-  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
+  return isPhoneApp() || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
 }
 
 // iPhone وiPad لا يدعمان زر التثبيت، فالتثبيت يدوي من زر المشاركة في Safari

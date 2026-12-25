@@ -33,3 +33,6 @@ for (const icon of ICONS) {
   await writeFile(`public/icons/${icon.file}`, png)
   console.log(`public/icons/${icon.file}`)
 }
+
+// أيقونة تطبيق iPhone: مربعة كاملة بلا شفافية، والجوال يدوّر زواياها
+await sharp('public/icons/pwa-1024.png').removeAlpha().png().toFile('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')

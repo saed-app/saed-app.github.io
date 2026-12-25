@@ -36,4 +36,7 @@ export const tick = (store, now) => {
   if (finishIfDue(store.value, now)) store.update((data) => finishIfDue(data, now))
 }
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ run }) => (run?.startedAt && run.length ? [run.startedAt + run.length - run.before] : [])
+
 export const alerts = ({ ended }) => (ended ? [{ id: `focus:${ended}`, at: ended, title: 'انتهى وقت التركيز', text: 'أحسنت. أكمل إن أردت، أو توقف هنا.' }] : [])

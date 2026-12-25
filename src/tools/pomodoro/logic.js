@@ -66,6 +66,9 @@ export const tick = (store, now) => {
   if (store.value.timer.endsAt && store.value.timer.endsAt <= now) store.update((data) => finishIfDue(data, now))
 }
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ timer }) => (timer.endsAt ? [timer.endsAt] : [])
+
 export function alerts({ finished }) {
   if (!finished) return []
   const work = finished.mode === 'work'

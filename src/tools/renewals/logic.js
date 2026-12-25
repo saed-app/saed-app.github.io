@@ -63,6 +63,9 @@ export function leftText(day, today) {
 export const yearCost = (items) => Math.round(items.reduce((total, item) => total + (item.amount * 12) / item.months, 0))
 
 // تذكير قبل الانتهاء، وآخر يوم الانتهاء نفسه
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ items }) => items.filter((item) => item.before !== null).flatMap((item) => [addDays(item.day, -item.before), item.day].map((day) => atTime(day, '09:00')))
+
 export function alerts({ items }, now) {
   return items
     .filter((item) => item.before !== null)

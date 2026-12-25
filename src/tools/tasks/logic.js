@@ -108,6 +108,9 @@ export function taskStats(items, today, weekStart) {
   }
 }
 
+// أوقات تذكيراتها، ليجدولها الجوال قبل حلولها (انظر components/PhoneAlerts.jsx)
+export const alertTimes = ({ items }) => items.filter((item) => !item.doneAt && item.day && item.time).map((item) => atTime(item.day, item.time))
+
 export function alerts({ items }, now) {
   return items
     .filter((item) => !item.doneAt && item.day && item.time)

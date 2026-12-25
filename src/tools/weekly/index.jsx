@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, Home, Page, Settings, Stats } from './views.jsx'
+import { alerts, alertTimes, DATA, Home, Page, Settings, Stats } from './views.jsx'
 
 function WeeklyLine(props) {
   return (
@@ -28,6 +28,7 @@ export default {
   Home,
   supportsAdd: true,
   alerts,
+  alertTimes,
   group: 'review',
   order: 51,
 }

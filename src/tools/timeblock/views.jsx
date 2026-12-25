@@ -6,6 +6,7 @@ import Toggle from '../../components/Toggle.jsx'
 import { ToolChoice, ToolSetting } from '../../components/ToolSettings.jsx'
 import { Field, FormSheet, IconAction, Ranks, Section, Stats as StatTiles, Stepper, TextInput } from '../../components/ui.jsx'
 import { addDays, atTime, formatTime, useDates, weekOf } from '../../core/dates.js'
+import { isPhoneApp } from '../../core/phone.js'
 import { useToolAdd } from '../../core/toolAdd.js'
 import { removeWithUndo, useDraft, useInterval, useToolData } from '../../core/toolData.js'
 import { countAfter, countOf, formatNumber, WORDS } from '../../core/words.js'
@@ -116,7 +117,7 @@ export function Settings() {
     <>
       <ToolSetting label="بداية يومك"><Stepper label="بداية يومك" min={0} max={data.end - 1} format={label} value={data.start} onChange={(start) => update({ start })} /></ToolSetting>
       <ToolSetting label="نهاية يومك"><Stepper label="نهاية يومك" min={data.start + 1} max={24} format={label} value={data.end} onChange={(end) => update({ end })} /></ToolSetting>
-      <ToolSetting label="نبّهني مع بداية كل فترة" hint="وساعد مفتوح"><Toggle label="نبّهني مع بداية كل فترة" checked={data.remind} onChange={(remind) => update({ remind })} /></ToolSetting>
+      <ToolSetting label="نبّهني مع بداية كل فترة" hint={isPhoneApp() ? undefined : 'وساعد مفتوح'}><Toggle label="نبّهني مع بداية كل فترة" checked={data.remind} onChange={(remind) => update({ remind })} /></ToolSetting>
     </>
   )
 }

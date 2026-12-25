@@ -1,5 +1,5 @@
 import { SolidSvg } from '../../components/Icons.jsx'
-import { alerts, DATA, forProject, nextDays } from './logic.js'
+import { alerts, alertTimes, DATA, forProject, nextDays } from './logic.js'
 import { Home, Page, Settings, Stats, todayCount, useHeadline } from './views.jsx'
 
 function RenewalsLine(props) {
@@ -37,6 +37,7 @@ export default {
   addLabel: 'أضف رخصة أو عقداً أو اشتراكاً',
   today: true,
   alerts,
+  alertTimes,
   wide: true,
   group: 'flow',
   order: 18,
